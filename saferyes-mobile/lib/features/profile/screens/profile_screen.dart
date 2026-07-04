@@ -105,8 +105,7 @@ class _Card extends StatelessWidget {
   final bool clip;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -119,7 +118,6 @@ class _Card extends StatelessWidget {
         child: child,
       ),
     );
-  }
 }
 
 class _RowContent extends StatelessWidget {
@@ -136,8 +134,7 @@ class _RowContent extends StatelessWidget {
   final bool chevron;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       child: Row(
         children: [
@@ -156,7 +153,6 @@ class _RowContent extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── Account card (spec 01 §7.1) ────────────────────────────────────────────
@@ -169,8 +165,7 @@ class _AccountCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return _Card(
+  Widget build(final BuildContext context) => _Card(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -201,7 +196,6 @@ class _AccountCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Plan card (spec 01 §7.2) ───────────────────────────────────────────────
@@ -214,8 +208,7 @@ class _PlanCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return _Card(
+  Widget build(final BuildContext context) => _Card(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -243,7 +236,6 @@ class _PlanCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Settings group (spec 01 §7.3) ──────────────────────────────────────────
@@ -262,8 +254,7 @@ class _SettingsGroup extends StatelessWidget {
   ];
 
   @override
-  Widget build(final BuildContext context) {
-    return _Card(
+  Widget build(final BuildContext context) => _Card(
       clip: true,
       child: Column(
         children: [
@@ -279,5 +270,4 @@ class _SettingsGroup extends StatelessWidget {
         ],
       ),
     );
-  }
 }

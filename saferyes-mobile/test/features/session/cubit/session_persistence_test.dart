@@ -91,6 +91,6 @@ void main() {
     expect(cubit.state.practice, isTrue);
 
     // Nothing was written to the store.
-    expect(await store.getBool('session.practice', fallback: false), isFalse);
+    expect(await store.getBool('session.practice'), isFalse);
   });
 }

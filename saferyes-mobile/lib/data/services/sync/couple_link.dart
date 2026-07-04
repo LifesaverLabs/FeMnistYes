@@ -23,8 +23,8 @@ import 'package:saferyes/features/session/cubit/session_cubit.dart';
 /// [SessionRecordingService], and a [SessionRecordingBinder] driving it from
 /// the session. Everything is torn down when the link drops.
 ///
-/// The BLE + microphone specifics stay behind seams ([openTransport],
-/// [buildBuffer]), so the composition is device-independent and testable; the
+/// The BLE + microphone specifics stay behind seams (`openTransport`,
+/// `buildBuffer`), so the composition is device-independent and testable; the
 /// device entry point supplies `openBleTransport` and `buildMicRollingBuffer`.
 class CoupleLink {
   CoupleLink({

@@ -91,6 +91,8 @@ class SimulatedListeningService implements ListeningService {
 
   /// Test/demo hook: inject a detection as if it were heard.
   void simulate(final SafewordDetection detection) {
-    if (_listening) _controller.add(detection);
+    if (_listening) {
+      _controller.add(detection);
+    }
   }
 }

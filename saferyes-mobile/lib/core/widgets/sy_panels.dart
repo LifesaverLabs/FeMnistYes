@@ -7,8 +7,7 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// Advisory / caution panel: gold tint with a leading icon and warm text.
 class SyAdvisoryPanel extends StatelessWidget {
   const SyAdvisoryPanel({
-    super.key,
-    required this.text,
+    required this.text, super.key,
     this.icon,
     this.background = SyColors.goldTint,
     this.textColor = SyColors.goldTextMuted,
@@ -61,8 +60,7 @@ class SyAdvisoryPanel extends StatelessWidget {
 /// on-device/encryption guarantees.
 class SyPrivacyPanel extends StatelessWidget {
   const SyPrivacyPanel({
-    super.key,
-    required this.text,
+    required this.text, super.key,
     this.icon,
     this.title,
     this.radius = 16,
@@ -74,8 +72,7 @@ class SyPrivacyPanel extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: SyColors.darkGreen2,
@@ -120,5 +117,4 @@ class SyPrivacyPanel extends StatelessWidget {
         ],
       ),
     );
-  }
 }

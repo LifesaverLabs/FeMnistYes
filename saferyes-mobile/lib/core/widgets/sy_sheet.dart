@@ -11,8 +11,7 @@ Future<T?> showSySheet<T>({
   required final WidgetBuilder builder,
   final bool isDismissible = true,
   final bool enableDrag = true,
-}) {
-  return showModalBottomSheet<T>(
+}) => showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     isDismissible: isDismissible,
@@ -45,19 +44,17 @@ Future<T?> showSySheet<T>({
       ),
     ),
   );
-}
 
 /// Custom pill toggle matching the prototype's `tg(on)` helper:
 /// track sage when on / #D5D9CF when off, 20px knob travel.
 class SyToggle extends StatelessWidget {
-  const SyToggle({super.key, required this.on, this.onChanged});
+  const SyToggle({required this.on, super.key, this.onChanged});
 
   final bool on;
   final VoidCallback? onChanged;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onChanged,
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
@@ -80,16 +77,13 @@ class SyToggle extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 /// Selectable chip / segmented option (radius 13–14; selected = sage fill +
 /// white text; unselected = white + muted text + #E4E8DE border).
 class SyChip extends StatelessWidget {
   const SyChip({
-    super.key,
-    required this.label,
-    required this.selected,
+    required this.label, required this.selected, super.key,
     this.onTap,
     this.selectedBackground = SyColors.sage,
     this.selectedForeground = Colors.white,

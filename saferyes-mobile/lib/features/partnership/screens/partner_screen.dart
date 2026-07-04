@@ -105,8 +105,7 @@ class _Card extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -119,7 +118,6 @@ class _Card extends StatelessWidget {
         child: child,
       ),
     );
-  }
 }
 
 TextStyle _title(final double size) => TextStyle(
@@ -137,8 +135,7 @@ class _IdentityCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return _Card(
+  Widget build(final BuildContext context) => _Card(
       onTap: onTap,
       child: Row(
         children: [
@@ -157,7 +154,6 @@ class _IdentityCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _Avatar extends StatelessWidget {
@@ -167,8 +163,7 @@ class _Avatar extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       width: 48,
       height: 48,
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
@@ -183,7 +178,6 @@ class _Avatar extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Shared health status (spec 01 §4.3) ────────────────────────────────────
@@ -194,8 +188,7 @@ class _SharedHealthCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return _Card(
+  Widget build(final BuildContext context) => _Card(
       onTap: onTap,
       child: Row(
         children: [
@@ -223,7 +216,6 @@ class _SharedHealthCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── No partner + fresh start (spec 01 §4.4–§4.5) ───────────────────────────
@@ -234,8 +226,7 @@ class _NoPartnerCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return _Card(
+  Widget build(final BuildContext context) => _Card(
       onTap: onTap,
       child: Row(
         children: [
@@ -276,15 +267,13 @@ class _NoPartnerCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _FreshStartNotice extends StatelessWidget {
   const _FreshStartNotice();
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: SyColors.sageTint2,
@@ -304,7 +293,6 @@ class _FreshStartNotice extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Set up together checklist (spec 01 §4.6) ───────────────────────────────
@@ -333,8 +321,7 @@ class _ChecklistSection extends StatelessWidget {
   final VoidCallback onPairing;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
@@ -412,7 +399,6 @@ class _ChecklistSection extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _RowDivider extends StatelessWidget {
@@ -443,8 +429,7 @@ class _ChecklistRow extends StatelessWidget {
   final bool pillFilled;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -490,7 +475,6 @@ class _ChecklistRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Anniversary banner (spec 01 §4.7) ──────────────────────────────────────
@@ -499,15 +483,14 @@ class _AnniversaryBanner extends StatelessWidget {
   const _AnniversaryBanner();
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(color: SyColors.goldTint2, borderRadius: BorderRadius.circular(18)),
-      child: Row(
+      child: const Row(
         children: [
-          const Icon(Symbols.celebration, size: 22, color: SyColors.goldText),
-          const SizedBox(width: 12),
-          const Expanded(
+          Icon(Symbols.celebration, size: 22, color: SyColors.goldText),
+          SizedBox(width: 12),
+          Expanded(
             child: Text.rich(
               TextSpan(
                 style: TextStyle(fontFamily: SyType.sans, fontSize: 13, color: Color(0xFF4A4636), height: 1.45),
@@ -522,7 +505,6 @@ class _AnniversaryBanner extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── Bedroom Bond card (spec 01 §4.8) ───────────────────────────────────────
@@ -554,8 +536,7 @@ class _BondLockedCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -610,7 +591,6 @@ class _BondLockedCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _BondReadyCard extends StatelessWidget {
@@ -619,8 +599,7 @@ class _BondReadyCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -671,7 +650,6 @@ class _BondReadyCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _BondCertifiedCard extends StatelessWidget {
@@ -680,8 +658,7 @@ class _BondCertifiedCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -716,5 +693,4 @@ class _BondCertifiedCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }

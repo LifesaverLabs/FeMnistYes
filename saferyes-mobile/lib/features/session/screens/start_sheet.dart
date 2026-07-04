@@ -59,8 +59,7 @@ class _StartSheet extends StatelessWidget {
   const _StartSheet();
 
   @override
-  Widget build(final BuildContext context) {
-    return SafeArea(
+  Widget build(final BuildContext context) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
         child: Column(
@@ -115,7 +114,6 @@ class _StartSheet extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _Option extends StatelessWidget {
@@ -134,8 +132,7 @@ class _Option extends StatelessWidget {
   final bool highlighted;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -184,5 +181,4 @@ class _Option extends StatelessWidget {
         ),
       ),
     );
-  }
 }

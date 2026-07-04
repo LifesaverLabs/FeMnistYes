@@ -7,8 +7,7 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// Full-width primary button: sage fill, white 700 text, radius 15–16.
 class SyPrimaryButton extends StatelessWidget {
   const SyPrimaryButton({
-    super.key,
-    required this.label,
+    required this.label, super.key,
     this.onTap,
     this.background = SyColors.sage,
     this.foreground = Colors.white,
@@ -62,8 +61,7 @@ class SyPrimaryButton extends StatelessWidget {
 /// Secondary button: sage text on sage tint.
 class SySecondaryButton extends StatelessWidget {
   const SySecondaryButton({
-    super.key,
-    required this.label,
+    required this.label, super.key,
     this.onTap,
     this.foreground = SyColors.sage,
     this.background = SyColors.sageTint,
@@ -79,8 +77,7 @@ class SySecondaryButton extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -102,14 +99,12 @@ class SySecondaryButton extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 /// Small pill button ("Pair", "Continue", "Start" accessories).
 class SyPillButton extends StatelessWidget {
   const SyPillButton({
-    super.key,
-    required this.label,
+    required this.label, super.key,
     this.onTap,
     this.background = SyColors.sage,
     this.foreground = Colors.white,
@@ -121,8 +116,7 @@ class SyPillButton extends StatelessWidget {
   final Color foreground;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -142,14 +136,12 @@ class SyPillButton extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 /// Plain sage text link button.
 class SyTextButton extends StatelessWidget {
   const SyTextButton({
-    super.key,
-    required this.label,
+    required this.label, super.key,
     this.onTap,
     this.color = SyColors.sage,
     this.fontSize = 13,
@@ -163,8 +155,7 @@ class SyTextButton extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -182,5 +173,4 @@ class SyTextButton extends StatelessWidget {
         ),
       ),
     );
-  }
 }

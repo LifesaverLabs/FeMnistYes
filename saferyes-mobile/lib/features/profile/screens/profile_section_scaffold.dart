@@ -11,8 +11,7 @@ import 'package:saferyes/core/widgets/sy_rows.dart';
 /// section's own content column.
 class ProfileSectionScaffold extends StatelessWidget {
   const ProfileSectionScaffold({
-    super.key,
-    required this.children,
+    required this.children, super.key,
     this.title,
     this.backLabel = 'Profile',
     this.gap = 13,
@@ -31,8 +30,7 @@ class ProfileSectionScaffold extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(final BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       backgroundColor: SyColors.canvas,
       body: SafeArea(
         bottom: false,
@@ -65,5 +63,4 @@ class ProfileSectionScaffold extends StatelessWidget {
         ),
       ),
     );
-  }
 }

@@ -17,10 +17,11 @@ export 'package:saferyes/features/bond/cubit/bond_state.dart';
 /// [SessionEndOutcome] into [applySessionEnd] (or calls [applySosFromStop]
 /// for the red-stop SOS path). BondCubit never reads SessionCubit directly.
 ///
-/// When a [SettingsStore] is supplied, the durable bond progress ([greens],
-/// [certified], [drill], [journaled]) is hydrated on construction and
-/// persisted whenever a mutator changes it. Transient/derived fields
-/// ([severed], [severCause]) are never stored. With no store the cubit runs
+/// When a [SettingsStore] is supplied, the durable bond progress
+/// ([BondState.greens], [BondState.certified], [BondState.drill],
+/// [BondState.journaled]) is hydrated on construction and persisted whenever a
+/// mutator changes it. Transient/derived fields ([BondState.severed],
+/// [BondState.severCause]) are never stored. With no store the cubit runs
 /// purely in-memory.
 class BondCubit extends Cubit<BondState> {
   BondCubit({final int initialGreens = 4, final SettingsStore? store})

@@ -47,7 +47,7 @@ void main() {
     cubit.togglePractice();
     expect(cubit.state.practice, isTrue);
     // Nothing was written.
-    expect(await store.getBool('journal.practice', fallback: false), isFalse);
+    expect(await store.getBool('journal.practice'), isFalse);
     await cubit.close();
   });
 }

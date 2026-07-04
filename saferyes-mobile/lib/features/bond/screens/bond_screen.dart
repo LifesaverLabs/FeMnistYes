@@ -77,8 +77,7 @@ class _Detail extends StatelessWidget {
   final BondRequirements reqs;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
@@ -116,7 +115,6 @@ class _Detail extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _Group extends StatelessWidget {
@@ -127,8 +125,7 @@ class _Group extends StatelessWidget {
   final String detail;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(color: const Color(0x12FFFFFF), borderRadius: BorderRadius.circular(14)),
       child: Row(
@@ -145,7 +142,6 @@ class _Group extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _VerificationRow extends StatelessWidget {
@@ -155,8 +151,7 @@ class _VerificationRow extends StatelessWidget {
   final bool done;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,15 +175,13 @@ class _VerificationRow extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _Certificate extends StatelessWidget {
   const _Certificate();
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2E3B30), Color(0xFF26302A)]),
@@ -208,7 +201,7 @@ class _Certificate extends StatelessWidget {
             child: const Icon(Symbols.workspace_premium, size: 36, color: Color(0xFF5A4111), fill: 1),
           ),
           const SizedBox(height: 14),
-          Text('BEDROOM BOND', style: SyType.overline(size: 12, color: const Color(0xFFE2CB96))),
+          Text('BEDROOM BOND', style: SyType.overline(color: const Color(0xFFE2CB96))),
           const SizedBox(height: 6),
           const Text('Certified', style: TextStyle(fontFamily: SyType.serif, fontSize: 28, fontWeight: FontWeight.w500, color: Colors.white)),
           const SizedBox(height: 8),
@@ -225,5 +218,4 @@ class _Certificate extends StatelessWidget {
         ],
       ),
     );
-  }
 }

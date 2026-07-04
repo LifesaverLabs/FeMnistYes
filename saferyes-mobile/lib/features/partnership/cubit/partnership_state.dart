@@ -3,6 +3,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:saferyes/domain/common.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart' show PartnershipCubit;
 
 /// Demo scenario prop (spec 07 §0) — drives plan/pairing defaults.
 enum Scenario { newUser, subscriber, covered }

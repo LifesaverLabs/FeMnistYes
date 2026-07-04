@@ -9,7 +9,7 @@ enum FlashColor { green, yellow, red }
 /// `swFlashPulse` keyframes (1.5s ease-out, opacity
 /// 0 → .94 → .32 → .94 → .18 → 0) each time [trigger] increments.
 class FlashOverlay extends StatefulWidget {
-  const FlashOverlay({super.key, this.color, required this.trigger});
+  const FlashOverlay({required this.trigger, super.key, this.color});
 
   final FlashColor? color;
 
@@ -66,11 +66,13 @@ class _FlashOverlayState extends State<FlashOverlay>
 
   @override
   Widget build(final BuildContext context) {
-    if (widget.color == null) return const SizedBox.shrink();
+    if (widget.color == null) {
+      return const SizedBox.shrink();
+    }
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (final _, final __) => Opacity(
+        builder: (final _, final _) => Opacity(
           opacity: _controller.isAnimating ? _pulse.evaluate(_controller) : 0,
           child: Container(color: _colors[widget.color]),
         ),

@@ -3,13 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-
 import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
-import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
-import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
+import 'package:saferyes/data/services/auth/firebase_auth_service.dart' show FirebaseAuthService;
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
@@ -39,6 +37,8 @@ import 'package:saferyes/features/places/cubit/places_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/screens/profile_screen.dart';
 import 'package:saferyes/features/profile/screens/profile_sections.dart';
+import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
+import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/cubit/training_cubit.dart';
 import 'package:saferyes/features/safety/screens/safety_screen.dart';
@@ -189,7 +189,7 @@ class SaferYesApp extends StatelessWidget {
           // routes and sheets (spec 07 §4.24).
           builder: (final ctx, final child) => Stack(
             children: [
-              if (child != null) child,
+              ?child,
               const BiometricGateOverlay(),
             ],
           ),
@@ -208,8 +208,7 @@ class RootShellHost extends StatelessWidget {
   const RootShellHost({super.key});
 
   @override
-  Widget build(final BuildContext context) {
-    return RootShell(
+  Widget build(final BuildContext context) => RootShell(
       onSos: () => showSos(context),
       tabs: {
         SyTab.home: (final tabCtx) => HomeScreen(
@@ -257,5 +256,4 @@ class RootShellHost extends StatelessWidget {
         ),
       },
     );
-  }
 }

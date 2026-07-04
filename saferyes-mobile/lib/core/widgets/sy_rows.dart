@@ -9,8 +9,7 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// (chevron by default).
 class SyListRow extends StatelessWidget {
   const SyListRow({
-    super.key,
-    required this.title,
+    required this.title, super.key,
     this.leading,
     this.subtitle,
     this.subtitleWidget,
@@ -34,8 +33,7 @@ class SyListRow extends StatelessWidget {
   final double gap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -89,19 +87,17 @@ class SyListRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 /// Overlay header back row: `arrow_back_ios_new` 18px + label, sage, w600.
 class SyBackRow extends StatelessWidget {
-  const SyBackRow({super.key, required this.label, this.onTap});
+  const SyBackRow({required this.label, super.key, this.onTap});
 
   final String label;
   final VoidCallback? onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap ?? () => Navigator.of(context).maybePop(),
       behavior: HitTestBehavior.opaque,
       child: Row(
@@ -121,7 +117,6 @@ class SyBackRow extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 /// Uppercase overline/eyebrow label (11–13px, w700, letter-spacing .06em).
@@ -138,8 +133,7 @@ class SyOverline extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(final BuildContext context) {
-    return Text(
+  Widget build(final BuildContext context) => Text(
       text.toUpperCase(),
       style: TextStyle(
         fontFamily: 'Albert Sans',
@@ -149,7 +143,6 @@ class SyOverline extends StatelessWidget {
         color: color,
       ),
     );
-  }
 }
 
 /// Thin divider used between card rows (1px #EEF0E9, optional left inset).
@@ -159,11 +152,9 @@ class SyRowDivider extends StatelessWidget {
   final double insetLeft;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       margin: EdgeInsets.only(left: insetLeft),
       height: 1,
       color: SyColors.sageTint2,
     );
-  }
 }

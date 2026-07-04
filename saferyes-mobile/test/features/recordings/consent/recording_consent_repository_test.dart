@@ -37,8 +37,8 @@ void main() {
 
     test('reaffirm updates lastReaffirmedAt without touching acceptance',
         () async {
-      final DateTime accepted = DateTime.utc(2026, 1, 1);
-      final DateTime reaffirmed = DateTime.utc(2026, 7, 1);
+      final DateTime accepted = DateTime.utc(2026);
+      final DateTime reaffirmed = DateTime.utc(2026, 7);
       await repo.acceptTerms(termsVersion: 'v3', now: accepted);
       await repo.reaffirm(reaffirmed);
 
@@ -51,9 +51,9 @@ void main() {
     test('acceptTerms clears a stale reaffirmation timestamp', () async {
       await repo.acceptTerms(
         termsVersion: 'v3',
-        now: DateTime.utc(2026, 1, 1),
+        now: DateTime.utc(2026),
       );
-      await repo.reaffirm(DateTime.utc(2026, 3, 1));
+      await repo.reaffirm(DateTime.utc(2026, 3));
 
       // Re-accepting (e.g. a version bump) resets the reaffirmation clock.
       await repo.acceptTerms(

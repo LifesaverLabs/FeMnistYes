@@ -6,10 +6,9 @@ import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
-
 import 'package:saferyes/data/db/app_database.dart';
 import 'package:saferyes/data/db/sqlcipher_executor.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart' as sqflite;
 
 /// Provides the SQLCipher passphrase for the on-device database.
 ///

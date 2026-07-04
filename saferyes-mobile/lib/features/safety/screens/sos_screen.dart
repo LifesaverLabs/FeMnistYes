@@ -73,12 +73,11 @@ class _Choice extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
-        Text(sosGetHelpTitle, style: const TextStyle(fontFamily: SyType.serif, fontSize: 30, color: Colors.white)),
+        const Text(sosGetHelpTitle, style: TextStyle(fontFamily: SyType.serif, fontSize: 30, color: Colors.white)),
         const SizedBox(height: 14),
         _DispatchCard(place: place),
         const Spacer(),
@@ -94,7 +93,6 @@ class _Choice extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _Alerted extends StatelessWidget {
@@ -105,8 +103,7 @@ class _Alerted extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
@@ -133,7 +130,6 @@ class _Alerted extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _StoodDown extends StatelessWidget {
@@ -142,8 +138,7 @@ class _StoodDown extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -164,7 +159,6 @@ class _StoodDown extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _DispatchCard extends StatelessWidget {
@@ -173,8 +167,7 @@ class _DispatchCard extends StatelessWidget {
   final String place;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(16)),
       child: Column(
@@ -186,7 +179,6 @@ class _DispatchCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _SosButton extends StatelessWidget {
@@ -198,8 +190,7 @@ class _SosButton extends StatelessWidget {
   final bool muted;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -219,5 +210,4 @@ class _SosButton extends StatelessWidget {
         ),
       ),
     );
-  }
 }

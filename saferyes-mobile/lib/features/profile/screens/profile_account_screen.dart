@@ -19,13 +19,11 @@ class ProfileAccountScreen extends StatelessWidget {
   const ProfileAccountScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) {
-    return BlocBuilder<ProfileCubit, ProfileState>(
+  Widget build(final BuildContext context) => BlocBuilder<ProfileCubit, ProfileState>(
       builder: (final BuildContext context, final ProfileState state) {
         final ProfileCubit cubit = context.read<ProfileCubit>();
         final bool editing = state.editField != EditField.none;
         return ProfileSectionScaffold(
-          title: null,
           children: <Widget>[
             _AvatarBlock(
               initial: cubit.accountInitial,
@@ -66,7 +64,6 @@ class ProfileAccountScreen extends StatelessWidget {
         );
       },
     );
-  }
 }
 
 class _AvatarBlock extends StatelessWidget {
@@ -81,8 +78,7 @@ class _AvatarBlock extends StatelessWidget {
   final VoidCallback onChangePhoto;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         children: <Widget>[
@@ -104,7 +100,6 @@ class _AvatarBlock extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _IdentityCard extends StatelessWidget {
@@ -121,8 +116,7 @@ class _IdentityCard extends StatelessWidget {
   final VoidCallback onEditPronouns;
 
   @override
-  Widget build(final BuildContext context) {
-    return SyCard(
+  Widget build(final BuildContext context) => SyCard(
       clip: true,
       padding: EdgeInsets.zero,
       child: Column(
@@ -150,7 +144,6 @@ class _IdentityCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _ValueRow extends StatelessWidget {
@@ -167,8 +160,7 @@ class _ValueRow extends StatelessWidget {
   final VoidCallback? onEdit;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: editable ? onEdit : null,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -204,20 +196,13 @@ class _ValueRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 /// Inline editor for name / pronouns (spec 04 §14). Stateful so the text field
 /// keeps its own controller; keyed by [field] so switching targets reseeds it.
 class _InlineEditor extends StatefulWidget {
   const _InlineEditor({
-    super.key,
-    required this.field,
-    required this.initial,
-    required this.canSave,
-    required this.onChanged,
-    required this.onSave,
-    required this.onCancel,
+    required this.field, required this.initial, required this.canSave, required this.onChanged, required this.onSave, required this.onCancel, super.key,
   });
 
   final EditField field;

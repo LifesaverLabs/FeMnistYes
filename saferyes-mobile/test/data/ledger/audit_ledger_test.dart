@@ -124,7 +124,7 @@ void main() {
 
     final exported = jsonDecode(await signed.export()) as Map<String, dynamic>;
     expect(exported['publicKey'], 'test-public-key');
-    expect((exported['records'] as List), hasLength(2));
+    expect(exported['records'] as List, hasLength(2));
     final rec0 = (exported['records'] as List).first as Map<String, dynamic>;
     expect(rec0['signature'], startsWith('sig('));
   });

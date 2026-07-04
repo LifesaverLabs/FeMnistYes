@@ -63,6 +63,16 @@ class AuditRecord {
     required this.signature,
   });
 
+  factory AuditRecord.fromJson(final Map<String, Object?> json) => AuditRecord(
+        seq: json['seq']! as int,
+        timestampUtc: DateTime.parse(json['ts']! as String),
+        type: AuditEventType.values.byName(json['type']! as String),
+        payload: (json['payload']! as Map).cast<String, Object?>(),
+        prevHash: json['prevHash']! as String,
+        hash: json['hash']! as String,
+        signature: json['signature']! as String,
+      );
+
   final int seq;
   final DateTime timestampUtc;
   final AuditEventType type;
@@ -89,16 +99,6 @@ class AuditRecord {
         'hash': hash,
         'signature': signature,
       };
-
-  static AuditRecord fromJson(final Map<String, Object?> json) => AuditRecord(
-        seq: json['seq']! as int,
-        timestampUtc: DateTime.parse(json['ts']! as String),
-        type: AuditEventType.values.byName(json['type']! as String),
-        payload: (json['payload']! as Map).cast<String, Object?>(),
-        prevHash: json['prevHash']! as String,
-        hash: json['hash']! as String,
-        signature: json['signature']! as String,
-      );
 }
 
 /// Signs ledger hashes with a device-held key. The production implementation

@@ -96,17 +96,16 @@ class _Intro extends StatelessWidget {
   final StiCubit cubit;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(stiIntroTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
         const SizedBox(height: 10),
         Text(stiIntroBody, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 16),
-        _Bullet(stiIntroStep1),
-        _Bullet(stiIntroStep2),
-        _Bullet(stiIntroStep3),
+        const _Bullet(stiIntroStep1),
+        const _Bullet(stiIntroStep2),
+        const _Bullet(stiIntroStep3),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(14),
@@ -117,7 +116,6 @@ class _Intro extends StatelessWidget {
         FilledButton(onPressed: cubit.toMine, child: const Text(stiIntroCta)),
       ],
     );
-  }
 }
 
 class _Bullet extends StatelessWidget {
@@ -126,8 +124,7 @@ class _Bullet extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +138,6 @@ class _Bullet extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── Mine (spec 05 §9.2) ────────────────────────────────────────────────────
@@ -153,13 +149,12 @@ class _Mine extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(stiMineTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 16),
-        _Label(stiMineLastPanelLabel),
+        const _Label(stiMineLastPanelLabel),
         const SizedBox(height: 8),
         _ChipWrap(children: [
           _Chip(label: stiMineChipRecent, selected: state.lastTested == LastTested.recent, onTap: () => cubit.lastTestedTap(LastTested.recent)),
@@ -168,7 +163,7 @@ class _Mine extends StatelessWidget {
           _Chip(label: stiMineChipNever, selected: state.lastTested == LastTested.never, onTap: () => cubit.lastTestedTap(LastTested.never)),
         ]),
         const SizedBox(height: 18),
-        _Label(stiMineSinceLabel),
+        const _Label(stiMineSinceLabel),
         const SizedBox(height: 8),
         _ChipWrap(children: [
           _Chip(label: stiMineChipCelibate, selected: state.celibacy == Celibacy.yes, onTap: () => cubit.celibacyTap(Celibacy.yes)),
@@ -193,17 +188,17 @@ class _Mine extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: SyColors.divider, width: 1.5),
             ),
-            child: Row(
+            child: const Row(
               children: [
-                const Icon(Symbols.clinical_notes, size: 20, color: SyColors.sage),
-                const SizedBox(width: 10),
+                Icon(Symbols.clinical_notes, size: 20, color: SyColors.sage),
+                SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     stiMineVerifyTitle,
-                    style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: SyColors.ink),
+                    style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: SyColors.ink),
                   ),
                 ),
-                const Icon(Symbols.chevron_right, size: 20, color: SyColors.muted),
+                Icon(Symbols.chevron_right, size: 20, color: SyColors.muted),
               ],
             ),
           ),
@@ -215,7 +210,6 @@ class _Mine extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 // ── Verify (spec 05 §9.3) ──────────────────────────────────────────────────
@@ -227,8 +221,7 @@ class _Verify extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(stiVerifyTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -242,7 +235,6 @@ class _Verify extends StatelessWidget {
         },
       ],
     );
-  }
 
   List<Widget> _idle() => [
     FilledButton(
@@ -253,10 +245,10 @@ class _Verify extends StatelessWidget {
     GestureDetector(
       onTap: cubit.uploadOpen,
       behavior: HitTestBehavior.opaque,
-      child: Text(
+      child: const Text(
         stiVerifyUploadLink,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.sage),
+        style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.sage),
       ),
     ),
   ];
@@ -334,8 +326,7 @@ class _PickCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -363,7 +354,6 @@ class _PickCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _PanelRowTile extends StatelessWidget {
@@ -372,8 +362,7 @@ class _PanelRowTile extends StatelessWidget {
   final PanelRow row;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
         padding: const EdgeInsets.all(14),
@@ -409,7 +398,6 @@ class _PanelRowTile extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Share (spec 05 §9.4) ───────────────────────────────────────────────────
@@ -421,8 +409,7 @@ class _Share extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(stiShareTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -441,7 +428,6 @@ class _Share extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _ShareOption extends StatelessWidget {
@@ -453,8 +439,7 @@ class _ShareOption extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -474,7 +459,6 @@ class _ShareOption extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Talk (spec 05 §9.5) ────────────────────────────────────────────────────
@@ -485,8 +469,7 @@ class _Talk extends StatelessWidget {
   final StiCubit cubit;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(stiTalkTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -499,14 +482,13 @@ class _Talk extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(14), boxShadow: const [SyColors.cardShadow]),
-              child: Text(prompt, style: TextStyle(fontFamily: SyType.serif, fontSize: 16, color: SyColors.ink, height: 1.4)),
+              child: Text(prompt, style: const TextStyle(fontFamily: SyType.serif, fontSize: 16, color: SyColors.ink, height: 1.4)),
             ),
           ),
         const SizedBox(height: 12),
         FilledButton(onPressed: cubit.toSatisfy, child: const Text(stiTalkCta)),
       ],
     );
-  }
 }
 
 // ── Satisfy (spec 05 §9.6) ─────────────────────────────────────────────────
@@ -518,15 +500,14 @@ class _Satisfy extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(stiSatisfyTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 8),
         Text(stiSatisfySub, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 16),
-        _Label('You'),
+        const _Label('You'),
         const SizedBox(height: 8),
         _ChipWrap(children: [
           _Chip(label: stiSatisfyYouChipYes, selected: state.satYou == SatAnswer.yes, onTap: () => cubit.satYouTap(SatAnswer.yes)),
@@ -551,7 +532,6 @@ class _Satisfy extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 // ── Finish (spec 05 §9.7) ──────────────────────────────────────────────────
@@ -562,8 +542,7 @@ class _Finish extends StatelessWidget {
   final VoidCallback onComplete;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
@@ -586,7 +565,6 @@ class _Finish extends StatelessWidget {
         FilledButton(onPressed: onComplete, child: const Text(stiFinishCta)),
       ],
     );
-  }
 }
 
 // ── Shared ─────────────────────────────────────────────────────────────────
@@ -618,8 +596,7 @@ class _Chip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -640,5 +617,4 @@ class _Chip extends StatelessWidget {
         ),
       ),
     );
-  }
 }

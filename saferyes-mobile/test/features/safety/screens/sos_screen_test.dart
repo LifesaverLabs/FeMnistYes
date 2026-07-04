@@ -35,7 +35,7 @@ class _Harness {
     ],
     child: MaterialApp(
       builder: (final ctx, final child) => Stack(
-        children: [if (child != null) child, const BiometricGateOverlay()],
+        children: [?child, const BiometricGateOverlay()],
       ),
       home: Builder(
         builder: (final ctx) => Scaffold(

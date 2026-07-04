@@ -64,7 +64,7 @@ void main() {
     expect(cubit.state.done, isTrue);
 
     // Nothing was written to the store.
-    expect(await store.getBool('sti.done', fallback: false), isFalse);
+    expect(await store.getBool('sti.done'), isFalse);
     expect(await store.getString('sti.lastTested'), isNull);
     await cubit.close();
   });

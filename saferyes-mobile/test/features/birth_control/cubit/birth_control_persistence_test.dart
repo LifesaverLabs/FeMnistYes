@@ -59,7 +59,7 @@ void main() {
       ..save();
     expect(cubit.state.done, isTrue);
     // Nothing was written to the store.
-    expect(await store.getBool('birthControl.done', fallback: false), isFalse);
+    expect(await store.getBool('birthControl.done'), isFalse);
     expect(await store.getString('birthControl.selectedIds'), isNull);
     await cubit.close();
   });

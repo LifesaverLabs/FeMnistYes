@@ -101,8 +101,7 @@ class _ModeSegments extends StatelessWidget {
   final ValueChanged<BirthControlMode> onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: SyColors.sageTint2, borderRadius: BorderRadius.circular(14)),
       child: Row(
@@ -134,7 +133,6 @@ class _ModeSegments extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _Prevent extends StatelessWidget {
@@ -144,8 +142,7 @@ class _Prevent extends StatelessWidget {
   final BirthControlState state;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
@@ -166,7 +163,6 @@ class _Prevent extends StatelessWidget {
         Text(birthControlRatesFootnote, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.5)),
       ],
     );
-  }
 }
 
 class _MethodChip extends StatelessWidget {
@@ -177,8 +173,7 @@ class _MethodChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -199,7 +194,6 @@ class _MethodChip extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _StatsCard extends StatelessWidget {
@@ -265,8 +259,7 @@ class _Info extends StatelessWidget {
   final String body;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(18)),
       child: Column(
@@ -278,5 +271,4 @@ class _Info extends StatelessWidget {
         ],
       ),
     );
-  }
 }

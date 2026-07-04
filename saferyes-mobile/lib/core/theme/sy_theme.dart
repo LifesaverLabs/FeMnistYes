@@ -6,6 +6,7 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 
 /// App-wide [ThemeData] built from the Safer Yes design tokens.
+// ignore: avoid_classes_with_only_static_members — design-token namespace, mirrors SyColors/SyType
 abstract final class SyTheme {
   static ThemeData light() {
     final ColorScheme scheme = ColorScheme.fromSeed(

@@ -118,7 +118,7 @@ const String stiMissingAre = "aren't";
 
 const String stiShareTitle = 'How much to share?';
 const String stiShareSub =
-    "Your partner picks their own level — you might choose differently, and "
+    'Your partner picks their own level — you might choose differently, and '
     "that's fine.";
 const String stiShareFullTitle = 'Full results';
 const String stiShareFullSub =

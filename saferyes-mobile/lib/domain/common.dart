@@ -27,6 +27,7 @@ class PersonRef {
 /// stand-in — no fabricated person is hard-coded here; a real pairing replaces
 /// it with the partner's exchanged profile card (see
 /// `package:saferyes/data/demo/demo_partner.dart`).
+// ignore: avoid_classes_with_only_static_members — demo identity namespace, mirrors SyColors
 abstract final class People {
   static const PersonRef you =
       PersonRef(name: 'Jess', initial: 'J', colorHex: 0xFF5E7B60);

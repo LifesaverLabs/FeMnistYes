@@ -34,8 +34,7 @@ class _LockedView extends StatelessWidget {
   final VoidCallback onUnlock;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -76,7 +75,6 @@ class _LockedView extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 /// Unlocked journal (spec 01 §6.2): header, chips, score trend, entries.
@@ -86,8 +84,7 @@ class _Unlocked extends StatelessWidget {
   final JournalState state;
 
   @override
-  Widget build(final BuildContext context) {
-    return SingleChildScrollView(
+  Widget build(final BuildContext context) => SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 64, 24, 120),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,12 +110,12 @@ class _Unlocked extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                   decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(20)),
-                  child: Row(
+                  child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Symbols.cloud_done, size: 15, color: SyColors.sageSuccess, fill: 1),
-                      const SizedBox(width: 6),
-                      Text(journalSyncChipLabel, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w600, color: SyColors.sageSuccess)),
+                      Icon(Symbols.cloud_done, size: 15, color: SyColors.sageSuccess, fill: 1),
+                      SizedBox(width: 6),
+                      Text(journalSyncChipLabel, style: TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w600, color: SyColors.sageSuccess)),
                     ],
                   ),
                 ),
@@ -157,18 +154,17 @@ class _Unlocked extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(journalReflectionHeader, style: SyType.overline(size: 12, color: SyColors.sage)),
+                Text(journalReflectionHeader, style: SyType.overline(color: SyColors.sage)),
                 const SizedBox(height: 4),
                 Text(journalReflectionBody, style: SyType.body.copyWith(color: SyColors.ink2, height: 1.5)),
                 const SizedBox(height: 6),
-                Text(journalReflectionCta, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage)),
+                const Text(journalReflectionCta, style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage)),
               ],
             ),
           ),
         ],
       ),
     );
-  }
 }
 
 class _TrendCard extends StatelessWidget {
@@ -193,7 +189,7 @@ class _TrendCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(journalTrendHeader, style: SyType.overline(size: 12))),
+              Expanded(child: Text(journalTrendHeader, style: SyType.overline())),
               Text(state.trendLast, style: const TextStyle(fontFamily: SyType.serif, fontSize: 23, color: SyColors.sageSuccess, height: 1)),
             ],
           ),
@@ -271,8 +267,7 @@ class _EntryCard extends StatelessWidget {
   final JournalEntry entry;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
       decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(20), boxShadow: const [SyColors.cardShadow]),
       child: Column(
@@ -305,5 +300,4 @@ class _EntryCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }

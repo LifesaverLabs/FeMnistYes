@@ -32,8 +32,7 @@ class SafetyScreen extends StatelessWidget {
   void _open(final SafetyFlow flow) => onOpenFlow?.call(flow);
 
   @override
-  Widget build(final BuildContext context) {
-    return SingleChildScrollView(
+  Widget build(final BuildContext context) => SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 64, 24, 120),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +58,6 @@ class SafetyScreen extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── Shared ─────────────────────────────────────────────────────────────────
@@ -71,8 +69,7 @@ class _Card extends StatelessWidget {
   final bool clip;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       clipBehavior: clip ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
         color: SyColors.card,
@@ -81,7 +78,6 @@ class _Card extends StatelessWidget {
       ),
       child: child,
     );
-  }
 }
 
 TextStyle _title(final double size) => TextStyle(
@@ -102,8 +98,7 @@ class _SafewordsCard extends StatelessWidget {
   final VoidCallback onChange;
 
   @override
-  Widget build(final BuildContext context) {
-    return _Card(
+  Widget build(final BuildContext context) => _Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
         child: Column(
@@ -125,7 +120,6 @@ class _SafewordsCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _SafewordRow extends StatelessWidget {
@@ -136,8 +130,7 @@ class _SafewordRow extends StatelessWidget {
   final String sub;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
@@ -155,7 +148,6 @@ class _SafewordRow extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _SecondaryButton extends StatelessWidget {
@@ -165,8 +157,7 @@ class _SecondaryButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -179,7 +170,6 @@ class _SecondaryButton extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Safe places (spec 01 §5.2) ─────────────────────────────────────────────
@@ -285,11 +275,11 @@ class _EmergencyCard extends StatelessWidget {
       clip: true,
       child: Column(
         children: [
-          _Row(
+          const _Row(
             icon: Symbols.health_and_safety,
             title: 'Emergency dispatch',
             sub: 'Neighbor 911 — nearby neighbors + text-to-911 you send',
-            trailing: const _StatusDot(label: 'Connected'),
+            trailing: _StatusDot(label: 'Connected'),
           ),
           const _Divider(),
           _Row(
@@ -322,7 +312,7 @@ class _EmergencyCard extends StatelessWidget {
           _Row(
             icon: Symbols.bluetooth,
             title: 'Bystander button',
-            sub: 'Flic — press anytime for silent help · \$30 in-app',
+            sub: r'Flic — press anytime for silent help · $30 in-app',
             onTap: onBystander,
           ),
           const _Divider(),
@@ -355,8 +345,7 @@ class _StatusDot extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(final BuildContext context) {
-    return Row(
+  Widget build(final BuildContext context) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(width: 8, height: 8, decoration: const BoxDecoration(color: SyColors.sageDeep, shape: BoxShape.circle)),
@@ -364,7 +353,6 @@ class _StatusDot extends StatelessWidget {
         Text(label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: SyColors.sageDeep)),
       ],
     );
-  }
 }
 
 class _MiniToggle extends StatelessWidget {
@@ -374,8 +362,7 @@ class _MiniToggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -394,7 +381,6 @@ class _MiniToggle extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Drill promo (spec 01 §5.4) ─────────────────────────────────────────────
@@ -405,8 +391,7 @@ class _DrillPromo extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -435,7 +420,6 @@ class _DrillPromo extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Grouped-row primitives ─────────────────────────────────────────────────
@@ -470,8 +454,7 @@ class _Row extends StatelessWidget {
   final Color? subColor;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -494,5 +477,4 @@ class _Row extends StatelessWidget {
         ),
       ),
     );
-  }
 }

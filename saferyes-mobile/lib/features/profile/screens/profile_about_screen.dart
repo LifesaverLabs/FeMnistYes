@@ -13,9 +13,7 @@ class ProfileAboutScreen extends StatelessWidget {
   const ProfileAboutScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) {
-    return const ProfileSectionScaffold(
-      title: null,
+  Widget build(final BuildContext context) => const ProfileSectionScaffold(
       children: <Widget>[
         _IdentityBlock(),
         SyCard(
@@ -67,15 +65,13 @@ class ProfileAboutScreen extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _IdentityBlock extends StatelessWidget {
   const _IdentityBlock();
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: <Widget>[
@@ -115,7 +111,6 @@ class _IdentityBlock extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _FactRow extends StatelessWidget {
@@ -125,8 +120,7 @@ class _FactRow extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       child: Row(
         children: <Widget>[
@@ -154,7 +148,6 @@ class _FactRow extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _LicenseRow extends StatelessWidget {
@@ -164,8 +157,7 @@ class _LicenseRow extends StatelessWidget {
   final String license;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
       child: Row(
         children: <Widget>[
@@ -196,5 +188,4 @@ class _LicenseRow extends StatelessWidget {
         ],
       ),
     );
-  }
 }

@@ -132,7 +132,7 @@ void main() {
     expect(channel.sent, hasLength(1));
 
     // Inbound: a sealed envelope from the peer is decrypted + surfaced.
-    final envelope = SyncEnvelope(type: 'x', payload: {'b': 2}, signature: '');
+    const envelope = SyncEnvelope(type: 'x', payload: {'b': 2}, signature: '');
     final sealedIn = await SessionCipher(key).seal(envelope.encode());
     channel.emit(sealedIn.bytes);
     await pump();

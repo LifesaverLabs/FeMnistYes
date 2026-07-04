@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
+import 'package:saferyes/data/services/pairing/qr_pairing_service.dart' show QrPairingService;
 
 /// Full-screen camera view that scans the partner's pairing QR (spec 06 §1).
 ///
@@ -79,8 +80,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   }
 
   @override
-  Widget build(final BuildContext context) {
-    return Scaffold(
+  Widget build(final BuildContext context) => Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(
@@ -102,7 +102,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
         ),
       ),
     );
-  }
 }
 
 /// Dimmed backdrop with a clear square viewport and an instruction line.
@@ -110,8 +109,7 @@ class _ScanFrame extends StatelessWidget {
   const _ScanFrame();
 
   @override
-  Widget build(final BuildContext context) {
-    return IgnorePointer(
+  Widget build(final BuildContext context) => IgnorePointer(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -136,7 +134,6 @@ class _ScanFrame extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _TopBar extends StatelessWidget {
@@ -145,8 +142,7 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) {
-    return Align(
+  Widget build(final BuildContext context) => Align(
       alignment: Alignment.topLeft,
       child: Padding(
         padding: const EdgeInsets.all(8),
@@ -157,15 +153,13 @@ class _TopBar extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _CameraDenied extends StatelessWidget {
   const _CameraDenied();
 
   @override
-  Widget build(final BuildContext context) {
-    return Center(
+  Widget build(final BuildContext context) => Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
@@ -214,5 +208,4 @@ class _CameraDenied extends StatelessWidget {
         ),
       ),
     );
-  }
 }

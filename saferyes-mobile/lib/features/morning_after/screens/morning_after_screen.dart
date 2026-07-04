@@ -3,13 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:url_launcher/url_launcher.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_copy.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_cubit.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_state.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Opens the morning-after check-in (spec 02 §6).
 Future<void> showMorningAfter(final BuildContext context) {
@@ -61,13 +60,12 @@ class _Form extends StatelessWidget {
   final MorningAfterState state;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(formTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
         const SizedBox(height: 20),
-        _Label(question1Label),
+        const _Label(question1Label),
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 10, children: [
           _Chip(label: chipWonderful, selected: state.rate == MorningAfterRating.wonderful, onTap: () => cubit.rateTap(MorningAfterRating.wonderful)),
@@ -75,7 +73,7 @@ class _Form extends StatelessWidget {
           _Chip(label: chipNotRight, selected: state.rate == MorningAfterRating.notRight, onTap: () => cubit.rateTap(MorningAfterRating.notRight)),
         ]),
         const SizedBox(height: 22),
-        _Label(question2Label),
+        const _Label(question2Label),
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 10, children: [
           _Chip(label: chipNone, selected: state.pressure == MorningAfterPressure.none, onTap: () => cubit.pressureTap(MorningAfterPressure.none)),
@@ -90,7 +88,6 @@ class _Form extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 // ── Done (spec 07 §4.12) ───────────────────────────────────────────────────
@@ -109,8 +106,7 @@ class _Done extends StatelessWidget {
   };
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
@@ -136,7 +132,7 @@ class _Done extends StatelessWidget {
         ),
         if (state.overrideOpen) ...[
           const SizedBox(height: 12),
-          _Label(overrideLabel),
+          const _Label(overrideLabel),
           const SizedBox(height: 10),
           Wrap(
             spacing: 10,
@@ -151,7 +147,6 @@ class _Done extends StatelessWidget {
         FilledButton(onPressed: onClose, child: const Text(doneCta)),
       ],
     );
-  }
 }
 
 // ── Support hub (spec 02 §6.3) ─────────────────────────────────────────────
@@ -164,8 +159,7 @@ class _Support extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
@@ -190,7 +184,6 @@ class _Support extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _SupportRow extends StatelessWidget {
@@ -202,8 +195,7 @@ class _SupportRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -230,7 +222,6 @@ class _SupportRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _RecordCard extends StatelessWidget {
@@ -240,8 +231,7 @@ class _RecordCard extends StatelessWidget {
   final VoidCallback onSeal;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(16)),
       child: Column(
@@ -257,7 +247,6 @@ class _RecordCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── Support detail (spec 02 §6.5–§6.6) ─────────────────────────────────────
@@ -293,8 +282,7 @@ class _SupportDetail extends StatelessWidget {
   }
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
@@ -306,7 +294,6 @@ class _SupportDetail extends StatelessWidget {
         ..._detail(),
       ],
     );
-  }
 
   List<Widget> _detail() => switch (state.support) {
     MorningAfterSupport.police => _police(),
@@ -320,7 +307,7 @@ class _SupportDetail extends StatelessWidget {
     FilledButton(onPressed: cubit.policeRequest, child: const Text(policePrecomposeCta)),
     if (state.policeRequested) ...[
       const SizedBox(height: 16),
-      _DraftCard(header: policeDraftHeader, body: policeDraftBody),
+      const _DraftCard(header: policeDraftHeader, body: policeDraftBody),
       const SizedBox(height: 14),
       FilledButton(onPressed: () {}, child: const Text(policeSendCta)),
     ],
@@ -329,7 +316,7 @@ class _SupportDetail extends StatelessWidget {
   List<Widget> _survivor() => [
     const SizedBox(height: 18),
     if (state.survivorRequested)
-      _CalloutCard(icon: Symbols.verified_user, title: survivorAddedTitle, body: survivorAddedBody)
+      const _CalloutCard(icon: Symbols.verified_user, title: survivorAddedTitle, body: survivorAddedBody)
     else
       FilledButton(onPressed: cubit.survivorOptIn, child: const Text(survivorOptInCta)),
     const SizedBox(height: 14),
@@ -357,8 +344,7 @@ class _BackLink extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: const Row(
@@ -373,7 +359,6 @@ class _BackLink extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _DraftCard extends StatelessWidget {
@@ -383,8 +368,7 @@ class _DraftCard extends StatelessWidget {
   final String body;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: SyColors.card,
@@ -411,7 +395,6 @@ class _DraftCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _CalloutCard extends StatelessWidget {
@@ -422,8 +405,7 @@ class _CalloutCard extends StatelessWidget {
   final String body;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(color: SyColors.goldTint3, borderRadius: BorderRadius.circular(16)),
       child: Row(
@@ -444,7 +426,6 @@ class _CalloutCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── Shared ─────────────────────────────────────────────────────────────────
@@ -467,8 +448,7 @@ class _Chip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -489,5 +469,4 @@ class _Chip extends StatelessWidget {
         ),
       ),
     );
-  }
 }

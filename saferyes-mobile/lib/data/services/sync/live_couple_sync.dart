@@ -17,8 +17,8 @@ import 'package:saferyes/features/session/sync/session_sync_handler.dart';
 ///
 /// Constructed when a pairing link goes live (its lifecycle follows the BLE
 /// link) and disposed on disconnect. The [SyncTransport] comes from the BLE
-/// adapters (`ble_sync_transport.dart`); [sessionKey] is the derived pairing
-/// key; [keys]/[partnerSigningKeyBase64] enable signing + inbound verification.
+/// adapters (`ble_sync_transport.dart`); `sessionKey` is the derived pairing
+/// key; `keys`/`partnerSigningKeyBase64` enable signing + inbound verification.
 class LiveCoupleSync {
   LiveCoupleSync._(this.service, this.coordinator);
 

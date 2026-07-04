@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/core/util/clock.dart';
@@ -16,8 +15,8 @@ import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
-import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/cubit/setup_progress.dart';
+import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 
 /// Home tab (spec 01 §3): greeting + the state-driven card stack.
 ///
@@ -123,8 +122,7 @@ class _WhiteCard extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -137,7 +135,6 @@ class _WhiteCard extends StatelessWidget {
         child: child,
       ),
     );
-  }
 }
 
 const Icon _chevron = Icon(Symbols.chevron_right, size: 20, color: SyColors.mutedLight);
@@ -152,8 +149,7 @@ class _Greeting extends StatelessWidget {
   final String name;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -178,7 +174,6 @@ class _Greeting extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 // ── Setup progress (spec 01 §3.2) ──────────────────────────────────────────
@@ -190,8 +185,7 @@ class _SetupProgressCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return _WhiteCard(
+  Widget build(final BuildContext context) => _WhiteCard(
       onTap: onTap,
       child: Row(
         children: [
@@ -242,7 +236,6 @@ class _SetupProgressCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── No partner (spec 01 §3.3) ──────────────────────────────────────────────
@@ -253,8 +246,7 @@ class _NoPartnerCard extends StatelessWidget {
   final VoidCallback onPair;
 
   @override
-  Widget build(final BuildContext context) {
-    return _WhiteCard(
+  Widget build(final BuildContext context) => _WhiteCard(
       onTap: onPair,
       child: Row(
         children: [
@@ -294,7 +286,6 @@ class _NoPartnerCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _Pill extends StatelessWidget {
@@ -303,8 +294,7 @@ class _Pill extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
         color: SyColors.sage,
@@ -320,7 +310,6 @@ class _Pill extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Prepped consent (spec 01 §3.4) ─────────────────────────────────────────
@@ -332,8 +321,7 @@ class _PreppedConsentCard extends StatelessWidget {
   final VoidCallback onRedo;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: SyColors.darkGreen2,
@@ -394,7 +382,6 @@ class _PreppedConsentCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── Start hero + prep row (spec 01 §3.5) ───────────────────────────────────
@@ -405,8 +392,7 @@ class _StartHero extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -454,7 +440,6 @@ class _StartHero extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _PrepRow extends StatelessWidget {
@@ -463,8 +448,7 @@ class _PrepRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -509,7 +493,6 @@ class _PrepRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Practice / Drill twin (spec 01 §3.6) ───────────────────────────────────
@@ -576,8 +559,7 @@ class _TwinCard extends StatelessWidget {
   final bool filled;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -625,7 +607,6 @@ class _TwinCard extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Closeness dial (spec 01 §3.7) ──────────────────────────────────────────
@@ -685,8 +666,7 @@ class _AboutLastNightCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return _WhiteCard(
+  Widget build(final BuildContext context) => _WhiteCard(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
       radius: 20,
@@ -721,7 +701,6 @@ class _AboutLastNightCard extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 // ── STI nudge (spec 01 §3.9) ───────────────────────────────────────────────
@@ -732,8 +711,7 @@ class _StiNudge extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -764,5 +742,4 @@ class _StiNudge extends StatelessWidget {
         ),
       ),
     );
-  }
 }

@@ -158,8 +158,7 @@ class _PulseOrb extends StatelessWidget {
   const _PulseOrb();
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       width: 110,
       height: 110,
       decoration: const BoxDecoration(color: Color(0x1FFFFFFF), shape: BoxShape.circle),
@@ -172,7 +171,6 @@ class _PulseOrb extends StatelessWidget {
         child: const Icon(Symbols.graphic_eq, size: 32, color: Colors.white, fill: 1),
       ),
     );
-  }
 }
 
 class _Chip extends StatelessWidget {
@@ -183,8 +181,7 @@ class _Chip extends StatelessWidget {
   final Color? dotColor;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -206,7 +203,6 @@ class _Chip extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _ScoreCard extends StatelessWidget {
@@ -232,7 +228,7 @@ class _ScoreCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('SESSION SCORE · LIVE', style: SyType.overline(size: 11, color: SyColors.muted)),
+              Text('SESSION SCORE · LIVE', style: SyType.overline(size: 11)),
               Text(
                 state.gradeLabel,
                 style: TextStyle(fontFamily: SyType.serif, fontSize: 28, color: gradeCol),
@@ -290,10 +286,9 @@ class _DemoControls extends StatelessWidget {
   final SessionCubit cubit;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       children: [
-        Text('DEMO CONTROLS · STANDS IN FOR LISTENING', style: SyType.overline(size: 10, color: SyColors.muted)),
+        Text('DEMO CONTROLS · STANDS IN FOR LISTENING', style: SyType.overline(size: 10)),
         const SizedBox(height: 10),
         for (final speaker in Speaker.values)
           Padding(
@@ -317,7 +312,6 @@ class _DemoControls extends StatelessWidget {
           ),
       ],
     );
-  }
 }
 
 class _EventButton extends StatelessWidget {
@@ -328,8 +322,7 @@ class _EventButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -339,7 +332,6 @@ class _EventButton extends StatelessWidget {
         child: Text(label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
       ),
     );
-  }
 }
 
 // ── Red stop screen (spec 02 §2) ───────────────────────────────────────────
@@ -351,8 +343,7 @@ class _RedStop extends StatelessWidget {
   final VoidCallback onSos;
 
   @override
-  Widget build(final BuildContext context) {
-    return Padding(
+  Widget build(final BuildContext context) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 30),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -372,7 +363,7 @@ class _RedStop extends StatelessWidget {
           const SizedBox(height: 10),
           const Text(
             'Both phones heard the red. Listening has ended. Take the time you '
-            'need — you can get help or close this when you\'re ready.',
+            "need — you can get help or close this when you're ready.",
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, color: Color(0xFFC99B93), height: 1.55),
           ),
@@ -395,5 +386,4 @@ class _RedStop extends StatelessWidget {
         ],
       ),
     );
-  }
 }

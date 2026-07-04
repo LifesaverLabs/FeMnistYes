@@ -15,8 +15,7 @@ class ProfilePrivacyScreen extends StatelessWidget {
   const ProfilePrivacyScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) {
-    return BlocBuilder<ProfileCubit, ProfileState>(
+  Widget build(final BuildContext context) => BlocBuilder<ProfileCubit, ProfileState>(
       builder: (final BuildContext context, final ProfileState state) {
         final ProfileCubit cubit = context.read<ProfileCubit>();
         return ProfileSectionScaffold(
@@ -83,7 +82,6 @@ class ProfilePrivacyScreen extends StatelessWidget {
         );
       },
     );
-  }
 }
 
 class _ToggleRow extends StatelessWidget {
@@ -100,8 +98,7 @@ class _ToggleRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -140,7 +137,6 @@ class _ToggleRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 /// Custom track/knob switch matching spec 04 §5 (46×28 track, 24 knob).
@@ -150,8 +146,7 @@ class _SyToggle extends StatelessWidget {
   final bool on;
 
   @override
-  Widget build(final BuildContext context) {
-    return AnimatedContainer(
+  Widget build(final BuildContext context) => AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: 46,
       height: 28,
@@ -180,5 +175,4 @@ class _SyToggle extends StatelessWidget {
         ),
       ),
     );
-  }
 }

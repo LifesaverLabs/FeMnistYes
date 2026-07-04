@@ -24,13 +24,13 @@ void main() {
   });
 
   Future<void> grantBoth({final String version = 'v1'}) async {
-    await auth.acceptTerms(termsVersion: version, now: DateTime.utc(2026, 1, 1));
+    await auth.acceptTerms(termsVersion: version, now: DateTime.utc(2026));
     await auth.recordPartnerConsent(
       linkId,
       RecordingConsent(
         accepted: true,
         termsVersion: version,
-        acceptedAt: DateTime.utc(2026, 1, 1),
+        acceptedAt: DateTime.utc(2026),
       ),
     );
   }
@@ -46,7 +46,7 @@ void main() {
         () async {
       await auth.acceptTerms(
         termsVersion: 'v1',
-        now: DateTime.utc(2026, 1, 1),
+        now: DateTime.utc(2026),
       );
       final RecordingEligibility result = await auth.evaluate(linkId);
       expect(result.blockedBy, RecordingBlockReason.partnerConsentMissing);
@@ -110,7 +110,7 @@ void main() {
     test('is true when there is no local consent yet', () async {
       final bool due = await auth.isReaffirmationDue(
         interval: interval,
-        now: DateTime.utc(2026, 7, 1),
+        now: DateTime.utc(2026, 7),
       );
       expect(due, isTrue);
     });
@@ -118,11 +118,11 @@ void main() {
     test('is true when acceptance is stale and never reaffirmed', () async {
       await auth.acceptTerms(
         termsVersion: 'v1',
-        now: DateTime.utc(2026, 1, 1),
+        now: DateTime.utc(2026),
       );
       final bool due = await auth.isReaffirmationDue(
         interval: interval,
-        now: DateTime.utc(2026, 7, 1),
+        now: DateTime.utc(2026, 7),
       );
       expect(due, isTrue);
     });
@@ -134,7 +134,7 @@ void main() {
       );
       final bool due = await auth.isReaffirmationDue(
         interval: interval,
-        now: DateTime.utc(2026, 7, 1),
+        now: DateTime.utc(2026, 7),
       );
       expect(due, isFalse);
     });
@@ -142,12 +142,12 @@ void main() {
     test('is false after a fresh reaffirmation of stale acceptance', () async {
       await auth.acceptTerms(
         termsVersion: 'v1',
-        now: DateTime.utc(2026, 1, 1),
+        now: DateTime.utc(2026),
       );
       await auth.reaffirm(DateTime.utc(2026, 6, 20));
       final bool due = await auth.isReaffirmationDue(
         interval: interval,
-        now: DateTime.utc(2026, 7, 1),
+        now: DateTime.utc(2026, 7),
       );
       expect(due, isFalse);
     });

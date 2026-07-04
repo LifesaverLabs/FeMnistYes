@@ -56,8 +56,7 @@ class _Prompt extends StatelessWidget {
   final BiometricGateCubit cubit;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -86,15 +85,13 @@ class _Prompt extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _Scanning extends StatelessWidget {
   const _Scanning();
 
   @override
-  Widget build(final BuildContext context) {
-    return const Column(
+  Widget build(final BuildContext context) => const Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(height: 8),
@@ -104,15 +101,13 @@ class _Scanning extends StatelessWidget {
         SizedBox(height: 8),
       ],
     );
-  }
 }
 
 class _Success extends StatelessWidget {
   const _Success();
 
   @override
-  Widget build(final BuildContext context) {
-    return const Column(
+  Widget build(final BuildContext context) => const Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(height: 8),
@@ -122,7 +117,6 @@ class _Success extends StatelessWidget {
         SizedBox(height: 8),
       ],
     );
-  }
 }
 
 class _Pin extends StatelessWidget {
@@ -132,8 +126,7 @@ class _Pin extends StatelessWidget {
   final int digits;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('Enter your PIN', style: SyType.heading.copyWith(fontSize: 19)),
@@ -169,7 +162,6 @@ class _Pin extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 class _Key extends StatelessWidget {

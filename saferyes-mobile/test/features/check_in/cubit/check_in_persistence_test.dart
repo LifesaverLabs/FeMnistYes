@@ -70,7 +70,7 @@ void main() {
     expect(cubit.state.preppedConsentSaved, isTrue);
     // Nothing was written.
     expect(
-      await store.getBool('checkIn.preppedConsentSaved', fallback: false),
+      await store.getBool('checkIn.preppedConsentSaved'),
       isFalse,
     );
     await cubit.close();

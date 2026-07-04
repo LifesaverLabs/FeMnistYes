@@ -79,8 +79,7 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onBack,
       behavior: HitTestBehavior.opaque,
       child: const Align(
@@ -88,7 +87,6 @@ class _TopBar extends StatelessWidget {
         child: Icon(Symbols.arrow_back, size: 24, color: SyColors.ink),
       ),
     );
-  }
 }
 
 // ── Edit view (spec 03 §1.1) ───────────────────────────────────────────────
@@ -164,7 +162,7 @@ class _EditState extends State<_Edit> {
           ],
         ),
         const SizedBox(height: 18),
-        Text(groundRulesSuggestionsLabel, style: SyType.overline(size: 12)),
+        Text(groundRulesSuggestionsLabel, style: SyType.overline()),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
@@ -196,8 +194,7 @@ class _RuleRow extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
       decoration: BoxDecoration(
         color: SyColors.card,
@@ -218,7 +215,6 @@ class _RuleRow extends StatelessWidget {
         ],
       ),
     );
-  }
 }
 
 class _SuggestionChip extends StatelessWidget {
@@ -228,8 +224,7 @@ class _SuggestionChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -244,7 +239,6 @@ class _SuggestionChip extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 // ── Sent view (spec 03 §1.2) ───────────────────────────────────────────────
@@ -256,8 +250,7 @@ class _Sent extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 40),
@@ -291,7 +284,6 @@ class _Sent extends StatelessWidget {
         ),
       ],
     );
-  }
 }
 
 // ── Info views (spec 03 §1.3–§1.4) ─────────────────────────────────────────
@@ -316,8 +308,7 @@ class _Info extends StatelessWidget {
   final String addCta;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _TopBar(onBack: onBack),
@@ -343,5 +334,4 @@ class _Info extends StatelessWidget {
         FilledButton(onPressed: onAdd, child: Text(addCta)),
       ],
     );
-  }
 }

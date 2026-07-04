@@ -100,8 +100,7 @@ class _Progress extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(final BuildContext context) {
-    return Row(
+  Widget build(final BuildContext context) => Row(
       children: [
         GestureDetector(
           onTap: onBack,
@@ -124,7 +123,6 @@ class _Progress extends StatelessWidget {
         Text('Step ${step.clamp(1, total)} of $total', style: SyType.caption),
       ],
     );
-  }
 }
 
 // ── Standard steps (spec 02 §3) ────────────────────────────────────────────
@@ -219,8 +217,7 @@ class _SobrietyStep extends StatelessWidget {
   final String? footnote;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -240,7 +237,6 @@ class _SobrietyStep extends StatelessWidget {
         ],
       ],
     );
-  }
 }
 
 class _NameToggle extends StatelessWidget {
@@ -251,8 +247,7 @@ class _NameToggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       key: ValueKey('sober_$label'),
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -277,7 +272,6 @@ class _NameToggle extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _FeelingStep extends StatelessWidget {
@@ -294,8 +288,7 @@ class _FeelingStep extends StatelessWidget {
   ];
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(fullStep2Title, style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -334,7 +327,6 @@ class _FeelingStep extends StatelessWidget {
         Text(fullStep2Note, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
       ],
     );
-  }
 }
 
 class _SimpleStep extends StatelessWidget {
@@ -344,8 +336,7 @@ class _SimpleStep extends StatelessWidget {
   final String? body;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -355,7 +346,6 @@ class _SimpleStep extends StatelessWidget {
         ],
       ],
     );
-  }
 }
 
 class _GreenStep extends StatelessWidget {
@@ -365,8 +355,7 @@ class _GreenStep extends StatelessWidget {
   final String body;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       children: [
         const SizedBox(height: 12),
         Container(
@@ -382,7 +371,6 @@ class _GreenStep extends StatelessWidget {
         Text(body, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
       ],
     );
-  }
 }
 
 // ── Buttons ────────────────────────────────────────────────────────────────

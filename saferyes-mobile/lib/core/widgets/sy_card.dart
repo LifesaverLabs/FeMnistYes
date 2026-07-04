@@ -8,8 +8,7 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// shadow 0 1px 4px rgba(44,50,41,.05)).
 class SyCard extends StatelessWidget {
   const SyCard({
-    super.key,
-    required this.child,
+    required this.child, super.key,
     this.radius = 20,
     this.padding = const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
     this.color = SyColors.card,
@@ -39,7 +38,9 @@ class SyCard extends StatelessWidget {
       ),
       child: child,
     );
-    if (onTap == null) return card;
+    if (onTap == null) {
+      return card;
+    }
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -51,8 +52,7 @@ class SyCard extends StatelessWidget {
 /// 44×44 tinted icon well (rounded square, radius 12) used in list rows.
 class SyIconWell extends StatelessWidget {
   const SyIconWell({
-    super.key,
-    required this.icon,
+    required this.icon, super.key,
     this.size = 44,
     this.radius = 12,
     this.background = SyColors.sageTint,
@@ -72,8 +72,7 @@ class SyIconWell extends StatelessWidget {
   final bool circle;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -89,15 +88,12 @@ class SyIconWell extends StatelessWidget {
         fill: fill ? 1 : 0,
       ),
     );
-  }
 }
 
 /// Colored circle avatar with a single initial (no raster images by design).
 class SyAvatar extends StatelessWidget {
   const SyAvatar({
-    super.key,
-    required this.initial,
-    required this.color,
+    required this.initial, required this.color, super.key,
     this.size = 44,
     this.fontSize,
     this.border,
@@ -110,8 +106,7 @@ class SyAvatar extends StatelessWidget {
   final BoxBorder? border;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
+  Widget build(final BuildContext context) => Container(
       width: size,
       height: size,
       decoration:
@@ -127,5 +122,4 @@ class SyAvatar extends StatelessWidget {
         ),
       ),
     );
-  }
 }

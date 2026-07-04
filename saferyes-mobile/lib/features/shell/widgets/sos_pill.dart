@@ -7,13 +7,12 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// Floating red SOS pill shown on every tab (spec 01 §8):
 /// 54×54 circle, 20px above the tab bar.
 class SosPill extends StatelessWidget {
-  const SosPill({super.key, required this.onTap});
+  const SosPill({required this.onTap, super.key});
 
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       child: Container(
         width: 54,
@@ -42,5 +41,4 @@ class SosPill extends StatelessWidget {
         ),
       ),
     );
-  }
 }

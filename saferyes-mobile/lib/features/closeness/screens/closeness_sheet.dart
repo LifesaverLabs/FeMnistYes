@@ -81,7 +81,7 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               ],
             ),
             const SizedBox(height: 18),
-            _Label(closenessCuesLabel),
+            const _Label(closenessCuesLabel),
             const SizedBox(height: 8),
             for (int i = 0; i < _cues.length; i++)
               Padding(
@@ -93,7 +93,7 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
                 ),
               ),
             const SizedBox(height: 12),
-            _Label(closenessZonesLabel),
+            const _Label(closenessZonesLabel),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -111,7 +111,7 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
             const SizedBox(height: 6),
             Text(closenessZonesFootnote, style: SyType.caption.copyWith(fontSize: 11, height: 1.4)),
             const SizedBox(height: 14),
-            _Label(closenessNoteLabel),
+            const _Label(closenessNoteLabel),
             const SizedBox(height: 8),
             TextField(
               controller: _note,
@@ -165,7 +165,7 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) =>
-      Text(text, style: SyType.overline(size: 12));
+      Text(text, style: SyType.overline());
 }
 
 class _Chip extends StatelessWidget {
@@ -177,8 +177,7 @@ class _Chip extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -199,7 +198,6 @@ class _Chip extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _CueRow extends StatelessWidget {
@@ -210,8 +208,7 @@ class _CueRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -234,7 +231,6 @@ class _CueRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _TalkToggle extends StatelessWidget {
@@ -244,8 +240,7 @@ class _TalkToggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Row(
@@ -260,5 +255,4 @@ class _TalkToggle extends StatelessWidget {
         ],
       ),
     );
-  }
 }

@@ -87,7 +87,7 @@ void main() {
     expect(cubit.state.done, isTrue);
     expect(cubit.state.want, ClosenessWant.less);
     // Nothing was written to the store.
-    expect(await store.getBool('closeness.done', fallback: false), isFalse);
+    expect(await store.getBool('closeness.done'), isFalse);
     expect(await store.getString('closeness.want'), isNull);
     await cubit.close();
   });

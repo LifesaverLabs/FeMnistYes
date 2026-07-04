@@ -61,15 +61,15 @@ void main() {
     });
 
     test('opt-out resolves to disabled ONLY when both agree', () {
-      RecordingLinkAgreement r(final bool a, final bool b) =>
+      RecordingLinkAgreement r({required final bool a, required final bool b}) =>
           RecordingLinkAgreement.resolve(
             localAgreesToDisable: a,
             partnerAgreesToDisable: b,
           );
-      expect(r(true, true).recordingEnabled, isFalse); // both → disabled
-      expect(r(true, false).recordingEnabled, isTrue); // one alone → stays on
-      expect(r(false, true).recordingEnabled, isTrue); // one alone → stays on
-      expect(r(false, false).recordingEnabled, isTrue); // default on
+      expect(r(a: true, b: true).recordingEnabled, isFalse); // both → disabled
+      expect(r(a: true, b: false).recordingEnabled, isTrue); // one alone → stays on
+      expect(r(a: false, b: true).recordingEnabled, isTrue); // one alone → stays on
+      expect(r(a: false, b: false).recordingEnabled, isTrue); // default on
     });
   });
 

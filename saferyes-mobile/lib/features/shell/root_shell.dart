@@ -13,9 +13,7 @@ import 'package:saferyes/features/shell/widgets/sy_tab_bar.dart';
 /// and the safeword flash overlay above everything (spec 01 §2, §8, §9).
 class RootShell extends StatelessWidget {
   const RootShell({
-    super.key,
-    required this.tabs,
-    required this.onSos,
+    required this.tabs, required this.onSos, super.key,
     this.flashColor,
     this.flashTrigger = 0,
   });
@@ -34,7 +32,6 @@ class RootShell extends StatelessWidget {
       body: Stack(
         children: [
           Positioned.fill(
-            bottom: 0,
             child: IndexedStack(
               index: active.index,
               children: [

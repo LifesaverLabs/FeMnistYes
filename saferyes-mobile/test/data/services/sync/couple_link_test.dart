@@ -13,6 +13,7 @@ import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/message_framing.dart';
 import 'package:saferyes/data/services/sync/couple_link.dart';
+import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/recordings/capture/clip_cipher.dart';
@@ -22,7 +23,6 @@ import 'package:saferyes/features/recordings/consent/recording_consent_gate.dart
 import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
 import 'package:saferyes/features/recordings/models/sealed_recording.dart';
 import 'package:saferyes/features/recordings/sync/recording_store.dart';
-import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 
 class _FakeTransport implements DisposableSyncTransport {

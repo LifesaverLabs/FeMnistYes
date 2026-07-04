@@ -67,7 +67,7 @@ class StiCubit extends Cubit<StiState> {
     );
   }
 
-  /// Resolves an enum by its [Enum.name], falling back when unset/unknown.
+  /// Resolves an enum by its `.name`, falling back when unset/unknown.
   static T _byName<T extends Enum>(
     final List<T> values,
     final String? name,

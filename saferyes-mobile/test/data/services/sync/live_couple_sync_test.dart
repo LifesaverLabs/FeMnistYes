@@ -15,14 +15,14 @@ import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 
 class _FakeTransport implements SyncTransport {
-  final StreamController<Uint8List> _inbound =
-      StreamController<Uint8List>.broadcast();
-  final StreamController<bool> _conn = StreamController<bool>.broadcast();
-  final List<Uint8List> sent = [];
 
   _FakeTransport() {
     scheduleMicrotask(() => _conn.add(true));
   }
+  final StreamController<Uint8List> _inbound =
+      StreamController<Uint8List>.broadcast();
+  final StreamController<bool> _conn = StreamController<bool>.broadcast();
+  final List<Uint8List> sent = [];
 
   @override
   Stream<Uint8List> get inbound => _inbound.stream;
@@ -80,7 +80,7 @@ void main() {
     expect(transport.sent, isNotEmpty);
 
     // Inbound: a bond-greens envelope from the partner updates the bond cubit.
-    final envelope = SyncEnvelope(
+    const envelope = SyncEnvelope(
       type: 'bond_greens',
       payload: {'greens': 7},
       signature: '',

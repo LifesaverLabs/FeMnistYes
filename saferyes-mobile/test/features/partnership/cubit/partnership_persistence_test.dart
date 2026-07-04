@@ -75,7 +75,7 @@ void main() {
   });
 
   test('without a store the cubit stays on its scenario defaults', () async {
-    final cubit = PartnershipCubit(scenario: Scenario.subscriber);
+    final cubit = PartnershipCubit();
     await _settle();
     expect(cubit.state.plan, PlanRole.primary);
     expect(cubit.state.paired, isTrue);

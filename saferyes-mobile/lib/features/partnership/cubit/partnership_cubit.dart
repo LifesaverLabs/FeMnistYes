@@ -5,6 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
+import 'package:saferyes/data/services/pairing/pairing_models.dart' show PairingPayload;
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/legality.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_copy.dart';

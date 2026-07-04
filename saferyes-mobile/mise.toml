@@ -27,3 +27,7 @@ run = "flutter run -d ios"
 [tasks.android]
 description = "Run on Android"
 run = "flutter run -d android"
+
+[tasks.models]
+description = "Sync sherpa-onnx models from safeword-mobile (shared in this monorepo)"
+run = "./scripts/sync_models.sh"

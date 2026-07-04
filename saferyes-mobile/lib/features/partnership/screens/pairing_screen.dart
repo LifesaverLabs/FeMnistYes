@@ -154,8 +154,7 @@ class _Menu extends StatelessWidget {
   final VoidCallback onBump;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Link a phone', style: SyType.screenTitle.copyWith(fontSize: 26)),
@@ -174,7 +173,6 @@ class _Menu extends StatelessWidget {
         ],
       ],
     );
-  }
 }
 
 class _Option extends StatelessWidget {
@@ -186,8 +184,7 @@ class _Option extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -217,7 +214,6 @@ class _Option extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _Qr extends StatelessWidget {
@@ -237,8 +233,7 @@ class _Qr extends StatelessWidget {
   final VoidCallback onSimulate;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Scan to pair', style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -256,7 +251,6 @@ class _Qr extends StatelessWidget {
           ),
       ],
     );
-  }
 
   Widget _codeCard(final BuildContext context) {
     // Demo/tests: a static placeholder code.
@@ -322,8 +316,7 @@ class _Bump extends StatelessWidget {
   final VoidCallback onSimulate;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Bump to pair', style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -335,7 +328,6 @@ class _Bump extends StatelessWidget {
         FilledButton(onPressed: onSimulate, child: const Text('Simulate bump')),
       ],
     );
-  }
 }
 
 class _Match extends StatelessWidget {
@@ -358,8 +350,7 @@ class _Match extends StatelessWidget {
   final VoidCallback onConfirm;
 
   @override
-  Widget build(final BuildContext context) {
-    return Column(
+  Widget build(final BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Is this your partner?', style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -397,5 +388,4 @@ class _Match extends StatelessWidget {
         ),
       ],
     );
-  }
 }

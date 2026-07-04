@@ -9,6 +9,7 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// Lora (serif, 400/500/600) — headings, screen titles, certificates, quoted
 /// prompts. Albert Sans (400/500/600/700) — body, UI labels, buttons,
 /// captions. See `design/saferyes-mobile/README.md` ("Typography").
+// ignore: avoid_classes_with_only_static_members — design-token namespace, mirrors SyColors
 abstract final class SyType {
   static const String serif = 'Lora';
   static const String sans = 'Albert Sans';
@@ -31,7 +32,7 @@ abstract final class SyType {
   );
 
   /// Overline/label: 11–13px weight 700, uppercase, letter-spacing .06em.
-  static TextStyle overline({double size = 12, Color color = SyColors.muted}) =>
+  static TextStyle overline({final double size = 12, final Color color = SyColors.muted}) =>
       TextStyle(
         fontFamily: sans,
         fontSize: size,

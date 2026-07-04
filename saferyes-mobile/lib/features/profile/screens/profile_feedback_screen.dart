@@ -17,8 +17,7 @@ class ProfileFeedbackScreen extends StatelessWidget {
   const ProfileFeedbackScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) {
-    return BlocBuilder<ProfileCubit, ProfileState>(
+  Widget build(final BuildContext context) => BlocBuilder<ProfileCubit, ProfileState>(
       builder: (final BuildContext context, final ProfileState state) {
         if (state.feedbackSent) {
           return const _SentView();
@@ -26,7 +25,6 @@ class ProfileFeedbackScreen extends StatelessWidget {
         return const _ComposeView();
       },
     );
-  }
 }
 
 class _ComposeView extends StatelessWidget {
@@ -120,8 +118,7 @@ class _CategoryChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
@@ -142,16 +139,13 @@ class _CategoryChip extends StatelessWidget {
         ),
       ),
     );
-  }
 }
 
 class _SentView extends StatelessWidget {
   const _SentView();
 
   @override
-  Widget build(final BuildContext context) {
-    return ProfileSectionScaffold(
-      title: null,
+  Widget build(final BuildContext context) => ProfileSectionScaffold(
       children: <Widget>[
         const SizedBox(height: 40),
         Center(
@@ -208,5 +202,4 @@ class _SentView extends StatelessWidget {
         ),
       ],
     );
-  }
 }

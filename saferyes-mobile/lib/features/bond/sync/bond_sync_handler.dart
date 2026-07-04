@@ -2,7 +2,6 @@
 
 import 'package:saferyes/data/services/sync/state_sync_handler.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
-import 'package:saferyes/features/bond/cubit/bond_state.dart';
 
 /// Keeps the couple's consecutive-green streak in sync across the two phones.
 ///

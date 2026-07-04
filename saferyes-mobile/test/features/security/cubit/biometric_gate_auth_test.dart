@@ -9,7 +9,7 @@ import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 
 class _FakeAuth implements BiometricAuthenticator {
-  _FakeAuth(this.result);
+  _FakeAuth({required this.result});
 
   final bool result;
   int calls = 0;
@@ -32,7 +32,7 @@ BiometricGateCubit _gate(final BiometricAuthenticator auth) => BiometricGateCubi
 
 void main() {
   test('a real successful authentication runs the armed action', () async {
-    final auth = _FakeAuth(true);
+    final auth = _FakeAuth(result: true);
     final gate = _gate(auth);
     addTearDown(gate.close);
     var ran = false;
@@ -47,7 +47,7 @@ void main() {
   });
 
   test('a failed authentication returns to the prompt without running', () async {
-    final gate = _gate(_FakeAuth(false));
+    final gate = _gate(_FakeAuth(result: false));
     addTearDown(gate.close);
     var ran = false;
     gate.arm(BiometricAction.end, () => ran = true);

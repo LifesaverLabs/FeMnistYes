@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:drift/drift.dart';
+import 'package:saferyes/features/recordings/models/sealed_recording.dart' show SealedRecording;
 
 part 'app_database.g.dart';
 

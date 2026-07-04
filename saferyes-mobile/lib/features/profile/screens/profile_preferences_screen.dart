@@ -16,8 +16,7 @@ class ProfilePreferencesScreen extends StatelessWidget {
   const ProfilePreferencesScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) {
-    return BlocBuilder<ProfileCubit, ProfileState>(
+  Widget build(final BuildContext context) => BlocBuilder<ProfileCubit, ProfileState>(
       builder: (final BuildContext context, final ProfileState state) {
         final ProfileCubit cubit = context.read<ProfileCubit>();
         return ProfileSectionScaffold(
@@ -90,7 +89,6 @@ class ProfilePreferencesScreen extends StatelessWidget {
         );
       },
     );
-  }
 }
 
 class _PickerRow extends StatelessWidget {
@@ -107,8 +105,7 @@ class _PickerRow extends StatelessWidget {
   final double? valueMaxWidth;
 
   @override
-  Widget build(final BuildContext context) {
-    return GestureDetector(
+  Widget build(final BuildContext context) => GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -151,5 +148,4 @@ class _PickerRow extends StatelessWidget {
         ),
       ),
     );
-  }
 }

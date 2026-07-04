@@ -8,7 +8,7 @@ import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 /// Fixed 84px bottom tab bar (spec 01 §9): five items, active = sage + filled
 /// icon, inactive = gray outline.
 class SyTabBar extends StatelessWidget {
-  const SyTabBar({super.key, required this.active, required this.onTap});
+  const SyTabBar({required this.active, required this.onTap, super.key});
 
   final SyTab active;
   final ValueChanged<SyTab> onTap;
