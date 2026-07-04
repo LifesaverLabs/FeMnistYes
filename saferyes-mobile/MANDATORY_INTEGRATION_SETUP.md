@@ -84,6 +84,24 @@ iOS needs `NSFaceIDUsageDescription` in `Info.plist`; Android needs
 `USE_BIOMETRIC`. Verify the flows in MANUAL_TESTING_REQUIRED §2 on device once
 the real authenticator is wired.
 
+## 5c. BLE pairing & couple sync
+
+The pairing/sync stack lives in `lib/data/services/pairing/`: QR + bump pairing,
+ECDH key exchange, AES-GCM message framing, and `CoupleSyncService` (moves
+signed, encrypted `SyncEnvelope`s over a `SyncTransport` seam; an in-memory fake
+backs the unit tests). Two integration points remain, both device-only:
+
+1. **Pairing UX** — swap the pairing screen's simulate-scan / simulate-bump for
+   the real `qr_pairing_service` / `bump_detector` + `ble_pairing_transport`
+   handshake, feeding the exchanged profile card into `PartnershipCubit`.
+2. **Cross-phone sync** — add per-feature sync handlers that `enqueue(...)` on
+   local change and apply `CoupleSyncService.inbound` envelopes back into the
+   cubits (ground rules, consent state, session events). None exist yet by
+   design; build them on top of the committed transport with the in-memory
+   `SyncTransport` fake for tests.
+
+Verify with two physical phones (MANUAL_TESTING_REQUIRED §3–4).
+
 ## 6. On-device encrypted database (SQLCipher)
 
 The persistence layer (`lib/data/db/app_database.dart`) is a drift database with
