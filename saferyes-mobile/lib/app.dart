@@ -321,7 +321,12 @@ class SaferYesApp extends StatelessWidget {
             create: (_) =>
                 BiometricGateCubit(authenticator: biometricAuthenticator),
           ),
-          BlocProvider(create: (_) => ProfileCubit(store: settingsStore)),
+          BlocProvider(
+            // The bystander-button pairing flow drives the real Flic scan when
+            // a service is injected (device); `null` keeps the simulated flow.
+            create: (_) =>
+                ProfileCubit(store: settingsStore, flicButton: flicButton),
+          ),
         ],
         child: MaterialApp(
           onGenerateTitle: (final ctx) => AppLocalizations.of(ctx).appTitle,

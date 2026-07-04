@@ -1,8 +1,12 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/data/repositories/settings_store.dart';
+import 'package:saferyes/data/services/flic/flic_button_service.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
 
@@ -17,15 +21,24 @@ import 'package:saferyes/features/profile/cubit/profile_state.dart';
 /// sheets, editors, delete flags, feedback, flows) are never stored. With no
 /// store the cubit runs purely in-memory.
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit({final SettingsStore? store})
+  ProfileCubit({final SettingsStore? store, final FlicButtonService? flicButton})
     : _store = store,
+      _flic = flicButton,
       super(const ProfileState()) {
     if (store != null) {
       _hydrate(store);
     }
+    // A real button surfaces asynchronously from the BLE scan — advance the
+    // pairing flow to "found" when it does.
+    _flicSub = flicButton?.discovered.listen(_onButtonDiscovered);
   }
 
   final SettingsStore? _store;
+
+  /// The real Flic seam; `null` on the demo path (widget tests) where the
+  /// bystander flow is fully simulated.
+  final FlicButtonService? _flic;
+  StreamSubscription<FlicButtonRef>? _flicSub;
 
   static const String _keyPrefLanguage = 'profile.prefLanguage';
   static const String _keyPrefCoach = 'profile.prefCoach';
@@ -339,8 +352,56 @@ class ProfileCubit extends Cubit<ProfileState> {
   void bystanderOpen() =>
       emit(state.copyWith(bystanderStep: BystanderStep.intro));
 
-  void bystanderScan() =>
+  /// Start pairing. With a real service, kick off the BLE scan and wait in
+  /// `scanning` for [_onButtonDiscovered]; on the demo path (no service) jump
+  /// straight to a simulated found button.
+  void bystanderScan() {
+    final FlicButtonService? service = _flic;
+    if (service == null) {
       emit(state.copyWith(bystanderStep: BystanderStep.found));
+      return;
+    }
+    emit(state.copyWith(bystanderStep: BystanderStep.scanning));
+    unawaited(_startScan(service));
+  }
+
+  Future<void> _startScan(final FlicButtonService service) async {
+    try {
+      await service.scanAndPair();
+    } on Object {
+      // The scan couldn't start (Bluetooth off / permission denied). Drop back
+      // to the intro so the user can retry rather than hang on "scanning".
+      if (!isClosed && state.bystanderStep == BystanderStep.scanning) {
+        emit(state.copyWith(bystanderStep: BystanderStep.intro));
+      }
+    }
+  }
+
+  /// A real button was found + paired — show it for confirmation. Ignored
+  /// unless the pairing flow is actually on screen (guards against a background
+  /// reconnect jumping the UI).
+  void _onButtonDiscovered(final FlicButtonRef ref) {
+    if (isClosed ||
+        (state.bystanderStep != BystanderStep.scanning &&
+            state.bystanderStep != BystanderStep.intro)) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        bystanderStep: BystanderStep.found,
+        bystanderButtonId: _shortButtonId(ref.uuid),
+      ),
+    );
+  }
+
+  /// A short, human-readable tag from a Flic uuid (last 4 chars, e.g. `#A4F2`).
+  static String _shortButtonId(final String uuid) {
+    final String clean = uuid.replaceAll(RegExp('[^0-9A-Za-z]'), '');
+    final String tail = clean.length >= 4
+        ? clean.substring(clean.length - 4)
+        : clean;
+    return '#${tail.toUpperCase()}';
+  }
 
   void bystanderConnect() => emit(
     state.copyWith(bystanderStep: BystanderStep.done, bystanderPaired: true),
@@ -356,8 +417,9 @@ class ProfileCubit extends Cubit<ProfileState> {
     ),
   );
 
-  void bystanderClose() =>
-      emit(state.copyWith(bystanderStep: BystanderStep.none));
+  void bystanderClose() => emit(
+    state.copyWith(bystanderStep: BystanderStep.none, bystanderButtonId: null),
+  );
 
   /// Bystander row sub copy (paired > ordered > off).
   String get bystanderRowSub {
@@ -393,4 +455,10 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   String get voiceCheckRowSub =>
       state.voiceCheckFresh ? kVoiceCheckRowFresh : kVoiceCheckRowStale;
+
+  @override
+  Future<void> close() {
+    unawaited(_flicSub?.cancel());
+    return super.close();
+  }
 }

@@ -23,8 +23,9 @@ class ProfileBystanderScreen extends StatelessWidget {
           return switch (state.bystanderStep) {
             BystanderStep.order => _OrderView(cubit: cubit),
             BystanderStep.ordered => _OrderedView(cubit: cubit),
-            BystanderStep.found => _FoundView(cubit: cubit),
-            BystanderStep.done => _DoneView(cubit: cubit),
+            BystanderStep.scanning => _ScanningView(cubit: cubit),
+            BystanderStep.found => _FoundView(cubit: cubit, state: state),
+            BystanderStep.done => _DoneView(cubit: cubit, state: state),
             BystanderStep.intro || BystanderStep.none => _IntroView(cubit: cubit),
           };
         },
@@ -101,94 +102,145 @@ class _IntroView extends StatelessWidget {
   );
 }
 
-// ── Step: found ────────────────────────────────────────────────────────────
+// ── Step: scanning (live BLE scan for a real button) ─────────────────────────
 
-class _FoundView extends StatelessWidget {
-  const _FoundView({required this.cubit});
+class _ScanningView extends StatelessWidget {
+  const _ScanningView({required this.cubit});
 
   final ProfileCubit cubit;
 
   @override
   Widget build(final BuildContext context) => _FlowScaffold(
-    backLabel: 'Back',
+    backLabel: 'Cancel',
     onBack: cubit.bystanderOpen,
-    title: 'Found one',
+    title: 'Looking…',
     children: <Widget>[
-      SyCard(
-        border: Border.all(color: SyColors.sage, width: 1.5),
-        child: Row(
-          children: <Widget>[
-            const _ButtonGlyph(outer: 44, inner: 26),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      const SizedBox(height: 8),
+      const Center(
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: CircularProgressIndicator(
+            strokeWidth: 3,
+            color: SyColors.sage,
+          ),
+        ),
+      ),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8),
+        child: Text(
+          'Searching over Bluetooth for a button nearby. Give it a press to help '
+          'us find it — that press is just for pairing and triggers nothing.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: 'Albert Sans',
+            fontSize: 13.5,
+            color: SyColors.muted,
+            height: 1.6,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+// ── Step: found ────────────────────────────────────────────────────────────
+
+class _FoundView extends StatelessWidget {
+  const _FoundView({required this.cubit, required this.state});
+
+  final ProfileCubit cubit;
+  final ProfileState state;
+
+  @override
+  Widget build(final BuildContext context) {
+    // A real scan supplies the button's id; the demo path leaves it null and
+    // we fall back to a placeholder (and the "simulate" phrasing).
+    final String? realId = state.bystanderButtonId;
+    return _FlowScaffold(
+      backLabel: 'Back',
+      onBack: cubit.bystanderOpen,
+      title: 'Found one',
+      children: <Widget>[
+        SyCard(
+          border: Border.all(color: SyColors.sage, width: 1.5),
+          child: Row(
+            children: <Widget>[
+              const _ButtonGlyph(outer: 44, inner: 26),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Safer Yes button ${realId ?? '#A4F2'}',
+                      style: const TextStyle(
+                        fontFamily: 'Albert Sans',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: SyColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Flic 2 · paired · very close',
+                      style: TextStyle(
+                        fontFamily: 'Albert Sans',
+                        fontSize: 12,
+                        color: SyColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
                 children: <Widget>[
-                  Text(
-                    'Safer Yes button #A4F2',
-                    style: TextStyle(
-                      fontFamily: 'Albert Sans',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: SyColors.ink,
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: SyColors.sageDeep,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Flic 2 · 92% battery · very close',
+                  const SizedBox(width: 6),
+                  const Text(
+                    'In range',
                     style: TextStyle(
                       fontFamily: 'Albert Sans',
                       fontSize: 12,
-                      color: SyColors.muted,
+                      fontWeight: FontWeight.w600,
+                      color: SyColors.sageDeep,
                     ),
                   ),
                 ],
               ),
-            ),
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: SyColors.sageDeep,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Text(
-                  'In range',
-                  style: TextStyle(
-                    fontFamily: 'Albert Sans',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: SyColors.sageDeep,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 2),
-        child: Text(
-          "Press the button once now to prove it's yours — that press won't "
-          'trigger anything during setup.',
-          style: TextStyle(
-            fontFamily: 'Albert Sans',
-            fontSize: 12.5,
-            color: SyColors.muted,
-            height: 1.55,
+            ],
           ),
         ),
-      ),
-      _GreenPill(
-        label: 'Simulate press — connect',
-        onTap: cubit.bystanderConnect,
-      ),
-    ],
-  );
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            realId == null
+                ? "Press the button once now to prove it's yours — that press "
+                      "won't trigger anything during setup."
+                : 'This button is paired and armed. Place it where a hand '
+                      'naturally falls, then finish up.',
+            style: const TextStyle(
+              fontFamily: 'Albert Sans',
+              fontSize: 12.5,
+              color: SyColors.muted,
+              height: 1.55,
+            ),
+          ),
+        ),
+        _GreenPill(
+          label: realId == null ? 'Simulate press — connect' : 'Connect',
+          onTap: cubit.bystanderConnect,
+        ),
+      ],
+    );
+  }
 }
 
 // ── Step: order ────────────────────────────────────────────────────────────
@@ -371,20 +423,21 @@ class _OrderedView extends StatelessWidget {
 // ── Step: done (connected success) ───────────────────────────────────────────
 
 class _DoneView extends StatelessWidget {
-  const _DoneView({required this.cubit});
+  const _DoneView({required this.cubit, required this.state});
 
   final ProfileCubit cubit;
+  final ProfileState state;
 
   @override
   Widget build(final BuildContext context) => _SuccessView(
     icon: Symbols.check_circle,
     title: 'Button connected',
-    body: const Text(
-      'Safer Yes #A4F2 is armed whenever a session is listening. Put it where '
-      'a hand would naturally fall — under the pillow beats the nightstand. '
-      'Test it during your next drill.',
+    body: Text(
+      'Safer Yes ${state.bystanderButtonId ?? '#A4F2'} is armed whenever a '
+      'session is listening. Put it where a hand would naturally fall — under '
+      'the pillow beats the nightstand. Test it during your next drill.',
       textAlign: TextAlign.center,
-      style: TextStyle(
+      style: const TextStyle(
         fontFamily: 'Albert Sans',
         fontSize: 13.5,
         color: SyColors.muted,

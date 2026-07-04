@@ -38,10 +38,16 @@ abstract class FlicButtonService {
   /// Button-press actions.
   Stream<FlicAction> get actions;
 
+  /// A new button was found + paired during [scanAndPair] — its ref, so the
+  /// pairing UI can confirm the connection. Fires only for freshly scanned
+  /// buttons, not the background reconnect of an already-paired one.
+  Stream<FlicButtonRef> get discovered;
+
   /// Initialise and reconnect any already-paired button.
   Future<void> start();
 
-  /// Scan for a new Flic 2 button and connect it (the pairing flow).
+  /// Scan for a new Flic 2 button and connect it (the pairing flow). Completing
+  /// means the scan *started*; the button surfaces later via [discovered].
   Future<void> scanAndPair();
 
   Future<void> dispose();
@@ -52,6 +58,9 @@ class NoopFlicButtonService implements FlicButtonService {
 
   @override
   Stream<FlicAction> get actions => const Stream<FlicAction>.empty();
+
+  @override
+  Stream<FlicButtonRef> get discovered => const Stream<FlicButtonRef>.empty();
 
   @override
   Future<void> start() async {}
@@ -77,10 +86,15 @@ class PlatformFlicButtonService extends Flic2Listener
   final FlicConfigRepository? _config;
   final StreamController<FlicAction> _controller =
       StreamController<FlicAction>.broadcast();
+  final StreamController<FlicButtonRef> _discovered =
+      StreamController<FlicButtonRef>.broadcast();
   FlicButtonPlugin? _plugin;
 
   @override
   Stream<FlicAction> get actions => _controller.stream;
+
+  @override
+  Stream<FlicButtonRef> get discovered => _discovered.stream;
 
   FlicButtonPlugin _ensurePlugin() =>
       _plugin ??= FlicButtonPlugin(flic2listener: this);
@@ -113,9 +127,13 @@ class PlatformFlicButtonService extends Flic2Listener
   @override
   void onButtonFound(final Flic2Button button) {
     // A newly scanned button — start listening + record it (which couple-syncs
-    // it to the partner).
+    // it to the partner), and surface it so the pairing UI can confirm.
+    final FlicButtonRef ref = FlicButtonRef(uuid: button.uuid);
     _plugin?.listenToFlic2Button(button.uuid);
-    unawaited(_config?.addMyButton(FlicButtonRef(uuid: button.uuid)));
+    unawaited(_config?.addMyButton(ref));
+    if (!_discovered.isClosed) {
+      _discovered.add(ref);
+    }
   }
 
   @override
@@ -139,5 +157,6 @@ class PlatformFlicButtonService extends Flic2Listener
   Future<void> dispose() async {
     await _plugin?.disposeFlic2();
     await _controller.close();
+    await _discovered.close();
   }
 }

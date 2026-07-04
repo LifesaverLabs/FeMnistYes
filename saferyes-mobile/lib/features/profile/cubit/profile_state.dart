@@ -26,8 +26,9 @@ enum PracticeStep { none, red, yellow, done }
 /// Change-safewords flow.
 enum ChangeWordsStep { none, edit, saved }
 
-/// Bystander button (Flic) flow.
-enum BystanderStep { none, intro, found, done, order, ordered }
+/// Bystander button (Flic) flow. `scanning` is the live BLE scan that runs
+/// while the real service looks for a button (skipped on the demo path).
+enum BystanderStep { none, intro, scanning, found, done, order, ordered }
 
 /// Voice check flow.
 enum VoiceCheckStep { none, menu, test, result }
@@ -65,6 +66,7 @@ class ProfileState extends Equatable {
     this.bystanderStep = BystanderStep.none,
     this.bystanderPaired = false,
     this.bystanderOrdered = false,
+    this.bystanderButtonId,
     this.voiceCheckStep = VoiceCheckStep.none,
     this.voiceCheckFresh = false,
   });
@@ -119,10 +121,13 @@ class ProfileState extends Equatable {
   final bool reRecordOpen;
   final int reRecordCount;
 
-  /// Bystander button: flow, paired, ordered.
+  /// Bystander button: flow, paired, ordered, and the short id of a freshly
+  /// found button (`null` until a real scan surfaces one — the demo path leaves
+  /// it null and the UI shows a placeholder id).
   final BystanderStep bystanderStep;
   final bool bystanderPaired;
   final bool bystanderOrdered;
+  final String? bystanderButtonId;
 
   /// Voice check flow; freshly verified.
   final VoiceCheckStep voiceCheckStep;
@@ -165,6 +170,7 @@ class ProfileState extends Equatable {
     final BystanderStep? bystanderStep,
     final bool? bystanderPaired,
     final bool? bystanderOrdered,
+    final Object? bystanderButtonId = _unset,
     final VoiceCheckStep? voiceCheckStep,
     final bool? voiceCheckFresh,
   }) => ProfileState(
@@ -198,6 +204,9 @@ class ProfileState extends Equatable {
     bystanderStep: bystanderStep ?? this.bystanderStep,
     bystanderPaired: bystanderPaired ?? this.bystanderPaired,
     bystanderOrdered: bystanderOrdered ?? this.bystanderOrdered,
+    bystanderButtonId: identical(bystanderButtonId, _unset)
+        ? this.bystanderButtonId
+        : bystanderButtonId as String?,
     voiceCheckStep: voiceCheckStep ?? this.voiceCheckStep,
     voiceCheckFresh: voiceCheckFresh ?? this.voiceCheckFresh,
   );
@@ -232,6 +241,7 @@ class ProfileState extends Equatable {
     bystanderStep,
     bystanderPaired,
     bystanderOrdered,
+    bystanderButtonId,
     voiceCheckStep,
     voiceCheckFresh,
   ];

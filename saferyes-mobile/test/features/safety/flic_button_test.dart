@@ -5,11 +5,14 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/features/safety/flic_button_coordinator.dart';
 
 class _FakeFlic implements FlicButtonService {
   final StreamController<FlicAction> _controller =
       StreamController<FlicAction>.broadcast();
+  final StreamController<FlicButtonRef> _discovered =
+      StreamController<FlicButtonRef>.broadcast();
   int starts = 0;
 
   void emit(final FlicAction a) => _controller.add(a);
@@ -17,11 +20,16 @@ class _FakeFlic implements FlicButtonService {
   @override
   Stream<FlicAction> get actions => _controller.stream;
   @override
+  Stream<FlicButtonRef> get discovered => _discovered.stream;
+  @override
   Future<void> start() async => starts++;
   @override
   Future<void> scanAndPair() async {}
   @override
-  Future<void> dispose() async => _controller.close();
+  Future<void> dispose() async {
+    await _controller.close();
+    await _discovered.close();
+  }
 }
 
 Future<void> _flush() => Future<void>.delayed(Duration.zero);

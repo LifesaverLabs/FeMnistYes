@@ -1,10 +1,43 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:saferyes/data/services/flic/flic_button_service.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
+
+/// A fake Flic seam whose scan surfaces a button on demand (or fails to start).
+class _FakeFlic implements FlicButtonService {
+  _FakeFlic({this.scanThrows = false});
+
+  final bool scanThrows;
+  final StreamController<FlicButtonRef> _discovered =
+      StreamController<FlicButtonRef>.broadcast();
+  int scans = 0;
+
+  void discover(final String uuid) => _discovered.add(FlicButtonRef(uuid: uuid));
+
+  @override
+  Stream<FlicAction> get actions => const Stream<FlicAction>.empty();
+  @override
+  Stream<FlicButtonRef> get discovered => _discovered.stream;
+  @override
+  Future<void> start() async {}
+  @override
+  Future<void> scanAndPair() async {
+    scans++;
+    if (scanThrows) {
+      throw StateError('bluetooth off');
+    }
+  }
+
+  @override
+  Future<void> dispose() async => _discovered.close();
+}
 
 void main() {
   group('sub-screen router', () {
@@ -326,6 +359,56 @@ void main() {
         c.bystanderRowSub,
         'Safer Yes #A4F2 · under the pillow · 92% battery',
       );
+    });
+
+    test('real scan: intro → scanning → (button found) → found with its id', () async {
+      final _FakeFlic flic = _FakeFlic();
+      final ProfileCubit c = ProfileCubit(flicButton: flic)..bystanderOpen();
+
+      c.bystanderScan();
+      expect(c.state.bystanderStep, BystanderStep.scanning);
+      await Future<void>.delayed(Duration.zero);
+      expect(flic.scans, 1);
+
+      flic.discover('AA:BB:CC:DD:12:A4F2');
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.bystanderStep, BystanderStep.found);
+      expect(c.state.bystanderButtonId, '#A4F2');
+
+      c.bystanderConnect();
+      expect(c.state.bystanderStep, BystanderStep.done);
+      expect(c.state.bystanderPaired, isTrue);
+
+      c.bystanderClose();
+      expect(c.state.bystanderButtonId, isNull);
+      await c.close();
+      await flic.dispose();
+    });
+
+    test('real scan that fails to start falls back to intro', () async {
+      final _FakeFlic flic = _FakeFlic(scanThrows: true);
+      final ProfileCubit c = ProfileCubit(flicButton: flic)..bystanderOpen();
+
+      c.bystanderScan();
+      expect(c.state.bystanderStep, BystanderStep.scanning);
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.bystanderStep, BystanderStep.intro);
+
+      await c.close();
+      await flic.dispose();
+    });
+
+    test('a discovery is ignored when the pairing flow is not on screen', () async {
+      final _FakeFlic flic = _FakeFlic();
+      final ProfileCubit c = ProfileCubit(flicButton: flic);
+
+      flic.discover('AA:BB:CC:DD:12:9999');
+      await Future<void>.delayed(Duration.zero);
+      expect(c.state.bystanderStep, BystanderStep.none);
+      expect(c.state.bystanderButtonId, isNull);
+
+      await c.close();
+      await flic.dispose();
     });
   });
 
