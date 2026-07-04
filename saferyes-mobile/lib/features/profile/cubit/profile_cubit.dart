@@ -2,14 +2,87 @@
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
 
 /// Profile sub-screens, preferences, feedback, account edits, delete-account,
 /// safeword practice/change, voice re-record, bystander button, and voice
 /// check (spec 07 §4.18, spec 04).
+///
+/// When a [SettingsStore] is supplied, the durable preferences (language,
+/// coach, morning-after time, drill, notifications), privacy toggles
+/// (research sharing, crash reports) and account pronouns are hydrated on
+/// construction and persisted on change. Transient UI/nav fields (screen,
+/// sheets, editors, delete flags, feedback, flows) are never stored. With no
+/// store the cubit runs purely in-memory.
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit() : super(const ProfileState());
+  ProfileCubit({final SettingsStore? store})
+    : _store = store,
+      super(const ProfileState()) {
+    if (store != null) {
+      _hydrate(store);
+    }
+  }
+
+  final SettingsStore? _store;
+
+  static const String _keyPrefLanguage = 'profile.prefLanguage';
+  static const String _keyPrefCoach = 'profile.prefCoach';
+  static const String _keyPrefMorningAfterTime = 'profile.prefMorningAfterTime';
+  static const String _keyPrefDrill = 'profile.prefDrill';
+  static const String _keyPrefNotifications = 'profile.prefNotifications';
+  static const String _keyResearchSharing = 'profile.researchSharing';
+  static const String _keyCrashReports = 'profile.crashReports';
+  static const String _keyAccountPronouns = 'profile.accountPronouns';
+
+  Future<void> _hydrate(final SettingsStore store) async {
+    final int prefLanguage = await store.getInt(
+      _keyPrefLanguage,
+      fallback: state.prefLanguage,
+    );
+    final int prefCoach = await store.getInt(
+      _keyPrefCoach,
+      fallback: state.prefCoach,
+    );
+    final int prefMorningAfterTime = await store.getInt(
+      _keyPrefMorningAfterTime,
+      fallback: state.prefMorningAfterTime,
+    );
+    final int prefDrill = await store.getInt(
+      _keyPrefDrill,
+      fallback: state.prefDrill,
+    );
+    final int prefNotifications = await store.getInt(
+      _keyPrefNotifications,
+      fallback: state.prefNotifications,
+    );
+    final bool researchSharing = await store.getBool(
+      _keyResearchSharing,
+      fallback: state.researchSharing,
+    );
+    final bool crashReports = await store.getBool(
+      _keyCrashReports,
+      fallback: state.crashOn,
+    );
+    final String accountPronouns =
+        await store.getString(_keyAccountPronouns) ?? state.accountPronouns;
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        prefLanguage: prefLanguage,
+        prefCoach: prefCoach,
+        prefMorningAfterTime: prefMorningAfterTime,
+        prefDrill: prefDrill,
+        prefNotifications: prefNotifications,
+        researchSharing: researchSharing,
+        crashReports: crashReports,
+        accountPronouns: accountPronouns,
+      ),
+    );
+  }
 
   // ── Sub-screen router ──────────────────────────────────────────────────
 
@@ -28,11 +101,16 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   // ── Privacy toggles ────────────────────────────────────────────────────
 
-  void researchSharingTap() =>
-      emit(state.copyWith(researchSharing: !state.researchSharing));
+  void researchSharingTap() {
+    emit(state.copyWith(researchSharing: !state.researchSharing));
+    _store?.setBool(_keyResearchSharing, value: state.researchSharing);
+  }
 
   /// Crash reports default ON — `null` is treated as true.
-  void crashReportsTap() => emit(state.copyWith(crashReports: !state.crashOn));
+  void crashReportsTap() {
+    emit(state.copyWith(crashReports: !state.crashOn));
+    _store?.setBool(_keyCrashReports, value: state.crashOn);
+  }
 
   // ── Feedback ───────────────────────────────────────────────────────────
 
@@ -55,28 +133,44 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   // ── Preference cycling (index + 1 mod options) ─────────────────────────
 
-  void prefLanguageTap() => emit(
-    state.copyWith(prefLanguage: (state.prefLanguage + 1) % kPrefLanguage.length),
-  );
+  void prefLanguageTap() {
+    emit(
+      state.copyWith(
+        prefLanguage: (state.prefLanguage + 1) % kPrefLanguage.length,
+      ),
+    );
+    _store?.setInt(_keyPrefLanguage, state.prefLanguage);
+  }
 
-  void prefCoachTap() =>
-      emit(state.copyWith(prefCoach: (state.prefCoach + 1) % kPrefCoach.length));
+  void prefCoachTap() {
+    emit(state.copyWith(prefCoach: (state.prefCoach + 1) % kPrefCoach.length));
+    _store?.setInt(_keyPrefCoach, state.prefCoach);
+  }
 
-  void prefMorningAfterTimeTap() => emit(
-    state.copyWith(
-      prefMorningAfterTime:
-          (state.prefMorningAfterTime + 1) % kPrefMorningAfterTime.length,
-    ),
-  );
+  void prefMorningAfterTimeTap() {
+    emit(
+      state.copyWith(
+        prefMorningAfterTime:
+            (state.prefMorningAfterTime + 1) % kPrefMorningAfterTime.length,
+      ),
+    );
+    _store?.setInt(_keyPrefMorningAfterTime, state.prefMorningAfterTime);
+  }
 
-  void prefDrillTap() =>
-      emit(state.copyWith(prefDrill: (state.prefDrill + 1) % kPrefDrill.length));
+  void prefDrillTap() {
+    emit(state.copyWith(prefDrill: (state.prefDrill + 1) % kPrefDrill.length));
+    _store?.setInt(_keyPrefDrill, state.prefDrill);
+  }
 
-  void prefNotificationsTap() => emit(
-    state.copyWith(
-      prefNotifications: (state.prefNotifications + 1) % kPrefNotifications.length,
-    ),
-  );
+  void prefNotificationsTap() {
+    emit(
+      state.copyWith(
+        prefNotifications:
+            (state.prefNotifications + 1) % kPrefNotifications.length,
+      ),
+    );
+    _store?.setInt(_keyPrefNotifications, state.prefNotifications);
+  }
 
   String get prefLanguageValue => kPrefLanguage[state.prefLanguage];
   String get prefCoachValue => kPrefCoach[state.prefCoach];
@@ -144,6 +238,7 @@ class ProfileCubit extends Cubit<ProfileState> {
           editDraft: null,
         ),
       );
+      _store?.setString(_keyAccountPronouns, state.accountPronouns);
     }
   }
 

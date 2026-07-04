@@ -3,32 +3,86 @@
 import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/identity/cubit/identity_copy.dart';
 import 'package:saferyes/features/identity/cubit/identity_state.dart';
 import 'package:saferyes/features/identity/cubit/legality.dart';
 
 /// Identity facts + the age/jurisdiction legality derivations and the
 /// solo-session minor gate (spec 07 §4.5, §4.17 identity sub-step).
+///
+/// When a [SettingsStore] is supplied, the durable identity facts (DOB, home
+/// state, sexes, orientation) are hydrated on construction and persisted on
+/// change. The transient solo-gate fields (`soloDob`/`soloAttested`/
+/// `soloGatePassed`) are never stored. With no store the cubit runs purely
+/// in-memory.
 class IdentityCubit extends Cubit<IdentityState> {
-  IdentityCubit({final Clock clock = const SystemClock()})
+  IdentityCubit({final Clock clock = const SystemClock(), final SettingsStore? store})
     : _clock = clock,
-      super(const IdentityState());
+      _store = store,
+      super(const IdentityState()) {
+    if (store != null) {
+      _hydrate(store);
+    }
+  }
 
   final Clock _clock;
+  final SettingsStore? _store;
+
+  static const String _keyDob = 'identity.dob';
+  static const String _keyMyState = 'identity.myState';
+  static const String _keyMySex = 'identity.mySex';
+  static const String _keyPartnerSex = 'identity.partnerSex';
+  static const String _keyOrientation = 'identity.orientation';
+
+  Future<void> _hydrate(final SettingsStore store) async {
+    final String? dob = await store.getString(_keyDob);
+    final String myState = await store.getString(_keyMyState) ?? state.myState;
+    final String mySex = await store.getString(_keyMySex) ?? state.mySex;
+    final String partnerSex =
+        await store.getString(_keyPartnerSex) ?? state.partnerSex;
+    final String orientation =
+        await store.getString(_keyOrientation) ?? state.orientation;
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        dob: dob ?? state.dob,
+        myState: myState,
+        mySex: mySex,
+        partnerSex: partnerSex,
+        orientation: orientation,
+      ),
+    );
+  }
 
   // ── Field setters ──────────────────────────────────────────────────────
 
-  void setDob(final String value) => emit(state.copyWith(dob: value));
+  void setDob(final String value) {
+    emit(state.copyWith(dob: value));
+    _store?.setString(_keyDob, state.dob!);
+  }
 
-  void setMyState(final String value) => emit(state.copyWith(myState: value));
+  void setMyState(final String value) {
+    emit(state.copyWith(myState: value));
+    _store?.setString(_keyMyState, state.myState);
+  }
 
-  void setMySex(final String value) => emit(state.copyWith(mySex: value));
+  void setMySex(final String value) {
+    emit(state.copyWith(mySex: value));
+    _store?.setString(_keyMySex, state.mySex);
+  }
 
-  void setPartnerSex(final String value) =>
-      emit(state.copyWith(partnerSex: value));
+  void setPartnerSex(final String value) {
+    emit(state.copyWith(partnerSex: value));
+    _store?.setString(_keyPartnerSex, state.partnerSex);
+  }
 
-  void setOrientation(final String value) =>
-      emit(state.copyWith(orientation: value));
+  void setOrientation(final String value) {
+    emit(state.copyWith(orientation: value));
+    _store?.setString(_keyOrientation, state.orientation);
+  }
 
   // ── Age & jurisdiction derivations ─────────────────────────────────────
 
