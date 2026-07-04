@@ -26,6 +26,7 @@ import 'package:saferyes/features/morning_after/screens/morning_after_screen.dar
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
+import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
 import 'package:saferyes/features/partnership/screens/partner_screen.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
@@ -146,6 +147,7 @@ class RootShellHost extends StatelessWidget {
               case HomeFlow.sti:
                 showSti(tabCtx);
               case HomeFlow.pairing:
+                showPairing(tabCtx);
               case HomeFlow.standardCheckIn:
               case HomeFlow.freshSign:
               case HomeFlow.drill:
@@ -165,6 +167,7 @@ class RootShellHost extends StatelessWidget {
               case PartnerFlow.bond:
                 showBond(tabCtx);
               case PartnerFlow.pairing:
+                showPairing(tabCtx);
               case PartnerFlow.sharedHealth:
                 break;
             }
