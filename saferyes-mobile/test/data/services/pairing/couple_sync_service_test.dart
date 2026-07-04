@@ -32,15 +32,15 @@ class FakeSyncTransport implements SyncTransport {
   bool get isConnected => _connected;
 
   @override
-  Future<void> send(final Uint8List bytes) async {
+  Future<void> send(final SealedMessage message) async {
     if (!_connected) {
       throw StateError('send while disconnected');
     }
     if (failSends) {
       throw StateError('simulated radio drop');
     }
-    sent.add(bytes);
-    peer?._inbound.add(bytes);
+    sent.add(message.bytes);
+    peer?._inbound.add(message.bytes);
   }
 
   void setConnected({required final bool connected}) {
@@ -184,7 +184,7 @@ void main() {
       bobTransport.deliver(Uint8List.fromList([1, 2, 3]));
       // Well-encrypted, but not an envelope.
       bobTransport.deliver(
-        await SessionCipher(sessionKey).seal('not json'.codeUnits),
+        (await SessionCipher(sessionKey).seal('not json'.codeUnits)).bytes,
       );
       await pump();
 
@@ -295,7 +295,7 @@ void main() {
           signature: base64UrlEncode(signature),
         );
         bobTransport.deliver(
-          await SessionCipher(sessionKey).seal(forged.encode()),
+          (await SessionCipher(sessionKey).seal(forged.encode())).bytes,
         );
         await pump();
 

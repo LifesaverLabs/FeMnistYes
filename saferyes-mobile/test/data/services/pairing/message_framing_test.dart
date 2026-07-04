@@ -115,7 +115,7 @@ void main() {
       final cipher = SessionCipher(keyA);
       final plaintext = bytes(List<int>.generate(300, (final i) => i % 251));
 
-      final sealed = await cipher.seal(plaintext);
+      final sealed = (await cipher.seal(plaintext)).bytes;
       expect(
         sealed.length,
         plaintext.length + SessionCipher.nonceLength + SessionCipher.tagLength,
@@ -125,7 +125,7 @@ void main() {
     });
 
     test('open with the wrong key fails authentication', () async {
-      final sealed = await SessionCipher(keyA).seal(bytes([1, 2, 3]));
+      final sealed = (await SessionCipher(keyA).seal(bytes([1, 2, 3]))).bytes;
       await expectLater(
         SessionCipher(keyB).open(sealed),
         throwsA(isA<SecretBoxAuthenticationError>()),
@@ -134,7 +134,7 @@ void main() {
 
     test('tampered ciphertext fails authentication', () async {
       final cipher = SessionCipher(keyA);
-      final sealed = await cipher.seal(bytes([1, 2, 3, 4]));
+      final sealed = (await cipher.seal(bytes([1, 2, 3, 4]))).bytes;
       sealed[SessionCipher.nonceLength] ^= 0x01;
       await expectLater(
         cipher.open(sealed),
@@ -153,8 +153,8 @@ void main() {
 
     test('nonces are fresh per message', () async {
       final cipher = SessionCipher(keyA);
-      final one = await cipher.seal(bytes([7]));
-      final two = await cipher.seal(bytes([7]));
+      final one = (await cipher.seal(bytes([7]))).bytes;
+      final two = (await cipher.seal(bytes([7]))).bytes;
       expect(
         one.sublist(0, SessionCipher.nonceLength),
         isNot(equals(two.sublist(0, SessionCipher.nonceLength))),

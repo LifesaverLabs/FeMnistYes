@@ -100,6 +100,18 @@ class FrameAssembler {
   void reset() => _buffer.clear();
 }
 
+/// A payload that has already been AES-256-GCM sealed by [SessionCipher.seal]
+/// — the ONLY way to obtain one (the constructor is private to this library).
+///
+/// `SyncTransport.send` accepts only a [SealedMessage], so it is impossible to
+/// put plaintext on the pairing channel: unsealed sends are a compile error.
+class SealedMessage {
+  const SealedMessage._(this.bytes);
+
+  /// The on-wire bytes: `nonce (12) || ciphertext || tag (16)`.
+  final Uint8List bytes;
+}
+
 /// AES-256-GCM sealing of logical messages with the pairing session key.
 ///
 /// Sits above the framing: plaintext → [seal] → framed/chunked over GATT
@@ -127,16 +139,17 @@ class SessionCipher {
   final List<int> _sessionKey;
   final AesGcm _algorithm = AesGcm.with256bits();
 
-  /// Encrypts [plaintext], returning `nonce || ciphertext || tag`.
-  Future<Uint8List> seal(final List<int> plaintext) async {
+  /// Encrypts [plaintext] into a [SealedMessage] (`nonce || ciphertext ||
+  /// tag`) — the only way to produce something `SyncTransport.send` will take.
+  Future<SealedMessage> seal(final List<int> plaintext) async {
     final nonce = _algorithm.newNonce();
     final secretBox = await _algorithm.encrypt(
       plaintext,
       secretKey: SecretKey(_sessionKey),
       nonce: nonce,
     );
-    return Uint8List.fromList(
-      nonce + secretBox.cipherText + secretBox.mac.bytes,
+    return SealedMessage._(
+      Uint8List.fromList(nonce + secretBox.cipherText + secretBox.mac.bytes),
     );
   }
 

@@ -87,11 +87,14 @@ class SyncEnvelope {
 /// `PeripheralPairingTransport` (advertiser) to this; tests use an
 /// in-memory fake.
 abstract class SyncTransport {
-  /// Raw (sealed) inbound messages.
+  /// Raw inbound bytes off the wire (a hostile peer can send anything, so the
+  /// service always [SessionCipher.open]s + verifies before surfacing them).
   Stream<Uint8List> get inbound;
 
-  /// Sends one raw (sealed) message; only valid while [isConnected].
-  Future<void> send(final Uint8List bytes);
+  /// Sends one [SealedMessage]; only valid while [isConnected]. Taking only a
+  /// [SealedMessage] — which nothing but [SessionCipher.seal] can produce —
+  /// makes it impossible to put plaintext on the pairing channel.
+  Future<void> send(final SealedMessage message);
 
   /// Emits true on connect and false on disconnect.
   Stream<bool> get connectionStates;
