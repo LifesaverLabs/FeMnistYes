@@ -111,19 +111,30 @@ Verify with two physical phones (MANUAL_TESTING_REQUIRED §3–4).
 ## 6. On-device encrypted database (SQLCipher)
 
 The persistence layer (`lib/data/db/app_database.dart`) is a drift database with
-an **injected** `QueryExecutor`, so tests use an in-memory database and the app
-must supply the SQLCipher-encrypted one:
+an **injected** `QueryExecutor`. **Built and wired:** `main` opens the
+SQLCipher-encrypted database via `openEncryptedAppDatabase()`
+(`lib/data/db/connection.dart`) and injects the resulting `SettingsStore` into
+`SaferYesApp`, which hands it to the persistence-capable cubits (Identity,
+Profile, Safety, BirthControl, ConsentPulse). Tests and the demo construct
+`SaferYesApp` with no store and run entirely in memory.
 
-1. Generated code is not committed — run `mise run gen` after cloning (and after
-   changing any drift table) to produce `app_database.g.dart`.
-2. Wire the app executor with `drift_sqflite` + `sqflite_sqlcipher`: open the
-   database with a passphrase from `flutter_secure_storage` (generate once,
-   store in the Keychain / Keystore), and pass that executor to
-   `AppDatabase(...)` at the composition root.
-3. Nothing in this database syncs anywhere — it is on-device only.
+How it works:
 
-Until the encrypted executor is wired, cubits run on their in-memory seed data
-(no persistence across restarts).
+1. **Codegen** — generated code is not committed. Run `mise run gen` after
+   cloning (and after changing any drift table) to produce `app_database.g.dart`.
+2. **Passphrase** — `DatabasePasswordProvider` mints a random 256-bit passphrase
+   on first launch and stores it in the Keychain / Keystore via
+   `flutter_secure_storage`. It never lives in source or in the database file.
+3. **Executor** — `connection.dart` opens the database with
+   `sqflite_sqlcipher` (creating the `settings` schema on first open) and wraps
+   it in `SqlCipherExecutor` (`lib/data/db/sqlcipher_executor.dart`), a drift
+   `QueryExecutor`.
+4. **On-device only** — nothing in this database syncs anywhere.
+
+If the encrypted database fails to open, `main` falls back to a null store and
+the app runs without persistence rather than blocking launch. This path is
+device-only (needs the platform Keychain + SQLite), so it is exercised through
+`MANUAL_TESTING_REQUIRED.md`, not `flutter test`.
 
 ## 7. Signing & release
 

@@ -4,6 +4,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:saferyes/app.dart';
+import 'package:saferyes/data/db/connection.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
@@ -33,6 +35,15 @@ Future<void> main() async {
     store: secureStore,
   );
 
+  // On-device SQLCipher-encrypted settings store. If it can't be opened, run
+  // without persistence rather than block launch.
+  SettingsStore? settingsStore;
+  try {
+    settingsStore = SettingsStore(await openEncryptedAppDatabase());
+  } on Exception {
+    settingsStore = null;
+  }
+
   runApp(
     SaferYesApp(
       authService: authService,
@@ -41,6 +52,7 @@ Future<void> main() async {
       listeningService: SherpaListeningService(),
       biometricAuthenticator: LocalAuthAuthenticator(),
       qrPairingService: qrPairingService,
+      settingsStore: settingsStore,
     ),
   );
 }

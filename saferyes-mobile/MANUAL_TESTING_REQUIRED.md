@@ -27,9 +27,20 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] Cancel the biometric prompt — the gated action must NOT run.
 
 ## 3. Pairing (two physical phones)
-- [ ] QR pair: iPhone shows QR, Android scans (and reverse).
+- [ ] QR pair: iPhone shows its signed QR, Android taps "Scan their code" and
+      scans it (and reverse). The scanning phone must request camera permission
+      the first time (NSCameraUsageDescription copy appears); denying it shows
+      the "Camera access is off" screen with Open Settings.
+- [ ] Confirm the received card shows the **scanned** partner's real name and
+      that the legality note reflects the scanned attested date of birth (not a
+      demo value).
+- [ ] Scan a stale/foreign code: expect the friendly SnackBar ("expired" /
+      "different app version" / "couldn't be read"), no crash, no pairing.
+- [ ] Scan this phone's own code: expect the "own code" SnackBar (self-pair
+      guard), no pairing.
 - [ ] Bump pair: physically bump the two phones; verify key exchange completes
-      offline (airplane mode + Bluetooth on).
+      offline (airplane mode + Bluetooth on). (Bump is behind
+      `--dart-define=SAFERYES_BUMP_PAIRING=true`.)
 - [ ] Verify the received-card confirmation screen shows the partner identity
       BEFORE committing, and Reject returns to menu.
 - [ ] Unlink from one phone; verify the other phone reflects it on next sync
@@ -63,7 +74,15 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] Apple sign-in on iOS; Google sign-in on Android; email path.
 - [ ] Sign out → sign back in: local data still present and decryptable.
 
-## 9. Visual parity spot-check
+## 9. Encrypted persistence (SQLCipher, real device)
+- [ ] Change persisted settings — a Profile preference (language / drill nudge),
+      a privacy toggle, the VPN toggle, your date of birth, a birth-control plan
+      — then force-quit and relaunch. Verify each survives the restart.
+- [ ] Confirm the on-device database file (`saferyes.db` in the app documents
+      dir) is unreadable without the key: opening it as a plain SQLite DB should
+      fail (it is SQLCipher-encrypted).
+
+## 10. Visual parity spot-check
 - [ ] Compare every screen against design/saferyes-mobile/screenshots/ on a
       390×844 device (iPhone 13 is exactly this logical size).
 - [ ] Fonts: headings render in Lora, body in Albert Sans (no system-font

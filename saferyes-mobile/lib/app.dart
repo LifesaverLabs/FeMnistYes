@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
@@ -67,6 +68,7 @@ class SaferYesApp extends StatelessWidget {
     this.listeningService,
     this.biometricAuthenticator,
     this.qrPairingService,
+    this.settingsStore,
   });
 
   final Clock clock;
@@ -90,6 +92,11 @@ class SaferYesApp extends StatelessWidget {
   /// a device-backed [QrPairingService].
   final QrPairingService? qrPairingService;
 
+  /// On-device SQLCipher-encrypted settings store. Null runs the persistence-
+  /// capable cubits purely in memory (demo / tests); `main` injects a store
+  /// backed by the encrypted database so settings survive restarts.
+  final SettingsStore? settingsStore;
+
   @override
   Widget build(final BuildContext context) {
     return Provider<Clock>.value(
@@ -101,7 +108,9 @@ class SaferYesApp extends StatelessWidget {
           child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => NavCubit()),
-          BlocProvider(create: (_) => IdentityCubit(clock: clock)),
+          BlocProvider(
+            create: (_) => IdentityCubit(clock: clock, store: settingsStore),
+          ),
           BlocProvider(
             create: (final ctx) => PartnershipCubit(
               scenario: scenario,
@@ -137,20 +146,20 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(create: (_) => PlacesCubit(clock: clock)),
           BlocProvider(create: (_) => CheckInCubit()),
           BlocProvider(create: (_) => ClosenessCubit()),
-          BlocProvider(create: (_) => ConsentPulseCubit()),
+          BlocProvider(create: (_) => ConsentPulseCubit(store: settingsStore)),
           BlocProvider(create: (_) => GroundRulesCubit()),
-          BlocProvider(create: (_) => BirthControlCubit()),
+          BlocProvider(create: (_) => BirthControlCubit(store: settingsStore)),
           BlocProvider(create: (_) => MorningAfterCubit()),
           BlocProvider(create: (_) => StiCubit()),
           BlocProvider(create: (_) => BondCubit()),
-          BlocProvider(create: (_) => SafetyCubit()),
+          BlocProvider(create: (_) => SafetyCubit(store: settingsStore)),
           BlocProvider(create: (_) => TrainingCubit()),
           BlocProvider(create: (_) => SecurityCubit()),
           BlocProvider(
             create: (_) =>
                 BiometricGateCubit(authenticator: biometricAuthenticator),
           ),
-          BlocProvider(create: (_) => ProfileCubit()),
+          BlocProvider(create: (_) => ProfileCubit(store: settingsStore)),
         ],
         child: MaterialApp(
           onGenerateTitle: (final ctx) => AppLocalizations.of(ctx).appTitle,
