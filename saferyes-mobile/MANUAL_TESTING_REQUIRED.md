@@ -84,9 +84,11 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] **LOINC coverage**: spot-check that your test provider's actual STD result
       codes are recognised; if any are missed, add them to `sti_loinc.dart` (this
       needs clinical/LOINC validation before release).
-- [ ] **Android**: pending the CommonHealth SDK wiring — "connect" reports
-      unavailable and falls back to the illustrative panels (expected until §1c is
-      completed).
+- [ ] **Android**: on a device with **Health Connect** installed and a provider
+      syncing lab results into it, "connect" launches the Health Connect
+      medical-records permission screen; approve READ_MEDICAL_DATA_LABORATORY_RESULTS
+      and verify the correct panels appear (and unrelated labs don't). Where Health
+      Connect isn't installed, it degrades to the illustrative panels.
 
 ## 6. SOS
 - [ ] SOS pill → choice sheet → quiet alarm → alerted screen → crisis tips.

@@ -2,19 +2,64 @@ package app.saferyes.mobile
 
 import android.content.Intent
 import android.os.Build
-import io.flutter.embedding.android.FlutterActivity
+import android.os.Bundle
+import androidx.activity.result.ActivityResultLauncher
+import androidx.health.connect.client.PermissionController
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// FlutterFragmentActivity (not FlutterActivity) so AndroidX
+// registerForActivityResult is available for the Health Connect permission flow.
+class MainActivity : FlutterFragmentActivity() {
+    private val healthReader by lazy { HealthConnectMedicalReader(applicationContext) }
+    private lateinit var healthPermissionLauncher: ActivityResultLauncher<Set<String>>
+    private var pendingHealthPermission: MethodChannel.Result? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Must be registered before the activity is started.
+        healthPermissionLauncher = registerForActivityResult(
+            PermissionController.createRequestPermissionResultContract()
+        ) { granted: Set<String> ->
+            pendingHealthPermission?.success(
+                granted.contains(HealthConnectMedicalReader.LAB_PERMISSION)
+            )
+            pendingHealthPermission = null
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LedgerSigner.CHANNEL)
             .setMethodCallHandler(LedgerSigner())
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HealthRecordsHandler.CHANNEL)
-            .setMethodCallHandler(HealthRecordsHandler())
+        // Health Connect medical records (clinical lab results) for the STI flow.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.saferyes/health_records")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isAvailable" -> result.success(healthReader.isAvailable())
+                    "requestAuthorization" -> {
+                        if (!healthReader.isAvailable()) {
+                            result.success(false)
+                        } else {
+                            healthReader.hasLabPermission { granted ->
+                                if (granted) {
+                                    result.success(true)
+                                } else {
+                                    pendingHealthPermission = result
+                                    healthPermissionLauncher.launch(
+                                        setOf(HealthConnectMedicalReader.LAB_PERMISSION)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    "readStiResults" -> healthReader.readLabFhir { fhir -> result.success(fhir) }
+                    else -> result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.saferyes/session_service")
             .setMethodCallHandler { call, result ->

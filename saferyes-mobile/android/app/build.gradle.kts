@@ -21,7 +21,9 @@ val hasReleaseSigning = keystorePropertiesFile.exists()
 
 android {
     namespace = "app.saferyes.mobile"
-    compileSdk = flutter.compileSdkVersion
+    // Health Connect's Personal Health Record (medical records) beta API needs
+    // compiling against Android 16 (SDK 36).
+    compileSdk = maxOf(36, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -33,8 +35,9 @@ android {
 
     defaultConfig {
         applicationId = "app.saferyes.mobile"
-        // sherpa_onnx / bluetooth_low_energy need 24+ (matches safeword-mobile)
-        minSdk = maxOf(24, flutter.minSdkVersion)
+        // 26+ (Android 8.0): sherpa_onnx / BLE need 24+, and Health Connect
+        // (medical records) requires 26. Android 7.x is negligible today.
+        minSdk = maxOf(26, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -73,6 +76,8 @@ kotlin {
 dependencies {
     // Backs core library desugaring (see compileOptions above).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Health Connect — reads clinical lab records (FHIR) for the STI verify flow.
+    implementation("androidx.health.connect:connect-client:1.1.0-beta02")
 }
 
 flutter {

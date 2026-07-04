@@ -74,16 +74,30 @@ the Runner target in Xcode, then test on a device whose Health app has a connect
 provider with lab results. (HealthKit clinical records are read-only and need no
 special Apple approval, unlike Critical Alerts.)
 
-**Android — pending the CommonHealth SDK:** Android's Health Connect does NOT expose
-FHIR lab results, so this uses **CommonHealth** (commonhealth.org).
-`HealthRecordsHandler.kt` currently reports "unavailable" so the flow degrades
-cleanly. To implement:
-1. Register at developer.commonhealth.org for a client id/secret; add their Maven repo
-   + `org.thecommonsproject.android.phr:client-sdk` to Gradle.
-2. In `HealthRecordsHandler`, build a `CommonHealthStore`, gate `isAvailable` on
-   `isCommonHealthAvailable()`, request a `ScopeRequest` for the FHIR lab resource
-   types in `requestAuthorization`, and in `readStiResults` return each authorized
-   record's **raw FHIR JSON** as a `List<String>` — the Dart parser does the rest.
+**Android — implemented via Health Connect Medical Records (beta):**
+`HealthConnectMedicalReader.kt` reads clinical **laboratory-result** records
+(`MEDICAL_RESOURCE_TYPE_LABORATORY_RESULTS` → each `MedicalResource.fhirResource.data`)
+via `androidx.health.connect:connect-client:1.1.0-beta02`, and `MainActivity`
+(now a `FlutterFragmentActivity`) launches the Health Connect permission UI. The
+manifest declares `READ_MEDICAL_DATA_LABORATORY_RESULTS`, the rationale
+intent-filter, and the Health Connect package query. Requirements/caveats a
+developer must be aware of:
+- **minSdk is now 26** (Health Connect needs it) and the app compiles against
+  **SDK 36** (the medical-records API is `@ExperimentalPersonalHealthRecordApi`,
+  subject to change).
+- The **Google Play policy for medical-records access is still being finalized** —
+  the app may need to meet extra requirements / a declaration before release.
+- On device it works when Health Connect is installed and the user has a provider
+  syncing lab results into it. `getSdkStatus` gates everything, so it degrades
+  cleanly where Health Connect isn't present.
+
+**CommonHealth (optional fallback, not wired):** for records Health Connect doesn't
+cover you could additionally integrate **CommonHealth** (commonhealth.org/developers).
+It's an invite/whitelist process, NOT a self-serve portal: install the CommonHealth
+**Developer Edition** (closed Google Play track), and email **developers@commonhealth.org**
+for a production whitelist + sign the **CARIN Alliance code of conduct**. See their
+sample at github.com/the-commons-project/CommonHealthClientSample for the exact SDK
+dependency. It also returns FHIR, so it would feed the same Dart parser.
 
 **⚠️ Clinical review required:** the LOINC code sets in `sti_loinc.dart` are a curated
 starting point, NOT an exhaustive/validated list. Have someone with LOINC/clinical
