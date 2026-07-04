@@ -178,6 +178,7 @@ class _Prevent extends StatelessWidget {
             for (final method in methods)
               _MethodChip(
                 label: method.label,
+                rate: method.rateText,
                 selected: state.selectedIds.contains(method.id),
                 onTap: () => cubit.methodTap(method.id),
               ),
@@ -198,11 +199,15 @@ class _Prevent extends StatelessWidget {
 class _MethodChip extends StatelessWidget {
   const _MethodChip({
     required this.label,
+    required this.rate,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
+
+  /// The method's own accident rate, e.g. `'1,300 per 10k / yr'` (spec 07 §4.4).
+  final String rate;
   final bool selected;
   final VoidCallback onTap;
 
@@ -211,7 +216,7 @@ class _MethodChip extends StatelessWidget {
     onTap: onTap,
     behavior: HitTestBehavior.opaque,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
         color: selected ? SyColors.sage : SyColors.card,
         borderRadius: BorderRadius.circular(12),
@@ -220,14 +225,29 @@ class _MethodChip extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontFamily: SyType.sans,
-          fontSize: 13.5,
-          fontWeight: FontWeight.w600,
-          color: selected ? Colors.white : SyColors.ink,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: selected ? Colors.white : SyColors.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            rate,
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 11,
+              color: selected ? Colors.white70 : SyColors.muted,
+            ),
+          ),
+        ],
       ),
     ),
   );

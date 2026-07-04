@@ -44,8 +44,25 @@ class BirthControlMethod extends Equatable {
   final String label;
   final int annualFailuresPer10k;
 
+  /// The method's own accident rate for display on its chip, e.g.
+  /// `'1,300 per 10k / yr'` (spec 07 §4.4 — shown on every method).
+  String get rateText => '${_groupInt(annualFailuresPer10k)} per 10k / yr';
+
   @override
   List<Object?> get props => [id, group, label, annualFailuresPer10k];
+}
+
+/// Comma-groups an integer, e.g. `1300 → '1,300'`.
+String _groupInt(final int value) {
+  final String digits = value.toString();
+  final StringBuffer out = StringBuffer();
+  for (var i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 == 0) {
+      out.write(',');
+    }
+    out.write(digits[i]);
+  }
+  return out.toString();
 }
 
 /// The method table (spec 07 §4.4, verbatim).

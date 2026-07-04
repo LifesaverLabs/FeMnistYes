@@ -278,4 +278,32 @@ void main() {
       );
     });
   });
+
+  group('per-method accident rate (shown on every method chip)', () {
+    test('formats annualFailuresPer10k as "N per 10k / yr" with grouping', () {
+      expect(methodById('implant').rateText, '10 per 10k / yr');
+      expect(methodById('condom').rateText, '1,300 per 10k / yr');
+      expect(methodById('spermicide').rateText, '2,800 per 10k / yr');
+    });
+
+    test('every method exposes its own accident rate', () {
+      for (final BirthControlMethod m in methods) {
+        expect(m.rateText, endsWith(' per 10k / yr'));
+        expect(m.rateText, startsWith(_grouped(m.annualFailuresPer10k)));
+      }
+    });
+  });
+}
+
+/// Mirrors the display grouping so the test is independent of the widget.
+String _grouped(final int value) {
+  final String s = value.toString();
+  final StringBuffer out = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) {
+      out.write(',');
+    }
+    out.write(s[i]);
+  }
+  return out.toString();
 }
