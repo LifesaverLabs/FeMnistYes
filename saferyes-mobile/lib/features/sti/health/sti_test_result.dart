@@ -50,13 +50,17 @@ class StiTestResult extends Equatable {
   /// health app the record came from ("Apple Health" / "CommonHealth").
   final String source;
 
-  /// Projects this result into the STI feature's [PanelEntry] (source + date +
-  /// `records` provenance). [dateLabel] formats [effectiveDate] for display.
-  PanelEntry toPanelEntry(final String Function(DateTime) dateLabel) =>
+  /// Projects this result into the STI feature's [PanelEntry] (source + date).
+  /// [dateLabel] formats [effectiveDate]; [kind] is the provenance (health
+  /// `records` by default, or an uploaded `document`).
+  PanelEntry toPanelEntry(
+    final String Function(DateTime) dateLabel, {
+    final PanelSourceKind kind = PanelSourceKind.records,
+  }) =>
       PanelEntry(
         source: source,
         date: dateLabel(effectiveDate),
-        kind: PanelSourceKind.records,
+        kind: kind,
       );
 
   @override

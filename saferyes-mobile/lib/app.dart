@@ -74,6 +74,7 @@ import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/shell/root_shell.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/health/consumer_health_consent.dart';
+import 'package:saferyes/features/sti/health/health_document_import_service.dart';
 import 'package:saferyes/features/sti/health/health_records_service.dart';
 import 'package:saferyes/features/sti/screens/sti_disclosure_screen.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
@@ -104,6 +105,7 @@ class SaferYesApp extends StatelessWidget {
     this.billing,
     this.sessionForeground,
     this.healthRecords,
+    this.healthDocumentImport,
   });
 
   final Clock clock;
@@ -162,6 +164,11 @@ class SaferYesApp extends StatelessWidget {
   /// flow. Null → the unavailable stub (demo / tests fall back to illustrative
   /// panels); `main` injects [PlatformHealthRecordsService].
   final HealthRecordsService? healthRecords;
+
+  /// Imports STD results from an uploaded document (FHIR export / photo OCR).
+  /// Null → demo/tests keep the illustrative parse; `main` injects the platform
+  /// one.
+  final HealthDocumentImportService? healthDocumentImport;
 
   @override
   Widget build(final BuildContext context) {
@@ -269,6 +276,7 @@ class SaferYesApp extends StatelessWidget {
             create: (_) => StiCubit(
               store: store,
               health: healthRecords,
+              documentImport: healthDocumentImport,
               // MHMDA: separate, explicit, recorded consent gates the health
               // records read (null in demo/tests → gate skipped).
               healthConsent: store == null

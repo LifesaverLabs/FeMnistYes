@@ -15,6 +15,7 @@ import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
+import 'package:saferyes/features/sti/health/health_document_import_service.dart';
 import 'package:saferyes/features/sti/health/platform_health_records_service.dart';
 
 /// Device entry point: wires the real platform implementations. Widget tests
@@ -89,6 +90,8 @@ Future<void> main() async {
       // Reads STD test results from Apple Health (clinical records) / CommonHealth
       // for the STI verify flow (MANDATORY_INTEGRATION_SETUP §1c).
       healthRecords: PlatformHealthRecordsService(),
+      // Imports STD results from an uploaded FHIR export / photo of a lab report.
+      healthDocumentImport: PlatformHealthDocumentImportService(),
     ),
   );
 }

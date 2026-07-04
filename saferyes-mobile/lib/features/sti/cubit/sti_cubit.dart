@@ -11,6 +11,7 @@ import 'package:saferyes/features/sti/cubit/sti_copy.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
 import 'package:saferyes/features/sti/health/consumer_health_consent.dart';
+import 'package:saferyes/features/sti/health/health_document_import_service.dart';
 import 'package:saferyes/features/sti/health/health_records_service.dart';
 import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
@@ -32,11 +33,13 @@ class StiCubit extends Cubit<StiState> {
     this.healthAppName = stiHealthAppIos,
     final StiTimerStart? startTimer,
     final HealthRecordsService? health,
+    final HealthDocumentImportService? documentImport,
     final ConsumerHealthConsentRepository? healthConsent,
     final AuditLedger? ledger,
     final SettingsStore? store,
   }) : _startTimer = startTimer ?? Timer.new,
        _health = health ?? const UnavailableHealthRecordsService(),
+       _documentImport = documentImport,
        _healthConsent = healthConsent,
        _ledger = ledger,
        _store = store,
@@ -51,6 +54,7 @@ class StiCubit extends Cubit<StiState> {
 
   final StiTimerStart _startTimer;
   final HealthRecordsService _health;
+  final HealthDocumentImportService? _documentImport;
   final ConsumerHealthConsentRepository? _healthConsent;
   final AuditLedger? _ledger;
   Timer? _parseTimer;
@@ -315,20 +319,60 @@ class StiCubit extends Cubit<StiState> {
   void backToMine() => emit(state.copyWith(step: StiStep.mine));
 
   /// Starts the simulated 1600 ms parse.
-  void chooseUpload(final UploadSource source) {
-    final name = switch (source) {
+  Future<void> chooseUpload(final UploadSource source) async {
+    // MHMDA: uploading a lab report is also "collecting consumer health data" —
+    // gate on the same collect consent.
+    final ConsumerHealthConsentRepository? consent = _healthConsent;
+    if (consent != null && !(await consent.collectConsent()).isCurrent) {
+      if (!isClosed) {
+        emit(state.copyWith(
+          homeVerifyStage: HomeVerifyStage.connect,
+          needsHealthConsent: true,
+        ));
+      }
+      return;
+    }
+    final String name = switch (source) {
       UploadSource.files => stiUploadFileFiles,
       UploadSource.photos => stiUploadFilePhotos,
       UploadSource.portal => stiUploadFilePortal,
     };
-    _parseTimer?.cancel();
-    emit(
-      state.copyWith(
+    final HealthDocumentImportService? importer = _documentImport;
+    if (importer == null) {
+      // Demo / tests: the illustrative timed parse (unchanged behavior).
+      _parseTimer?.cancel();
+      emit(state.copyWith(
         homeVerifyStage: HomeVerifyStage.parsing,
         uploadedReportFile: name,
-      ),
-    );
-    _parseTimer = _startTimer(stiParseDelay, _finishParse);
+      ));
+      _parseTimer = _startTimer(stiParseDelay, _finishParse);
+      return;
+    }
+    // Device: pick a real document (FHIR export or a photo) and parse it.
+    emit(state.copyWith(
+      homeVerifyStage: HomeVerifyStage.parsing,
+      uploadedReportFile: name,
+    ));
+    final List<StiTestResult> results = await importer.pickAndImport(source);
+    if (isClosed) {
+      return;
+    }
+    if (results.isEmpty) {
+      emit(state.copyWith(homeVerifyStage: HomeVerifyStage.idle));
+      return;
+    }
+    final next = Map<StiPanel, PanelEntry>.of(state.panels);
+    for (final StiTestResult r in results) {
+      next[r.panel] = r.toPanelEntry(
+        (final DateTime d) => DateFormat.yMMM().format(d),
+        kind: PanelSourceKind.document,
+      );
+    }
+    emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
+    unawaited(_ledger?.record(AuditEventType.healthDataRead, <String, Object?>{
+      'panels': results.length,
+      'source': 'document',
+    }));
   }
 
   /// After 1600 ms (only if still parsing) merges the document into every
