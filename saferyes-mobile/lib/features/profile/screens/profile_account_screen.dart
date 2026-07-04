@@ -12,6 +12,7 @@ import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
 import 'package:saferyes/features/profile/screens/profile_section_scaffold.dart';
+import 'package:saferyes/features/profile/screens/profile_sections.dart';
 
 /// Account — name, pronouns, avatar initial, with an inline field editor
 /// (spec 04 §3).
@@ -60,10 +61,43 @@ class ProfileAccountScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 4),
+            _DeleteAccountButton(onTap: () => showDeleteAccountFlow(context)),
           ],
         );
       },
     );
+}
+
+/// Danger row that opens the (biometric-gated) delete-account flow (04 §3).
+class _DeleteAccountButton extends StatelessWidget {
+  const _DeleteAccountButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(final BuildContext context) => GestureDetector(
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9E9E5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Text(
+        'Delete my account & all data',
+        style: TextStyle(
+          fontFamily: 'Albert Sans',
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: SyColors.red,
+        ),
+      ),
+    ),
+  );
 }
 
 class _AvatarBlock extends StatelessWidget {

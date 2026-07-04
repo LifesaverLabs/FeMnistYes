@@ -33,7 +33,9 @@ import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
 import 'package:saferyes/features/partnership/screens/partner_screen.dart';
+import 'package:saferyes/features/partnership/screens/plan_screen.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
+import 'package:saferyes/features/places/screens/places_screen.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/screens/profile_screen.dart';
 import 'package:saferyes/features/profile/screens/profile_sections.dart';
@@ -46,11 +48,13 @@ import 'package:saferyes/features/safety/screens/sos_screen.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/security_cubit.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
+import 'package:saferyes/features/security/screens/security_screen.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/screens/start_sheet.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/shell/root_shell.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/features/sti/screens/sti_disclosure_screen.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
@@ -245,14 +249,47 @@ class RootShellHost extends StatelessWidget {
               case PartnerFlow.pairing:
                 showPairing(tabCtx);
               case PartnerFlow.sharedHealth:
+                showStiDisclosure(tabCtx);
+            }
+          },
+        ),
+        SyTab.safety: (final tabCtx) => SafetyScreen(
+          onOpenFlow: (final flow) {
+            switch (flow) {
+              case SafetyFlow.places:
+                showPlaces(tabCtx);
+              case SafetyFlow.changeWords:
+                showChangeSafewordsFlow(tabCtx);
+              case SafetyFlow.bystander:
+                showBystanderButtonFlow(tabCtx);
+              case SafetyFlow.voiceCheck:
+                showVoiceCheckFlow(tabCtx);
+              case SafetyFlow.practiceSafewords:
+              case SafetyFlow.emergencyStyle:
+              case SafetyFlow.drill:
+              case SafetyFlow.consentPulse:
                 break;
             }
           },
         ),
-        SyTab.safety: (_) => const SafetyScreen(),
         SyTab.journal: (_) => const JournalScreen(),
         SyTab.profile: (final tabCtx) => ProfileScreen(
-          onOpenFlow: (final flow) => showProfileSection(tabCtx, flow),
+          onOpenFlow: (final flow) {
+            switch (flow) {
+              case ProfileFlow.plan:
+                showPlan(tabCtx);
+              case ProfileFlow.security:
+                showSecurity(tabCtx);
+              case ProfileFlow.account:
+              case ProfileFlow.preferences:
+              case ProfileFlow.feedback:
+              case ProfileFlow.about:
+              case ProfileFlow.privacy:
+              case ProfileFlow.replayOnboarding:
+              case ProfileFlow.signOut:
+                showProfileSection(tabCtx, flow);
+            }
+          },
         ),
       },
     );
