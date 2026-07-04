@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/ground_rules/screens/ground_rules_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final GroundRulesCubit cubit = GroundRulesCubit();
@@ -13,6 +14,8 @@ class _Harness {
   Widget build() => BlocProvider.value(
     value: cubit,
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (final ctx) => Scaffold(
           body: Center(

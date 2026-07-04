@@ -9,6 +9,7 @@ import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_copy.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_state.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Opens the two-signature ground-rules editor (spec 03 §1 / spec 07 §4.19).
 Future<void> showGroundRules(final BuildContext context) {
@@ -26,6 +27,7 @@ class GroundRulesScreen extends StatelessWidget {
   Widget build(final BuildContext context) {
     final GroundRulesCubit cubit = context.watch<GroundRulesCubit>();
     final GroundRulesState state = cubit.state;
+    final AppLocalizations l10n = AppLocalizations.of(context);
 
     void close() {
       cubit.dismiss();
@@ -43,28 +45,28 @@ class GroundRulesScreen extends StatelessWidget {
             GroundRulesView.infoChoking => _Info(
               onBack: cubit.infoBack,
               onAdd: cubit.addChoking,
-              title: groundRulesInfoChokingTitle,
-              lede: groundRulesInfoChokingLede,
-              reasons: const [
-                (groundRulesInfoChokingReason1Title, groundRulesInfoChokingReason1Body),
-                (groundRulesInfoChokingReason2Title, groundRulesInfoChokingReason2Body),
-                (groundRulesInfoChokingReason3Title, groundRulesInfoChokingReason3Body),
+              title: l10n.groundRulesInfoChokingTitle,
+              lede: l10n.groundRulesInfoChokingLede,
+              reasons: [
+                (l10n.groundRulesInfoChokingReason1Title, l10n.groundRulesInfoChokingReason1Body),
+                (l10n.groundRulesInfoChokingReason2Title, l10n.groundRulesInfoChokingReason2Body),
+                (l10n.groundRulesInfoChokingReason3Title, l10n.groundRulesInfoChokingReason3Body),
               ],
-              footnote: groundRulesInfoChokingFootnote,
-              addCta: groundRulesInfoChokingAddCta,
+              footnote: l10n.groundRulesInfoChokingFootnote,
+              addCta: l10n.groundRulesInfoChokingAddCta,
             ),
             GroundRulesView.infoAnal => _Info(
               onBack: cubit.infoBack,
               onAdd: cubit.addAnal,
-              title: groundRulesInfoAnalTitle,
-              lede: groundRulesInfoAnalLede,
-              reasons: const [
-                (groundRulesInfoAnalReason1Title, groundRulesInfoAnalReason1Body),
-                (groundRulesInfoAnalReason2Title, groundRulesInfoAnalReason2Body),
-                (groundRulesInfoAnalReason3Title, groundRulesInfoAnalReason3Body),
+              title: l10n.groundRulesInfoAnalTitle,
+              lede: l10n.groundRulesInfoAnalLede,
+              reasons: [
+                (l10n.groundRulesInfoAnalReason1Title, l10n.groundRulesInfoAnalReason1Body),
+                (l10n.groundRulesInfoAnalReason2Title, l10n.groundRulesInfoAnalReason2Body),
+                (l10n.groundRulesInfoAnalReason3Title, l10n.groundRulesInfoAnalReason3Body),
               ],
-              footnote: groundRulesInfoAnalFootnote,
-              addCta: groundRulesInfoAnalAddCta,
+              footnote: l10n.groundRulesInfoAnalFootnote,
+              addCta: l10n.groundRulesInfoAnalAddCta,
             ),
           },
         ),
@@ -115,14 +117,15 @@ class _EditState extends State<_Edit> {
   Widget build(final BuildContext context) {
     final cubit = widget.cubit;
     final state = widget.state;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _TopBar(onBack: widget.onClose),
         const SizedBox(height: 12),
-        Text(groundRulesTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
+        Text(l10n.groundRulesTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
         const SizedBox(height: 8),
-        Text(groundRulesSubtitle, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.groundRulesSubtitle, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 18),
         for (int i = 0; i < state.rules.length; i++)
           Padding(
@@ -137,7 +140,7 @@ class _EditState extends State<_Edit> {
                 controller: _newRule,
                 onChanged: cubit.newRuleChanged,
                 decoration: InputDecoration(
-                  hintText: groundRulesAddPlaceholder,
+                  hintText: l10n.groundRulesAddPlaceholder,
                   filled: true,
                   fillColor: SyColors.card,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: SyColors.divider)),
@@ -162,25 +165,25 @@ class _EditState extends State<_Edit> {
           ],
         ),
         const SizedBox(height: 18),
-        Text(groundRulesSuggestionsLabel, style: SyType.overline()),
+        Text(l10n.groundRulesSuggestionsLabel, style: SyType.overline()),
         const SizedBox(height: 10),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            _SuggestionChip(label: groundRulesSuggestChoking, onTap: cubit.openChokingInfo),
-            _SuggestionChip(label: groundRulesSuggestAnal, onTap: cubit.openAnalInfo),
-            _SuggestionChip(label: groundRulesSuggestPhones, onTap: () => cubit.tapSuggestion(groundRulesSuggestPhones)),
-            _SuggestionChip(label: groundRulesSuggestPhotos, onTap: () => cubit.tapSuggestion(groundRulesSuggestPhotos)),
-            _SuggestionChip(label: groundRulesSuggestSober, onTap: () => cubit.tapSuggestion(groundRulesSuggestSober)),
+            _SuggestionChip(label: l10n.groundRulesSuggestChoking, onTap: cubit.openChokingInfo),
+            _SuggestionChip(label: l10n.groundRulesSuggestAnal, onTap: cubit.openAnalInfo),
+            _SuggestionChip(label: l10n.groundRulesSuggestPhones, onTap: () => cubit.tapSuggestion(groundRulesSuggestPhones)),
+            _SuggestionChip(label: l10n.groundRulesSuggestPhotos, onTap: () => cubit.tapSuggestion(groundRulesSuggestPhotos)),
+            _SuggestionChip(label: l10n.groundRulesSuggestSober, onTap: () => cubit.tapSuggestion(groundRulesSuggestSober)),
           ],
         ),
         const SizedBox(height: 14),
-        Text(groundRulesTipLine, style: SyType.caption.copyWith(fontSize: 12, height: 1.45)),
+        Text(l10n.groundRulesTipLine, style: SyType.caption.copyWith(fontSize: 12, height: 1.45)),
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.hasUnsentChanges ? cubit.send : null,
-          child: const Text(groundRulesSendCta),
+          child: Text(l10n.groundRulesSendCta),
         ),
       ],
     );
@@ -250,7 +253,9 @@ class _Sent extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 40),
@@ -264,26 +269,27 @@ class _Sent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text(groundRulesSentTitle, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.groundRulesSentTitle, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 10),
-        Text(groundRulesSentBody, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.groundRulesSentBody, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 24),
         FilledButton(
           onPressed: () {
             cubit.partnerConfirm();
             Navigator.of(context).pop();
           },
-          child: const Text(groundRulesSentSimulateCta),
+          child: Text(l10n.groundRulesSentSimulateCta),
         ),
         TextButton(
           onPressed: onClose,
-          child: const Text(
-            groundRulesSentCloseCta,
-            style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.muted),
+          child: Text(
+            l10n.groundRulesSentCloseCta,
+            style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.muted),
           ),
         ),
       ],
     );
+  }
 }
 
 // ── Info views (spec 03 §1.3–§1.4) ─────────────────────────────────────────
