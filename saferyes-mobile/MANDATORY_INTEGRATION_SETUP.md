@@ -104,11 +104,13 @@ starting point, NOT an exhaustive/validated list. Have someone with LOINC/clinic
 expertise validate and extend them (the result-name keyword fallback covers gaps but
 is looser). Verify the end-to-end flow on device (MANUAL_TESTING_REQUIRED §5b).
 
-## 2. Firebase Auth (identity only — no data sync)
+## 2. Firebase Auth (identity + cross-distance push)
 
-Decision (per project owner): Firebase is used **only** for authentication
-(account continuity). Firestore/Analytics/Crashlytics are NOT used; no consent,
-journal, or session data ever leaves the phone.
+Decision (per project owner): Firebase is used for **authentication** (account
+continuity) and, since APP-316, for **cross-distance push** (FCM + a Firestore
+relay — see §2b). Analytics/Crashlytics are still NOT used. The relay only ever
+stores **AES-256-GCM ciphertext the server cannot read**, and the FCM payload is
+content-free — no consent, journal, or session plaintext ever leaves the phone.
 
 1. Create a Firebase project (or add to the existing Lifesaver Labs project).
 2. Add an iOS app with bundle id `app.saferyes.mobile` → download
@@ -170,6 +172,43 @@ Finish the account/portal side on hardware:
 4. **Verify on an iOS device** (not the simulator for the first authorization):
    tap *Continue with Apple* → the name is captured once and signs the account;
    sign out and back in → the name resolves from the Firebase profile.
+
+## 2b. Cross-distance push notifications (FCM + encrypted Firestore relay)
+
+The client is fully implemented (APP-316) but **dormant until the Firebase
+project is set up**. Architecture: partner A appends the couple's AES-256-GCM
+sealed sync frame to Firestore `pairings/<linkId>/relay/<frameId>` → the
+`onCoupleRelayFrame` Cloud Function fans out a **content-free** FCM wake to
+topic `pairing_<linkId>` → partner B's phone wakes, reads + decrypts the frame,
+and shows a generic "Your partner shared an update" notification. BLE is still
+tried first (near); the cloud is the fallback (apart). The server only ever sees
+ciphertext.
+
+Developer steps (only you can do these):
+
+1. **Enable Cloud Messaging** (Firebase console → Cloud Messaging).
+2. **Enable Firestore** (Native mode). Add security rules so only the two
+   members of a pairing can read/write `pairings/<linkId>/relay/**` (gate on the
+   authed uid ↔ linkId membership).
+3. **iOS APNs** — in Apple Developer, create an **APNs Auth Key** (`.p8`) and
+   upload it in Firebase console → Cloud Messaging → *Apple app configuration*.
+   Add the **Push Notifications** capability + Background Modes (Remote
+   notifications) to the Runner target in Xcode. (Android needs nothing extra —
+   `POST_NOTIFICATIONS` is already in the manifest and requested at runtime.)
+4. **Deploy the Cloud Function**: `cd saferyes-mobile/functions && npm install`
+   then `firebase deploy --only functions` (needs the Firebase CLI + Blaze plan
+   for outbound FCM). The function + its npm overrides (form-data 2.5.6, uuid
+   11.1.1) are in `functions/`.
+5. Make sure the `google-services.json` / `GoogleService-Info.plist` from §2
+   include the Messaging config (re-download after enabling FCM if needed).
+
+Client status (implemented, `lib/data/services/push/`):
+`FirebasePushNotificationService` requests permission, subscribes to
+`pairing_<linkId>` while the couple link is up, and shows the wake notification
+(foreground + background isolate handler). `CloudRelaySyncTransport` +
+`FirestoreCloudRelayGateway` carry the sealed frames; `CompositeSyncTransport`
+runs BLE + cloud together. Until the above is done, the app degrades to
+BLE-only sync with local notifications (no crash).
 
 ## 3. Apple / Google sign-in native config
 
