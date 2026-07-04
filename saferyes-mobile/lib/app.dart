@@ -566,6 +566,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       bond: context.read<BondCubit>(),
       session: context.read<SessionCubit>(),
       flicConfig: widget.flicConfig,
+      sti: context.read<StiCubit>(),
       push: widget.push,
       recordingStore: DriftRecordingStore(store.db),
       authorization: RecordingAuthorization(RecordingConsentRepository(store)),

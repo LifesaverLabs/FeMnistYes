@@ -329,9 +329,54 @@ class _TestingHelp extends StatelessWidget {
               ? _bookedChip(l10n)
               : _optionsRow(l10n),
         ),
+        // Your partner told you they booked a test (received over couple-sync).
+        if (state.partnerAppointment != null) ...[
+          const SizedBox(height: 10),
+          _partnerBookedChip(state.partnerAppointment!),
+        ],
       ],
     );
   }
+
+  Widget _partnerBookedChip(final Appointment appointment) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: SyColors.sageTint,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Symbols.favorite,
+          size: 20,
+          color: SyColors.sageDeep,
+          fill: 1,
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Your partner booked a test · ${appointment.date}',
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: SyColors.ink,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                appointment.place,
+                style: SyType.caption.copyWith(fontSize: 11.5),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _optionsRow(final AppLocalizations l10n) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

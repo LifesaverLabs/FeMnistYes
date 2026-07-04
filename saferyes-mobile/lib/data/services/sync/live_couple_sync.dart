@@ -12,6 +12,8 @@ import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/ground_rules/sync/ground_rules_sync_handler.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/sync/session_sync_handler.dart';
+import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/features/sti/sync/sti_appointment_sync_handler.dart';
 
 /// The couple-sync stack for one live pairing connection: a [CoupleSyncService]
 /// over a connected [SyncTransport] plus a [CoupleSyncCoordinator] wired to the
@@ -31,6 +33,7 @@ class LiveCoupleSync {
     required final BondCubit bond,
     required final SessionCubit session,
     final FlicConfigRepository? flicConfig,
+    final StiCubit? sti,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
   }) {
@@ -48,6 +51,8 @@ class LiveCoupleSync {
         SessionSyncHandler(session),
         // Share the couple's Flic buttons across both bed locations.
         if (flicConfig != null) FlicSyncHandler(flicConfig),
+        // "Your partner booked an STI test" heads-up.
+        if (sti != null) StiAppointmentSyncHandler(sti),
       ],
     );
     return LiveCoupleSync._(service, coordinator);

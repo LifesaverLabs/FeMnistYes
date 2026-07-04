@@ -19,6 +19,7 @@ class StiState extends Equatable {
     this.homeVerifyStage = HomeVerifyStage.idle,
     this.uploadedReportFile = '',
     this.appointment,
+    this.partnerAppointment,
     this.appointmentEdit = false,
     this.needsHealthConsent = false,
   });
@@ -36,6 +37,11 @@ class StiState extends Equatable {
   final HomeVerifyStage homeVerifyStage;
   final String uploadedReportFile;
   final Appointment? appointment;
+
+  /// The partner's booked STI test, received over couple-sync when they tap
+  /// "tell partner" — you each track your own test, and this shows theirs.
+  final Appointment? partnerAppointment;
+
   final bool appointmentEdit;
 
   /// The consumer-health-data collect consent is required before reading health
@@ -184,6 +190,7 @@ class StiState extends Equatable {
     final HomeVerifyStage? homeVerifyStage,
     final String? uploadedReportFile,
     final Object? appointment = _unset,
+    final Object? partnerAppointment = _unset,
     final bool? appointmentEdit,
     final bool? needsHealthConsent,
   }) => StiState(
@@ -200,6 +207,9 @@ class StiState extends Equatable {
     appointment: identical(appointment, _unset)
         ? this.appointment
         : appointment as Appointment?,
+    partnerAppointment: identical(partnerAppointment, _unset)
+        ? this.partnerAppointment
+        : partnerAppointment as Appointment?,
     appointmentEdit: appointmentEdit ?? this.appointmentEdit,
     needsHealthConsent: needsHealthConsent ?? this.needsHealthConsent,
   );
@@ -217,6 +227,7 @@ class StiState extends Equatable {
     homeVerifyStage,
     uploadedReportFile,
     appointment,
+    partnerAppointment,
     appointmentEdit,
     needsHealthConsent,
   ];

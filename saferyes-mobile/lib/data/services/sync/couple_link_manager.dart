@@ -9,6 +9,7 @@ import 'package:saferyes/data/services/sync/live_couple_sync.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
+import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 
 /// Owns one live couple-sync link's lifecycle: open the transport, assemble
 /// [LiveCoupleSync], and tear it all down when the link drops.
@@ -27,6 +28,7 @@ class CoupleLinkManager {
     required final BondCubit bond,
     required final SessionCubit session,
     final FlicConfigRepository? flicConfig,
+    final StiCubit? sti,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final void Function(CoupleSyncService service)? onConnected,
@@ -37,6 +39,7 @@ class CoupleLinkManager {
        _bond = bond,
        _session = session,
        _flicConfig = flicConfig,
+       _sti = sti,
        _keys = keys,
        _partnerSigningKeyBase64 = partnerSigningKeyBase64,
        _onConnected = onConnected,
@@ -48,6 +51,7 @@ class CoupleLinkManager {
   final BondCubit _bond;
   final SessionCubit _session;
   final FlicConfigRepository? _flicConfig;
+  final StiCubit? _sti;
   final EcdhKeyService? _keys;
   final String? _partnerSigningKeyBase64;
   final void Function(CoupleSyncService service)? _onConnected;
@@ -80,6 +84,7 @@ class CoupleLinkManager {
       groundRules: _groundRules,
       bond: _bond,
       session: _session,
+      sti: _sti,
       flicConfig: _flicConfig,
       keys: _keys,
       partnerSigningKeyBase64: _partnerSigningKeyBase64,

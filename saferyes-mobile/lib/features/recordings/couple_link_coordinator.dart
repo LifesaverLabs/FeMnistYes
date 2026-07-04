@@ -17,6 +17,7 @@ import 'package:saferyes/features/recordings/capture/rolling_audio_buffer.dart';
 import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
 import 'package:saferyes/features/recordings/sync/recording_store.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
+import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 
 /// The runtime glue that ties the pairing lifecycle to the conflict-recording +
 /// couple-sync pipeline. It watches [PartnershipCubit] paired-state transitions
@@ -49,11 +50,13 @@ class CoupleLinkCoordinator {
     required final String Function() newId,
     required final Clock clock,
     final FlicConfigRepository? flicConfig,
+    final StiCubit? sti,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final PushNotificationService? push,
   }) : _partnership = partnership,
+       _sti = sti,
        _push = push,
        _openTransport = openTransport,
        _sessionKey = sessionKey,
@@ -80,6 +83,9 @@ class CoupleLinkCoordinator {
   /// when the partners are apart and BLE can't connect.
   final PushNotificationService? _push;
   String? _pushSubscribedLinkId;
+
+  /// STI cubit for the "your partner booked a test" sync; `null` in demo/tests.
+  final StiCubit? _sti;
   final Future<DisposableSyncTransport> Function() _openTransport;
   final Future<List<int>> Function() _sessionKey;
   final GroundRulesCubit _groundRules;
@@ -143,6 +149,7 @@ class CoupleLinkCoordinator {
       recordingStore: _recordingStore,
       authorization: _authorization,
       clipKey: _clipKey,
+      sti: _sti,
       linkId: _linkId(),
       deviceId: _deviceId,
       newId: _newId,

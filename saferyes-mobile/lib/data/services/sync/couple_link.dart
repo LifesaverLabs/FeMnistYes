@@ -20,6 +20,7 @@ import 'package:saferyes/features/recordings/sync/couple_sync_recording_replicat
 import 'package:saferyes/features/recordings/sync/recording_replicator.dart';
 import 'package:saferyes/features/recordings/sync/recording_store.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
+import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 
 /// The whole runtime composition for one live pairing: it manages the BLE
 /// couple-sync link (via [CoupleLinkManager]) and, while connected, stands up
@@ -47,6 +48,7 @@ class CoupleLink {
     required final String Function() newId,
     required final Clock clock,
     final FlicConfigRepository? flicConfig,
+    final StiCubit? sti,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
@@ -67,6 +69,7 @@ class CoupleLink {
       bond: bond,
       session: session,
       flicConfig: flicConfig,
+      sti: sti,
       keys: keys,
       partnerSigningKeyBase64: partnerSigningKeyBase64,
       onConnected: _attachRecording,

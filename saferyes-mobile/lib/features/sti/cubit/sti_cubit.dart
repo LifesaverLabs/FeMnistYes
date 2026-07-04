@@ -448,8 +448,15 @@ class StiCubit extends Cubit<StiState> {
     if (appointment == null) {
       return;
     }
+    // `told` flips the couple-sync snapshot on, so the appointment is broadcast
+    // (BLE + cloud relay) to the partner — that IS the notification.
     emit(state.copyWith(appointment: appointment.copyWith(told: true)));
   }
+
+  /// Applies the partner's booked appointment received over couple-sync (they
+  /// tapped "tell partner"). You each track your own test; this records theirs.
+  void applyRemotePartnerAppointment(final Appointment appointment) =>
+      emit(state.copyWith(partnerAppointment: appointment));
 
   void appointmentClearBook() =>
       emit(state.copyWith(appointment: null, appointmentEdit: false));
