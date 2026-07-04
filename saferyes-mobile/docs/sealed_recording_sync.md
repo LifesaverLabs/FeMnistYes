@@ -1,12 +1,15 @@
 # Sealed conflict recordings — design & threat model
 
-**Status:** signed off; capture is **built and unit-tested** (the rolling buffer,
-clip cipher, replicator, consent gate/authorization, and the
-`SessionRecordingService` orchestrator, plus the device `MicPcmSource`). The
-remaining work is device wiring — hooking `SessionCubit` start/end/safeword to
-the service, a persistent (drift) `RecordingStore`, and the live-BLE replicator
-— and the legal §9 items (terms text, jurisdiction, retention). Decisions
-recorded here: **capture is sealed only around
+**Status:** signed off; capture is **built and unit-tested** — the rolling
+buffer, clip cipher, replicator, consent gate/authorization/repository, the
+`SessionRecordingService` orchestrator, the `SessionRecordingBinder` (drives it
+from `SessionCubit` state, so either partner's safeword seals here), the device
+`MicPcmSource`, and the persistent SQLCipher `DriftRecordingStore` (schema v2).
+Consent is captured at onboarding (accepting the T&C). The only remaining work
+is the **device composition root** — constructing the service + binder with a
+live pairing's clip key + linkId and the live-BLE replicator (entangled with the
+BLE-live wiring) — plus the legal §9 items (terms text, jurisdiction, retention).
+Decisions recorded here: **capture is sealed only around
 a yellow/red safeword** (a short rolling buffer, not the whole session), and the
 guiding principle is **equal, mutual ownership** — a sealed recording belongs to
 *both* partners identically. Neither can withhold, alter, or destroy **the
