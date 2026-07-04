@@ -14,6 +14,7 @@ import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
+import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
 
 /// Device entry point: wires the real platform implementations. Widget tests
 /// construct [SaferYesApp] directly and get the simulated/local fallbacks.
@@ -80,6 +81,10 @@ Future<void> main() async {
       // stores (MANDATORY_INTEGRATION_SETUP §5); until then a purchase fails
       // closed and the plan stays put.
       billing: InAppPurchaseBillingService(),
+      // Background listening: Android mic foreground service + iOS background
+      // audio session, and a full-screen / time-sensitive alert that surfaces a
+      // safeword heard while backgrounded (MANUAL_TESTING_REQUIRED §1b).
+      sessionForeground: PlatformSessionForegroundService(),
     ),
   );
 }

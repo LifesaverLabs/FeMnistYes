@@ -7,6 +7,7 @@ import 'package:bloc/bloc.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/listening_service.dart';
+import 'package:saferyes/data/services/session/session_foreground_service.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/session/cubit/session_copy.dart';
 import 'package:saferyes/features/session/cubit/session_state.dart';
@@ -29,9 +30,11 @@ class SessionCubit extends Cubit<SessionState> {
     required final Clock clock,
     final bool tickerEnabled = true,
     final ListeningService? listening,
+    final SessionForegroundService? foreground,
     final SettingsStore? store,
   }) : _clock = clock,
        _listening = listening,
+       _foreground = foreground,
        _store = store,
        super(SessionState.initial(clock.now())) {
     if (tickerEnabled) {
@@ -53,6 +56,7 @@ class SessionCubit extends Cubit<SessionState> {
 
   final Clock _clock;
   final ListeningService? _listening;
+  final SessionForegroundService? _foreground;
   final SettingsStore? _store;
   Timer? _ticker;
 
@@ -135,6 +139,11 @@ class SessionCubit extends Cubit<SessionState> {
       case SafewordKind.red:
         speakRed(by);
     }
+    // Bring a yellow/red to the front when the app is backgrounded (a no-op in
+    // the foreground — see SessionForegroundService).
+    if (detection.kind != SafewordKind.green) {
+      _foreground?.alert(detection.kind);
+    }
   }
 
   /// Starts on-device listening for the session (no-op without a service).
@@ -152,6 +161,9 @@ class SessionCubit extends Cubit<SessionState> {
     _detectionSub?.cancel();
     _detectionSub = null;
     _listening?.stop();
+    // Release the mic first (above), then tear down the foreground service /
+    // wakelock / audio session.
+    _foreground?.stop();
   }
 
   // ── Session lifecycle (spec 07 §4.2, §4.8) ────────────────────────────────
@@ -198,6 +210,9 @@ class SessionCubit extends Cubit<SessionState> {
 
   void _start(final String kind) {
     emit(_armSafetyTimer(state.copyWith(active: true, sessionKind: kind)));
+    // Bring up the foreground service / audio session BEFORE the mic so
+    // background capture is authorised from the first frame.
+    _foreground?.start();
     _startListening();
   }
 

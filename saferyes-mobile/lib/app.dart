@@ -23,6 +23,7 @@ import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
+import 'package:saferyes/data/services/session/session_foreground_service.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
@@ -99,6 +100,7 @@ class SaferYesApp extends StatelessWidget {
     this.myDeviceId,
     this.clipKey,
     this.billing,
+    this.sessionForeground,
   });
 
   final Clock clock;
@@ -147,6 +149,11 @@ class SaferYesApp extends StatelessWidget {
   /// (demo / tests grant instantly); `main` injects [InAppPurchaseBillingService]
   /// so real StoreKit 2 / Play purchases gate the plan.
   final BillingService? billing;
+
+  /// Keeps safeword listening alive in the background and brings a detected
+  /// safeword to the front. Null → no-op (demo / tests); `main` injects
+  /// [PlatformSessionForegroundService].
+  final SessionForegroundService? sessionForeground;
 
   @override
   Widget build(final BuildContext context) {
@@ -234,6 +241,9 @@ class SaferYesApp extends StatelessWidget {
               // Real sherpa listening on device; simulated in demo/tests
               // (MANUAL_TESTING_REQUIRED §1).
               listening: listeningService ?? SimulatedListeningService(),
+              // Keeps listening alive in the background + brings a safeword to
+              // the front. Null → no-op (demo/tests); `main` injects the real one.
+              foreground: sessionForeground,
             ),
           ),
           BlocProvider(

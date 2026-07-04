@@ -17,6 +17,36 @@ mise run models          # runs scripts/sync_models.sh (rsync from ../safeword-m
 Run this once after cloning (and again if safeword-mobile's models update).
 Without it the app builds, but listening falls back to the simulated service.
 
+## 1b. Background listening + safeword-to-front (implemented — verify on device)
+
+So a session keeps hearing safewords when the phone is backgrounded/locked, and
+a safeword surfaces to the user, `SessionCubit` drives a `SessionForegroundService`
+(`lib/data/services/session/`) across the session lifecycle. `main` injects the
+real `PlatformSessionForegroundService`; demo/tests use the no-op default.
+
+- **Android** — a foreground **microphone** service
+  (`SessionForegroundService.kt`, started from `MainActivity` over the
+  `app.saferyes/session_service` channel) keeps the process alive so mic capture
+  isn't suspended; a wakelock is held (`wakelock_plus`). On a yellow/red heard
+  while backgrounded, a **full-screen-intent** notification launches the app over
+  the lock screen (`MainActivity` is `showWhenLocked` + `turnScreenOn`) and the
+  in-app reaction runs. Manifest carries `FOREGROUND_SERVICE[_MICROPHONE]`,
+  `WAKE_LOCK`, `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`.
+  **Android 14+ caveat**: `USE_FULL_SCREEN_INTENT` is restricted to alarm/calling
+  apps; on other apps the user may need to grant it in Settings for the
+  come-to-front behaviour (listening + the notification still work regardless).
+- **iOS** — the `audio` background mode is declared (Info.plist) and
+  `SessionAudioPlugin.swift` keeps the audio session background-friendly
+  (`playAndRecord` + `.mixWithOthers`). **iOS cannot foreground an app itself**,
+  so a backgrounded safeword fires a **time-sensitive** local notification
+  (breaks through Focus) that opens the reaction when tapped — the closest the OS
+  permits. Requesting a **Critical Alert** entitlement from Apple would let it
+  bypass silent/DND entirely; that's an optional future upgrade requiring Apple
+  approval.
+
+Verify the full flow on device (MANUAL_TESTING_REQUIRED §1b). Notification copy is
+currently English literals; localise via the ARB when convenient.
+
 ## 2. Firebase Auth (identity only — no data sync)
 
 Decision (per project owner): Firebase is used **only** for authentication

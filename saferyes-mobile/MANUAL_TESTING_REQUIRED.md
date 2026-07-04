@@ -19,6 +19,23 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] Background mode: lock the phone mid-session — listening should continue
       (iOS background audio mode / Android foreground service).
 
+## 1b. Background listening + safeword-to-front
+- [ ] Start a session, then **background the app / lock the phone**. On Android a
+      persistent "Safer Yes is listening" notification appears (the mic
+      foreground service). Say the **red** word — the phone should **turn on and
+      Safer Yes should come to the front over the lock screen** (full-screen
+      intent) showing the red stop screen. Repeat for yellow.
+- [ ] **Android 14+**: if the app can't come to the front, grant it "Full-screen
+      notifications" / "Alarms & reminders" style access in Settings (the
+      `USE_FULL_SCREEN_INTENT` permission is restricted for non-alarm apps on
+      API 34+). Confirm it then launches.
+- [ ] **iOS**: iOS cannot foreground an app itself. Instead expect a
+      **time-sensitive notification** (breaks through Focus/Do-Not-Disturb) that
+      opens the red/yellow reaction when tapped. Verify listening keeps running
+      while backgrounded (background `audio` mode) and the notification fires.
+- [ ] End the session and confirm the foreground-service notification clears and
+      the wakelock releases (screen can sleep normally again).
+
 ## 2. Biometrics (Face ID / fingerprint)
 - [ ] Journal unlock via Face ID (iPhone) and fingerprint (Android).
 - [ ] Journal auto-relocks after 2 minutes in background.
