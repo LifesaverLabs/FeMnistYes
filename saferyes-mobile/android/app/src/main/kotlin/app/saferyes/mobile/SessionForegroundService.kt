@@ -2,11 +2,13 @@
 
 package app.saferyes.mobile
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
@@ -39,16 +41,35 @@ class SessionForegroundService : Service() {
         val channelDescription = intent?.getStringExtra("channelDescription")
             ?: "Shown while Safer Yes listens for your safewords."
 
+        // Android 14+ CRASHES the whole app (ejecting it to the background) if a
+        // microphone-typed foreground service is started without RECORD_AUDIO
+        // actually granted. If the mic permission isn't held yet, don't start —
+        // foreground listening still works while the app is on-screen (the Dart
+        // side requests the mic then), and the next session starts this service
+        // once the grant is in place. Never let the start throw.
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         createChannel(channelName, channelDescription)
         val notification = buildNotification(title, body)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            // Safety net: a foreground-service start failure must never crash
+            // the app or push it to the background.
+            stopSelf()
+            return START_NOT_STICKY
         }
         return START_STICKY
     }
