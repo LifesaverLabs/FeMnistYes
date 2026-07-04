@@ -13,6 +13,17 @@ import 'package:saferyes/features/recordings/models/sealed_recording.dart';
 import 'package:saferyes/features/recordings/sync/recording_replicator.dart';
 import 'package:saferyes/features/recordings/sync/recording_store.dart';
 
+/// The capture entry points a session binder drives (session start, a yellow/
+/// red safeword, session end). [SessionRecordingService] implements it.
+abstract interface class SessionRecordingSink {
+  Future<bool> onSessionStart();
+  Future<SealedRecording?> onSafeword(
+    final RecordingTrigger trigger, {
+    required final String sessionId,
+  });
+  Future<void> onSessionEnd();
+}
+
 /// Orchestrates conflict-recording capture across a session (see
 /// `docs/sealed_recording_sync.md`). It is the single place that:
 ///
@@ -23,7 +34,10 @@ import 'package:saferyes/features/recordings/sync/recording_store.dart';
 ///    ciphertext blob + metadata, ledgers `clipSealed`, and replicates to the
 ///    partner (mirrors when the link is next available);
 /// 3. discards the buffer on a clean/green end so nothing is persisted.
-class SessionRecordingService {
+///
+/// The three entry points are declared on [SessionRecordingSink] so a session
+/// binder can drive them without depending on the concrete service.
+class SessionRecordingService implements SessionRecordingSink {
   SessionRecordingService({
     required final RollingAudioBuffer buffer,
     required final ClipCipher cipher,
@@ -63,6 +77,7 @@ class SessionRecordingService {
   /// Starts pre-roll buffering for a new session — but only if conflict
   /// recording is currently authorized for this link. Returns whether it
   /// started (false = not authorized, so nothing is captured).
+  @override
   Future<bool> onSessionStart() async {
     final eligibility = await _authorization.evaluate(_linkId());
     if (!eligibility.allowed) {
@@ -75,6 +90,7 @@ class SessionRecordingService {
   /// Seals a clip around a [trigger] (yellow/red) fired during [sessionId].
   /// No-op (returns null) when buffering isn't running (unauthorized session).
   /// The buffer keeps running afterward, so a later safeword seals again.
+  @override
   Future<SealedRecording?> onSafeword(
     final RecordingTrigger trigger, {
     required final String sessionId,
@@ -124,5 +140,6 @@ class SessionRecordingService {
   }
 
   /// Discards the buffer at a clean/green session end — nothing persists.
+  @override
   Future<void> onSessionEnd() => _buffer.discard();
 }
