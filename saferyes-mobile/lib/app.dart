@@ -14,6 +14,7 @@ import 'package:saferyes/data/ledger/settings_ledger_store.dart';
 import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/billing/billing_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart' show FirebaseAuthService;
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
@@ -97,6 +98,7 @@ class SaferYesApp extends StatelessWidget {
     this.ecdhKeys,
     this.myDeviceId,
     this.clipKey,
+    this.billing,
   });
 
   final Clock clock;
@@ -140,6 +142,11 @@ class SaferYesApp extends StatelessWidget {
   /// This phone's 32-byte at-rest clip key for the recordings it seals. Null in
   /// demo/tests.
   final List<int>? clipKey;
+
+  /// Subscription billing backend. Null falls back to [StubBillingService]
+  /// (demo / tests grant instantly); `main` injects [InAppPurchaseBillingService]
+  /// so real StoreKit 2 / Play purchases gate the plan.
+  final BillingService? billing;
 
   @override
   Widget build(final BuildContext context) {
@@ -185,6 +192,8 @@ class SaferYesApp extends StatelessWidget {
               recordingAuthorization: store == null
                   ? null
                   : RecordingAuthorization(RecordingConsentRepository(store)),
+              // Real store billing on device; null → StubBillingService.
+              billing: billing,
             ),
           ),
           BlocProvider(

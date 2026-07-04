@@ -186,29 +186,33 @@ which `OnboardingHost` applies to the ambient `PartnershipCubit` (subscribe →
 `startTrialAsPrimary`, partner → `becomeSecondary`) — previously that choice was
 computed and dropped, so the trial never actually started a plan.
 
-**To charge real money** — implement `BillingService` over StoreKit 2 /
-Play Billing (add the `in_app_purchase` pub dependency and back it with
-`in_app_purchase_storekit` / `in_app_purchase_android`), resolve the two product
-ids to `ProductDetails`, drive the purchase/restore streams, and verify receipts
-server-side before reporting `success`. Then inject it at the composition root:
+**Real billing is implemented and wired.** `InAppPurchaseBillingService`
+(`lib/data/services/billing/in_app_purchase_billing_service.dart`) backs the seam
+with the `in_app_purchase` plugin (StoreKit 2 / Play Billing): it queries the two
+product ids, drives the purchase/restore streams, keeps the `BillingEntitlement`
+in sync, and finishes every transaction with `completePurchase`. `main.dart`
+injects it into `SaferYesApp` (`billing: InAppPurchaseBillingService()`); widget
+tests build `SaferYesApp` directly with no `billing`, so they keep the
+`StubBillingService`. The stream-bridging + entitlement logic is unit-tested in
+`test/data/services/billing/in_app_purchase_billing_service_test.dart`.
 
-```dart
-// lib/app.dart — PartnershipCubit provider
-create: (final ctx) => PartnershipCubit(
-  scenario: scenario,
-  clock: clock,
-  store: settingsStore,
-  // …existing args…
-  billing: InAppPurchaseBillingService(), // real StoreKit2 / Play impl
-),
-```
+**What you must still do to charge real money:**
 
-No cubit, screen, or test change is needed for the swap — only that one
-constructor argument (mirrors how a real `DispatchService` / `LocalAuthService`
-would be injected). **Prices** ($18/yr, $3/mo) are still hard-coded copy today;
-a real integration should source the displayed price from the store
-`ProductDetails` metadata (localized/currency-correct) rather than the current
-string constants.
+1. **Create the products** `saferyes_plus_annual` and `saferyes_plus_monthly` as
+   auto-renewing subscriptions in **App Store Connect** and **Google Play
+   Console** (matching `BillingProductIds`). Until they exist, a purchase fails
+   closed (`product not configured in store`) and the plan stays put — nothing
+   crashes.
+2. **iOS**: add the In-App Purchase capability to the Runner target; **Android**:
+   the `com.android.vending.BILLING` permission is added by the plugin, but you
+   must upload a signed build to a Play testing track and add license testers.
+3. **Verify receipts server-side** before trusting a `purchased`/`restored`
+   event — the hook is `InAppPurchaseBillingService._isEntitling` (today it trusts
+   the store status). Wire your backend validation there.
+4. **Prices** ($18/yr, $3/mo) are still hard-coded copy; source the displayed
+   price from the store `ProductDetails` metadata (localized/currency-correct)
+   once products exist. Verify the full flow on device
+   (MANUAL_TESTING_REQUIRED §5c-billing).
 
 ## 5b. Real biometrics (local_auth)
 

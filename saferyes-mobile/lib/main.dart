@@ -9,6 +9,7 @@ import 'package:saferyes/data/recordings/recording_clip_key.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
+import 'package:saferyes/data/services/billing/in_app_purchase_billing_service.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
@@ -74,6 +75,11 @@ Future<void> main() async {
       ecdhKeys: ecdhKeys,
       myDeviceId: deviceId,
       clipKey: clipKey,
+      // Real StoreKit 2 / Play Billing. Purchases only succeed once the
+      // saferyes_plus_annual / saferyes_plus_monthly products exist in the
+      // stores (MANDATORY_INTEGRATION_SETUP §5); until then a purchase fails
+      // closed and the plan stays put.
+      billing: InAppPurchaseBillingService(),
     ),
   );
 }
