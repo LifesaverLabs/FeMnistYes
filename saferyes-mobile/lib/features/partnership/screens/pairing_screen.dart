@@ -13,6 +13,7 @@ import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
+import 'package:saferyes/features/partnership/screens/match_card_labels.dart';
 import 'package:saferyes/features/partnership/screens/qr_scanner_screen.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
@@ -54,6 +55,7 @@ class PairingFlowScreen extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final PartnershipCubit cubit = context.watch<PartnershipCubit>();
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final PairingScreen screen = cubit.state.pairingScreen;
 
     // Real pairing crypto is injected only on device; the demo/tests run
@@ -126,8 +128,8 @@ class PairingFlowScreen extends StatelessWidget {
                 PairingScreen.match => _Match(
                   partnerName: cubit.matchPartnerName,
                   partnerInitial: cubit.matchPartnerInitial,
-                  attestLine: cubit.partnerAttestLineText,
-                  legalNote: cubit.matchLegalNote,
+                  attestLine: matchAttestLine(cubit, l10n),
+                  legalNote: matchLegalNote(cubit, l10n),
                   canConfirm: cubit.matchCanConfirm,
                   onReject: cubit.rejectMatch,
                   onConfirm: () {

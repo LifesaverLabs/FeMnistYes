@@ -16,22 +16,9 @@ const String kLinkMenuStatusWaiting = 'Waiting to pair';
 
 // ── Confirm partner (06 §1.4) ───────────────────────────────────────────
 
-String partnerAttestLine(final String attestedAge) =>
-    'Born Sep 14, 1998 · attested age $attestedAge';
 
-String matchLegalNoteLegal(final String state) =>
-    'This pairing is within the legal range for $state.';
 
-String matchLegalNoteIllegal({
-  required final String state,
-  required final String age,
-}) =>
-    'This pairing isn’t legal under $state law (their attested age of $age is '
-    'outside your legal peer range). Safer Yes can’t link you.';
 
-const String kMatchLegalNoteUnknown =
-    'Add your date of birth in Preferences so Safer Yes can confirm this link '
-    'is legal where you live.';
 
 const String kMatchBlockedButton = 'Can’t link — outside legal range';
 

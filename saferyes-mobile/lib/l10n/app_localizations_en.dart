@@ -924,6 +924,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your date of birth in Preferences so Safer Yes can confirm this link is legal where you live.';
 
   @override
+  String partnerAttestLine(Object attestedAge) {
+    return 'Born Sep 14, 1998 · attested age $attestedAge';
+  }
+
+  @override
+  String matchLegalNoteLegal(Object state) {
+    return 'This pairing is within the legal range for $state.';
+  }
+
+  @override
+  String matchLegalNoteIllegal(Object state, Object age) {
+    return 'This pairing isn’t legal under $state law (their attested age of $age is outside your legal peer range). Safer Yes can’t link you.';
+  }
+
+  @override
   String get kOnboardingIdentityGuardianNote =>
       'Because you’re under 18, we strongly encourage you to only be intimate when a parent or legal guardian knows about and supports your choices — and to use Safer Yes with their permission.';
 

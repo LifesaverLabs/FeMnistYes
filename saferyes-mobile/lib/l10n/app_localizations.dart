@@ -1732,6 +1732,24 @@ abstract class AppLocalizations {
   /// **'Add your date of birth in Preferences so Safer Yes can confirm this link is legal where you live.'**
   String get kMatchLegalNoteUnknown;
 
+  /// No description provided for @partnerAttestLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Born Sep 14, 1998 · attested age {attestedAge}'**
+  String partnerAttestLine(Object attestedAge);
+
+  /// No description provided for @matchLegalNoteLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'This pairing is within the legal range for {state}.'**
+  String matchLegalNoteLegal(Object state);
+
+  /// No description provided for @matchLegalNoteIllegal.
+  ///
+  /// In en, this message translates to:
+  /// **'This pairing isn’t legal under {state} law (their attested age of {age} is outside your legal peer range). Safer Yes can’t link you.'**
+  String matchLegalNoteIllegal(Object state, Object age);
+
   /// No description provided for @kOnboardingIdentityGuardianNote.
   ///
   /// In en, this message translates to:

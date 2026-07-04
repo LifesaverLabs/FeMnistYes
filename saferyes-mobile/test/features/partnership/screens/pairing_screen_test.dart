@@ -108,6 +108,8 @@ void main() {
             BlocProvider.value(value: identity),
           ],
           child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Builder(
               builder: (final ctx) => Scaffold(
                 body: Center(

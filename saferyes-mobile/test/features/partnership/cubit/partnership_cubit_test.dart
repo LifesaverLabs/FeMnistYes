@@ -7,6 +7,7 @@ import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
+import 'package:saferyes/features/partnership/screens/match_card_labels.dart';
 import 'package:saferyes/features/partnership/screens/plan_card_labels.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
@@ -104,9 +105,13 @@ void main() {
   });
 
   group('match legality (partner attested DOB 1998-09-14)', () {
+    late AppLocalizations l10n;
+    setUpAll(() async {
+      l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    });
     test('attest line shows the fractional attested age', () {
       final PartnershipCubit c = build();
-      expect(c.partnerAttestLineText, 'Born Sep 14, 1998 · attested age 27.8');
+      expect(matchAttestLine(c, l10n), 'Born Sep 14, 1998 · attested age 27.8');
     });
 
     test('unknown own age → cannot judge, do not block', () {
@@ -114,7 +119,7 @@ void main() {
       expect(c.matchLegal, isNull);
       expect(c.matchCanConfirm, isTrue);
       expect(
-        c.matchLegalNote,
+        matchLegalNote(c, l10n),
         'Add your date of birth in Preferences so Safer Yes can confirm this '
         'link is legal where you live.',
       );
@@ -128,7 +133,7 @@ void main() {
       expect(c.matchLegal, isTrue);
       expect(c.matchCanConfirm, isTrue);
       expect(
-        c.matchLegalNote,
+        matchLegalNote(c, l10n),
         'This pairing is within the legal range for California.',
       );
     });
@@ -141,7 +146,7 @@ void main() {
       expect(c.matchLegal, isFalse);
       expect(c.matchCanConfirm, isFalse);
       expect(
-        c.matchLegalNote,
+        matchLegalNote(c, l10n),
         'This pairing isn’t legal under California law (their attested age of '
         '27.8 is outside your legal peer range). Safer Yes can’t link you.',
       );

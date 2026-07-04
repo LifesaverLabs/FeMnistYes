@@ -164,10 +164,8 @@ class PartnershipCubit extends Cubit<PartnershipState> {
   double? get partnerAttestedAge =>
       ageFromDob(state.scannedPartnerDobIso ?? kDemoPartnerAttestedDob, _clock.now());
 
-  String get partnerAttestLineText =>
-      partnerAttestLine(fmtAge(partnerAttestedAge));
-
-  String get _stateName {
+  /// My home-state display name (for the match legality note).
+  String get stateName {
     final String? code = _myStateCode?.call();
     return stateNameFor(code == null || code.isEmpty ? null : code);
   }
@@ -190,14 +188,8 @@ class PartnershipCubit extends Cubit<PartnershipState> {
   /// Confirm is allowed when legal, or when we can't judge.
   bool get matchCanConfirm => matchLegal ?? true;
 
-  String get matchLegalNote => switch (matchLegal) {
-    true => matchLegalNoteLegal(_stateName),
-    false => matchLegalNoteIllegal(
-      state: _stateName,
-      age: fmtAge(partnerAttestedAge),
-    ),
-    null => kMatchLegalNoteUnknown,
-  };
+  // The attest line + legal-note copy (dynamic/ICU) moved to
+  // `match_card_labels.dart`, rendered by pairing_screen.
 
   /// Confirming the identity is what actually commits the pairing
   /// (spec 07 §4.20 `confirmMatch`). [obResume] comes from onboarding.
