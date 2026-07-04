@@ -8,6 +8,17 @@ guiding principle is **equal, mutual ownership** — a sealed recording belongs 
 *both* partners identically, and neither can unilaterally withhold, alter, or
 silently destroy it.
 
+> **Hard invariant (fail-closed).** Conflict recording is **off by default**.
+> Nothing in the pipeline — not the sealing ceremony, not even the ephemeral
+> ~10s pre-roll buffer — may run unless *all* of the following hold at once:
+> (1) an **active partnered link** — paired AND the couple-sync link currently
+> established, which means **both partners' devices are present** and connected;
+> and (2) **every partner has accepted the conflict-recording terms** in the
+> ordinary course of registration. The moment any condition drops (a partner
+> leaves or disconnects, the link fails, consent is absent or revoked),
+> recording de-authorizes and buffering stops. Enforced by the single
+> `RecordingConsentGate` predicate (§3.0); every entry point checks it.
+
 ## 1. Why this exists
 
 Safer Yes is used by couples, and a subset of couples include an abusive
@@ -51,6 +62,51 @@ working as designed).
 | T7 | **Forgery** — fabricate a clip "from" the partner | Manifest + chunks are signed with the author device's Ed25519 key and travel AES-256-GCM-sealed with the pairing session key; an unsigned/unverifiable clip is dropped (same posture as `CoupleSyncService`). |
 
 ## 3. What is captured (policy)
+
+### 3.0 Authorization gate (recording is off by default)
+
+`RecordingConsentGate.evaluate(...)` is the one predicate that authorizes
+recording, and it must be checked before the pre-roll buffer is even started.
+It returns *allowed* only when, simultaneously:
+
+- **link active + both present** — the couple is paired AND the couple-sync link
+  is currently established. A live BLE link *is* mutual presence: it exists only
+  while both devices are in range and connected, so "both partners present" and
+  "active link" are the same condition. If the partner's device isn't
+  connected, the reason is `noActiveLink` and recording is inert.
+- **both consented** — this user's and the partner's conflict-recording consent
+  (accepted at registration; the partner's is exchanged, signed, when the link
+  is established). A version bump can re-gate stale consent.
+
+Fail-closed: any missing condition ⇒ no audio is buffered or captured.
+
+#### Connectivity reality — can we authorize with only one app active?
+
+**No.** BLE needs the peer to be advertising/connectable, and data sync needs a
+live connection between the two apps:
+
+- **Partner app fully closed/terminated** → it isn't advertising, so there is
+  *nothing to detect*. The active phone cannot establish proximity, cannot sync
+  the consent attestation, and cannot replicate a clip. The gate returns
+  `noActiveLink` and recording stays off. (Correct: with the partner device
+  absent, a clip couldn't be equally delivered anyway.)
+- **Partner app backgrounded but running** → *degraded and platform-dependent.*
+  Android can hold a BLE link via a foreground service (persistent
+  notification). iOS background BLE is restricted — advertising is limited
+  (name dropped, service UUID in the overflow area), scanning needs explicit
+  service UUIDs, throughput is low and timing unreliable, and the app can be
+  suspended. Good enough, at best, for coarse proximity — **not** for reliable
+  large-clip replication.
+
+Design consequence: because recording requires both apps live and connected
+*and* replicate-before-seal (§5), **conflict recording is a foreground,
+in-session capability** — authorized only while both partners have the app open
+in an active, connected session (which is already the state during use). Outside
+that — one app closed, backgrounded on iOS, or the link dropped — recording is
+de-authorized. This is not a limitation to engineer around; it is the privacy
+and equal-ownership posture working as intended.
+
+### 3.1 When and what
 
 - **Trigger:** a **yellow or red** safeword during an active session. Green never
   seals. (Chosen to minimize intimate-audio retention while still capturing the
@@ -158,6 +214,9 @@ the `recording_*` types) routes these envelopes into the `RecordingReplicator`.
 Under `lib/features/recordings/` (pure contracts + model; **no** audio I/O, BLE,
 or capture — analyzer-clean, unit-tested for the model):
 
+- `consent/recording_consent_gate.dart` — `RecordingConsentGate` (the §3.0
+  fail-closed authorization predicate) + `RecordingConsent` + block reasons.
+  Fully unit-tested truth table.
 - `models/sealed_recording.dart` — the immutable model + `RecordingTrigger` /
   `ReplicationState` enums + `leadMs` provenance + JSON round-trip.
 - `capture/rolling_audio_buffer.dart` — `RollingAudioBuffer` interface (the ~10s
@@ -170,8 +229,14 @@ or capture — analyzer-clean, unit-tested for the model):
 
 ## 9. Open decisions (need product/legal sign-off before build)
 
-1. **Recording consent** — explicit opt-in to *recording* per partner, separate
-   from safeword *listening*; how it's captured and revoked.
+*Decided:* recording is hard-gated (§3.0) — off unless an active partnered link
+(both present + connected) AND every partner has accepted the conflict-recording
+terms at registration. What remains:
+
+1. **Terms wording & capture point** — the exact conflict-recording clause in the
+   registration T&C, the required terms version, and confirming consent is
+   captured/exchanged/revoked as §3.0 assumes (partner's signed attestation at
+   link time).
 2. **Jurisdiction gating** — does the legality engine block or merely disclose in
    one-party vs two-party-consent states?
 3. **Retention window** — default length and whether it's user-adjustable.

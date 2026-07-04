@@ -49,6 +49,15 @@ mise run android  # run on Android
 - **Survivor support**: refers users to Project Callisto
   (https://www.projectcallisto.org) rather than building anonymous reporting
   in this first version.
+- **Conflict recording is hard-gated (fail-closed)**: audio recording of a
+  session (sealed around a yellow/red safeword) is OFF unless an active
+  partnered link is established — both partners' devices present and connected —
+  AND every partner has accepted the conflict-recording terms at registration.
+  No active consented link ⇒ no recording, not even the ephemeral pre-roll
+  buffer. It is equally owned (replicate-before-seal, two-party delete, per-phone
+  ledger). Design + threat model: `docs/sealed_recording_sync.md`; enforced by
+  `RecordingConsentGate`. Not yet wired to real capture — do not enable capture
+  without product/legal sign-off on the remaining items in that doc's §9.
 
 ## Layout
 
