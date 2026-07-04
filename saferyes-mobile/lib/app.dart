@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
@@ -94,8 +95,13 @@ class SaferYesApp extends StatelessWidget {
             ),
           ),
           BlocProvider(
-            create: (_) =>
-                SessionCubit(clock: clock, tickerEnabled: enableSessionTicker),
+            create: (_) => SessionCubit(
+              clock: clock,
+              tickerEnabled: enableSessionTicker,
+              // Silent in the demo; swap for SherpaListeningService on device
+              // (MANUAL_TESTING_REQUIRED §1).
+              listening: SimulatedListeningService(),
+            ),
           ),
           BlocProvider(create: (_) => JournalCubit(clock: clock)),
           BlocProvider(create: (_) => ClipCubit()),

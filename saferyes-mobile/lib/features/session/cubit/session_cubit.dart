@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:bloc/bloc.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/session/cubit/session_copy.dart';
 import 'package:saferyes/features/session/cubit/session_state.dart';
@@ -17,9 +18,13 @@ export 'package:saferyes/features/session/cubit/session_state.dart';
 class SessionCubit extends Cubit<SessionState> {
   /// [tickerEnabled] lets tests drive [tick] manually instead of relying on
   /// the periodic 1 s [Timer].
-  SessionCubit({required final Clock clock, final bool tickerEnabled = true})
-    : _clock = clock,
-      super(SessionState.initial(clock.now())) {
+  SessionCubit({
+    required final Clock clock,
+    final bool tickerEnabled = true,
+    final ListeningService? listening,
+  }) : _clock = clock,
+       _listening = listening,
+       super(SessionState.initial(clock.now())) {
     if (tickerEnabled) {
       _ticker = Timer.periodic(const Duration(seconds: 1), (final _) => tick());
     }
@@ -35,12 +40,48 @@ class SessionCubit extends Cubit<SessionState> {
   static const List<int> allowedDurationsMinutes = <int>[60, 120, 180];
 
   final Clock _clock;
+  final ListeningService? _listening;
   Timer? _ticker;
+  StreamSubscription<SafewordDetection>? _detectionSub;
 
   @override
   Future<void> close() {
     _ticker?.cancel();
+    _detectionSub?.cancel();
+    _listening?.stop();
     return super.close();
+  }
+
+  /// Maps an on-device detection to the matching safeword event. An
+  /// unattributed detection defaults to [Speaker.you] (a red is always honored;
+  /// see [ListeningService]).
+  void _onDetection(final SafewordDetection detection) {
+    final Speaker by = detection.speaker ?? Speaker.you;
+    switch (detection.kind) {
+      case SafewordKind.green:
+        speakGo(by);
+      case SafewordKind.yellow:
+        speakYellow(by);
+      case SafewordKind.red:
+        speakRed(by);
+    }
+  }
+
+  /// Starts on-device listening for the session (no-op without a service).
+  Future<void> _startListening() async {
+    final ListeningService? listening = _listening;
+    if (listening == null) {
+      return;
+    }
+    await listening.configure(yellowWord: 'Yellow', redWord: 'Red light');
+    await _detectionSub?.cancel();
+    _detectionSub = listening.start().listen(_onDetection);
+  }
+
+  void _stopListening() {
+    _detectionSub?.cancel();
+    _detectionSub = null;
+    _listening?.stop();
   }
 
   // ── Session lifecycle (spec 07 §4.2, §4.8) ────────────────────────────────
@@ -69,6 +110,7 @@ class SessionCubit extends Cubit<SessionState> {
       yellowOpen: state.cautionActive && !state.stopped,
       practice: state.practice,
     );
+    _stopListening();
     emit(_endReset());
     return outcome;
   }
@@ -76,10 +118,15 @@ class SessionCubit extends Cubit<SessionState> {
   /// `sosFromStop` — from the red-stop screen straight into SOS. Applies the
   /// same session reset as [endSession]; the UI opens the SOS flow and calls
   /// `BondCubit.applySosFromStop` (spec 07 §4.2).
-  void sosFromStop() => emit(_endReset());
+  void sosFromStop() {
+    _stopListening();
+    emit(_endReset());
+  }
 
-  void _start(final String kind) =>
-      emit(_armSafetyTimer(state.copyWith(active: true, sessionKind: kind)));
+  void _start(final String kind) {
+    emit(_armSafetyTimer(state.copyWith(active: true, sessionKind: kind)));
+    _startListening();
+  }
 
   /// `_armAt` (spec 07 §2.3) — arm the safety timer when starting a session
   /// with `safetyTimerEnabled`.
