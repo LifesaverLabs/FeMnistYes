@@ -49,6 +49,47 @@ lives in the ARB (`sessionAlert*` / `sessionListening*`) and is resolved for the
 device locale without a `BuildContext`; the Android foreground-service strings are
 passed down to the native service so they stay localised.
 
+## 1c. STI health-records integration (Apple Health / CommonHealth)
+
+The STI "verify from records" flow reads the user's clinical **lab records** to
+identify their STD testing (HIV, chlamydia, gonorrhea, syphilis, Hep B/C, HSV,
+trichomoniasis). Everything is processed on-device and never uploaded.
+
+**Architecture** (`lib/features/sti/health/`):
+- `FhirStiParser` (tested) reads FHIR `Observation`/`DiagnosticReport` resources,
+  identifies the eight panels by **LOINC code first, then result name**, reads the
+  date, and classifies negative/positive/indeterminate. Unrelated labs are ignored.
+- `PlatformHealthRecordsService` fetches the raw FHIR over the
+  `app.saferyes/health_records` channel and runs the parser. `main` injects it;
+  `StiCubit.connectHealthRecords()` fills the verified panels from the results (and
+  falls back to the illustrative demo panels only when no records platform exists).
+
+**iOS — implemented (verify on device):** `HealthRecordsPlugin.swift` reads
+HealthKit **clinical records** (`HKClinicalType.labResultRecord` → each
+`HKClinicalRecord.fhirResource.data`). The `com.apple.developer.healthkit` +
+`health-records` entitlement and the `NSHealthShareUsageDescription` /
+`NSHealthClinicalHealthRecordsShareUsageDescription` strings are committed. Remaining
+developer step: add the **HealthKit** capability (with *Clinical Health Records*) to
+the Runner target in Xcode, then test on a device whose Health app has a connected
+provider with lab results. (HealthKit clinical records are read-only and need no
+special Apple approval, unlike Critical Alerts.)
+
+**Android — pending the CommonHealth SDK:** Android's Health Connect does NOT expose
+FHIR lab results, so this uses **CommonHealth** (commonhealth.org).
+`HealthRecordsHandler.kt` currently reports "unavailable" so the flow degrades
+cleanly. To implement:
+1. Register at developer.commonhealth.org for a client id/secret; add their Maven repo
+   + `org.thecommonsproject.android.phr:client-sdk` to Gradle.
+2. In `HealthRecordsHandler`, build a `CommonHealthStore`, gate `isAvailable` on
+   `isCommonHealthAvailable()`, request a `ScopeRequest` for the FHIR lab resource
+   types in `requestAuthorization`, and in `readStiResults` return each authorized
+   record's **raw FHIR JSON** as a `List<String>` — the Dart parser does the rest.
+
+**⚠️ Clinical review required:** the LOINC code sets in `sti_loinc.dart` are a curated
+starting point, NOT an exhaustive/validated list. Have someone with LOINC/clinical
+expertise validate and extend them (the result-name keyword fallback covers gaps but
+is looser). Verify the end-to-end flow on device (MANUAL_TESTING_REQUIRED §5b).
+
 ## 2. Firebase Auth (identity only — no data sync)
 
 Decision (per project owner): Firebase is used **only** for authentication

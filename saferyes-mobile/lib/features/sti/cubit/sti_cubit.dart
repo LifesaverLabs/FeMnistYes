@@ -9,6 +9,8 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/sti/cubit/sti_copy.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
+import 'package:saferyes/features/sti/health/health_records_service.dart';
+import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
 /// Testable seam for the simulated document-parse timer.
 typedef StiTimerStart =
@@ -27,8 +29,10 @@ class StiCubit extends Cubit<StiState> {
   StiCubit({
     this.healthAppName = stiHealthAppIos,
     final StiTimerStart? startTimer,
+    final HealthRecordsService? health,
     final SettingsStore? store,
   }) : _startTimer = startTimer ?? Timer.new,
+       _health = health ?? const UnavailableHealthRecordsService(),
        _store = store,
        super(const StiState()) {
     if (store != null) {
@@ -40,6 +44,7 @@ class StiCubit extends Cubit<StiState> {
   final String healthAppName;
 
   final StiTimerStart _startTimer;
+  final HealthRecordsService _health;
   Timer? _parseTimer;
 
   final SettingsStore? _store;
@@ -175,8 +180,41 @@ class StiCubit extends Cubit<StiState> {
     ),
   );
 
-  /// Imports hiv/ct/gc/syph as verified records (merged over existing
-  /// entries).
+  /// Reads the user's real STD test results from the platform health records
+  /// (Apple Health clinical records / CommonHealth) and fills the verified
+  /// panels from them — HIV, chlamydia, gonorrhea, syphilis, Hep B/C, HSV,
+  /// trichomoniasis, whatever is on file. When no records platform is available
+  /// (demo / tests / unsupported) it falls back to the illustrative
+  /// [healthImport]; when a platform IS available but access is denied or
+  /// nothing is on file, it stays on the connect step rather than showing
+  /// anything fabricated.
+  Future<void> connectHealthRecords() async {
+    if (!await _health.isAvailable()) {
+      if (!isClosed) {
+        healthImport();
+      }
+      return;
+    }
+    final bool granted = await _health.requestAuthorization();
+    final List<StiTestResult> results =
+        granted ? await _health.readStiResults() : const <StiTestResult>[];
+    if (isClosed) {
+      return;
+    }
+    if (results.isEmpty) {
+      emit(state.copyWith(homeVerifyStage: HomeVerifyStage.connect));
+      return;
+    }
+    final next = Map<StiPanel, PanelEntry>.of(state.panels);
+    for (final StiTestResult r in results) {
+      next[r.panel] =
+          r.toPanelEntry((final DateTime d) => DateFormat.yMMM().format(d));
+    }
+    emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
+  }
+
+  /// Imports hiv/ct/gc/syph as illustrative verified records (demo fallback,
+  /// merged over existing entries).
   void healthImport() {
     final entry = PanelEntry(
       source: healthAppName,

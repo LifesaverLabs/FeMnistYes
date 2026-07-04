@@ -74,6 +74,20 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
       debug build): expect grace banner at T-0, then "alerted" after 2 min.
 - [ ] "I'm safe" requires biometric; "Extend 30 min" works from run AND grace.
 
+## 5b. STI health-records import (Apple Health / CommonHealth)
+- [ ] **iOS**: on a device whose Health app has a connected provider with lab
+      results, open STI → "verify from records" → connect Apple Health. Approve the
+      Health access sheet. Verify the correct panels light up (HIV / chlamydia /
+      gonorrhea / syphilis / Hep B/C / HSV / trich) with the right dates, and that
+      **unrelated labs (cholesterol, CBC, etc.) do NOT appear.**
+- [ ] Deny the Health sheet → confirm nothing fabricated shows (stays on connect).
+- [ ] **LOINC coverage**: spot-check that your test provider's actual STD result
+      codes are recognised; if any are missed, add them to `sti_loinc.dart` (this
+      needs clinical/LOINC validation before release).
+- [ ] **Android**: pending the CommonHealth SDK wiring — "connect" reports
+      unavailable and falls back to the illustrative panels (expected until §1c is
+      completed).
+
 ## 6. SOS
 - [ ] SOS pill → choice sheet → quiet alarm → alerted screen → crisis tips.
 - [ ] Stand-down flow requires biometric and shows stood-down state.

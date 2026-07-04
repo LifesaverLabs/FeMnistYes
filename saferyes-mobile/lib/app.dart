@@ -73,6 +73,7 @@ import 'package:saferyes/features/session/screens/start_sheet.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/shell/root_shell.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/features/sti/health/health_records_service.dart';
 import 'package:saferyes/features/sti/screens/sti_disclosure_screen.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
@@ -101,6 +102,7 @@ class SaferYesApp extends StatelessWidget {
     this.clipKey,
     this.billing,
     this.sessionForeground,
+    this.healthRecords,
   });
 
   final Clock clock;
@@ -154,6 +156,11 @@ class SaferYesApp extends StatelessWidget {
   /// safeword to the front. Null → no-op (demo / tests); `main` injects
   /// [PlatformSessionForegroundService].
   final SessionForegroundService? sessionForeground;
+
+  /// Reads STD test results from Apple Health / CommonHealth for the STI verify
+  /// flow. Null → the unavailable stub (demo / tests fall back to illustrative
+  /// panels); `main` injects [PlatformHealthRecordsService].
+  final HealthRecordsService? healthRecords;
 
   @override
   Widget build(final BuildContext context) {
@@ -257,7 +264,9 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(create: (_) => GroundRulesCubit(store: settingsStore)),
           BlocProvider(create: (_) => BirthControlCubit(store: settingsStore)),
           BlocProvider(create: (_) => MorningAfterCubit()),
-          BlocProvider(create: (_) => StiCubit(store: settingsStore)),
+          BlocProvider(
+            create: (_) => StiCubit(store: settingsStore, health: healthRecords),
+          ),
           BlocProvider(create: (_) => BondCubit(store: settingsStore)),
           BlocProvider(
             // Real SOS events append to the durable ledger. The `dispatch:`

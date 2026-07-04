@@ -32,6 +32,10 @@
 	<string>Safer Yes uses the camera only to scan your partner's pairing QR code.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID keeps your journal private and confirms it's really you before sensitive actions like ending a session or unlinking.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Safer Yes can read your STI/STD test results from Health so you can share that you're tested — HIV, chlamydia, gonorrhea, syphilis, and more. Results are read on this phone and never uploaded.</string>
+	<key>NSHealthClinicalHealthRecordsShareUsageDescription</key>
+	<string>Safer Yes reads your lab test records from Health to confirm your STI/STD testing on-device. Nothing from your health records leaves this phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Safer Yes captures the precise location of your safe places so 911 responders can find you — floor, unit, and entry details included. Locations stay on your phone.</string>
 	<key>NSMicrophoneUsageDescription</key>

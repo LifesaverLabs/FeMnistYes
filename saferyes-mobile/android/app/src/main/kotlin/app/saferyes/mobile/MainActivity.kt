@@ -13,6 +13,9 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LedgerSigner.CHANNEL)
             .setMethodCallHandler(LedgerSigner())
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HealthRecordsHandler.CHANNEL)
+            .setMethodCallHandler(HealthRecordsHandler())
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.saferyes/session_service")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

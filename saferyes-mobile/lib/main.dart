@@ -15,6 +15,7 @@ import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
+import 'package:saferyes/features/sti/health/platform_health_records_service.dart';
 
 /// Device entry point: wires the real platform implementations. Widget tests
 /// construct [SaferYesApp] directly and get the simulated/local fallbacks.
@@ -85,6 +86,9 @@ Future<void> main() async {
       // audio session, and a full-screen / time-sensitive alert that surfaces a
       // safeword heard while backgrounded (MANUAL_TESTING_REQUIRED §1b).
       sessionForeground: PlatformSessionForegroundService(),
+      // Reads STD test results from Apple Health (clinical records) / CommonHealth
+      // for the STI verify flow (MANDATORY_INTEGRATION_SETUP §1c).
+      healthRecords: PlatformHealthRecordsService(),
     ),
   );
 }

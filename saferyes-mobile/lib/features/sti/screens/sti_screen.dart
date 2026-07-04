@@ -320,7 +320,7 @@ class _Verify extends StatelessWidget {
 
   List<Widget> _idle(final AppLocalizations l10n) => [
     FilledButton(
-      onPressed: cubit.healthImport,
+      onPressed: cubit.connectHealthRecords,
       child: Text('${l10n.stiVerifySearchCta}${cubit.healthAppName}'),
     ),
     const SizedBox(height: 14),
@@ -339,7 +339,7 @@ class _Verify extends StatelessWidget {
     Text(l10n.stiConnectProviderIos, style: SyType.body.copyWith(height: 1.5)),
     const SizedBox(height: 18),
     FilledButton(
-      onPressed: cubit.healthImport,
+      onPressed: cubit.connectHealthRecords,
       child: Text(l10n.stiVerifyConnectCta),
     ),
   ];
