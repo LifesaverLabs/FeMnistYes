@@ -22,6 +22,7 @@ import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
+import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
@@ -291,7 +292,11 @@ class SaferYesApp extends StatelessWidget {
             // Real SOS events append to the durable ledger. The `dispatch:`
             // seam stays the default local stub — the real Neighbor 911 vendor
             // integration is out of scope here (MANDATORY_INTEGRATION_SETUP.md).
-            create: (_) => SafetyCubit(store: settingsStore, ledger: ledger),
+            create: (_) => SafetyCubit(
+              store: settingsStore,
+              ledger: ledger,
+              invite: const SharePlusTrustedContactInviteService(),
+            ),
           ),
           BlocProvider(
             create: (final ctx) => TrainingCubit(

@@ -1,11 +1,14 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
 import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart';
+import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/features/safety/cubit/safety_copy.dart';
 
 part 'safety_state.dart';
@@ -30,9 +33,11 @@ class SafetyCubit extends Cubit<SafetyState> {
   SafetyCubit({
     final SettingsStore? store,
     final DispatchService? dispatch,
+    final TrustedContactInviteService? invite,
     final AuditLedger? ledger,
   }) : _store = store,
        _dispatch = dispatch ?? StubDispatchService(),
+       _invite = invite ?? const NoopTrustedContactInviteService(),
        _ledger = ledger,
        super(const SafetyState()) {
     if (store != null) {
@@ -42,6 +47,15 @@ class SafetyCubit extends Cubit<SafetyState> {
 
   final SettingsStore? _store;
   final DispatchService _dispatch;
+  final TrustedContactInviteService _invite;
+
+  /// The invite message shared with a prospective trusted contact.
+  /// TODO(product): include the real deep link / invite code once the linking
+  /// backend exists.
+  static const String _inviteMessage =
+      'Be my trusted contact on Safer Yes — if I ever raise an alarm, you’ll get '
+      'a critical alert with my location so you can help. Set it up here: '
+      'https://saferyes.app/trusted-contact';
   final AuditLedger? _ledger;
 
   static const String _keyVpnOn = 'safety.vpnOn';
@@ -213,6 +227,8 @@ class SafetyCubit extends Cubit<SafetyState> {
 
   /// Invite → `{invited: true, set: false, resent: false}`.
   void trustedContactInvite() {
+    // Actually send the invite (share sheet); the UI reflects "invited".
+    unawaited(_invite.sendInvite(_inviteMessage));
     emit(
       state.copyWith(
         trustedContactSet: false,
@@ -223,9 +239,11 @@ class SafetyCubit extends Cubit<SafetyState> {
     _store?.setBool(_keyTrustedSet, value: state.trustedContactSet);
   }
 
-  /// Resend → `{resent: true}`.
-  void trustedContactResend() =>
-      emit(state.copyWith(trustedContactResent: true));
+  /// Resend → re-shares the invite and flags `{resent: true}`.
+  void trustedContactResend() {
+    unawaited(_invite.sendInvite(_inviteMessage));
+    emit(state.copyWith(trustedContactResent: true));
+  }
 
   /// Link accepted → linked with every toggle on.
   void trustedContactLinkAccepted() {
