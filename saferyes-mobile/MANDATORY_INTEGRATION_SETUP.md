@@ -36,17 +36,20 @@ journal, or session data ever leaves the phone.
    for the `app.saferyes.mobile` apps.
 
 Auth is behind the `AuthService` seam (`lib/data/services/auth/auth_service.dart`).
-Until Firebase is wired the app uses `LocalAuthService`, which creates an
-on-device profile only. To go live, add a `FirebaseAuthService` implementing the
-same interface and inject it at the composition root. It needs:
+`FirebaseAuthService` (`firebase_auth_service.dart`) is implemented and wired:
+`main()` runs `Firebase.initializeApp()` and injects it, falling back to
+`LocalAuthService` (on-device profile) if Firebase isn't configured. Status:
 
-- **Email** — Firebase email-link (passwordless) sign-in (the onboarding form
-  collects name + email, no password).
-- **Google** — `google_sign_in` → `FirebaseAuth.signInWithCredential`.
-- **Apple** — add the `sign_in_with_apple` package → OAuth credential →
-  `signInWithCredential`.
+- **Google** — live (`google_sign_in` 7.x → id-token credential →
+  `signInWithCredential`), mirroring `../safeword-mobile`.
+- **Email/password** — live (sign-in, auto sign-up on first use, display-name
+  update). The onboarding email UI must collect a password when it's built.
+- **Apple** — **still TODO**: add the `sign_in_with_apple` package, build an
+  OAuth credential, and call `signInWithCredential`; `signInWithApple()` throws
+  `UnsupportedError` until then.
 
-Sign-out already maps cleanly to `FirebaseAuth.instance.signOut()`.
+`Firebase.initializeApp()` reads the native `google-services.json` /
+`GoogleService-Info.plist` (already added). Verify sign-in on device.
 
 ## 3. Apple / Google sign-in native config
 

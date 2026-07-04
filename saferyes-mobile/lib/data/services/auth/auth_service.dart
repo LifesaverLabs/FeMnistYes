@@ -10,28 +10,30 @@ class AuthUser {
   final String email;
 }
 
-/// Platform-free authentication seam (spec: Firebase is auth-only). Injected so
+/// Platform-free authentication seam (spec: Firebase is auth-only). Each sign-in
+/// resolves to the [AuthUser] on success or null on cancel/failure. Injected so
 /// onboarding is testable; the app supplies [LocalAuthService] for the demo or
-/// a Firebase-backed implementation on device.
+/// `FirebaseAuthService` on device.
 abstract interface class AuthService {
   /// The current account, or null when signed out.
   AuthUser? get currentUser;
 
-  Future<AuthUser> signInWithApple();
+  Future<AuthUser?> signInWithApple();
 
-  Future<AuthUser> signInWithGoogle();
+  Future<AuthUser?> signInWithGoogle();
 
-  Future<AuthUser> signInWithEmail({
-    required final String name,
+  Future<AuthUser?> signInWithEmail({
     required final String email,
+    required final String password,
+    final String? displayName,
   });
 
   Future<void> signOut();
 }
 
-/// Demo / offline implementation: creates a local profile with no cloud. Used
-/// until a Firebase-backed [AuthService] is wired at the composition root
-/// (MANDATORY_INTEGRATION_SETUP §2).
+/// Demo / offline implementation: creates a local profile with no cloud, and
+/// never fails. Used until a Firebase-backed [AuthService] is wired at the
+/// composition root (MANDATORY_INTEGRATION_SETUP §2).
 class LocalAuthService implements AuthService {
   AuthUser? _current;
   int _seq = 0;
@@ -40,18 +42,19 @@ class LocalAuthService implements AuthService {
   AuthUser? get currentUser => _current;
 
   @override
-  Future<AuthUser> signInWithApple() async =>
+  Future<AuthUser?> signInWithApple() async =>
       _set(name: 'You', email: 'you@icloud.com');
 
   @override
-  Future<AuthUser> signInWithGoogle() async =>
+  Future<AuthUser?> signInWithGoogle() async =>
       _set(name: 'You', email: 'you@gmail.com');
 
   @override
-  Future<AuthUser> signInWithEmail({
-    required final String name,
+  Future<AuthUser?> signInWithEmail({
     required final String email,
-  }) async => _set(name: name, email: email);
+    required final String password,
+    final String? displayName,
+  }) async => _set(name: displayName ?? 'You', email: email);
 
   @override
   Future<void> signOut() async {

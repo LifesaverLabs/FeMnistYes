@@ -10,15 +10,19 @@ void main() {
     expect(service.currentUser, isNull);
 
     final apple = await service.signInWithApple();
-    expect(apple.email, 'you@icloud.com');
+    expect(apple!.email, 'you@icloud.com');
     expect(service.currentUser?.uid, apple.uid);
 
     final google = await service.signInWithGoogle();
-    expect(google.email, 'you@gmail.com');
+    expect(google!.email, 'you@gmail.com');
     expect(google.uid, isNot(apple.uid)); // a fresh session
 
-    final email = await service.signInWithEmail(name: 'Jess Chen', email: 'jess@example.com');
-    expect(email.name, 'Jess Chen');
+    final email = await service.signInWithEmail(
+      email: 'jess@example.com',
+      password: 'hunter2',
+      displayName: 'Jess Chen',
+    );
+    expect(email!.name, 'Jess Chen');
     expect(email.email, 'jess@example.com');
     expect(service.currentUser?.name, 'Jess Chen');
 

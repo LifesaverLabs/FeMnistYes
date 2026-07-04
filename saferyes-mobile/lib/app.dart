@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
@@ -59,17 +60,24 @@ class SaferYesApp extends StatelessWidget {
     this.clock = const SystemClock(),
     this.scenario = Scenario.subscriber,
     this.enableSessionTicker = true,
+    this.authService,
   });
 
   final Clock clock;
   final Scenario scenario;
   final bool enableSessionTicker;
 
+  /// Authentication backend. Null falls back to [LocalAuthService] (demo /
+  /// tests); the device entry point (`main`) injects [FirebaseAuthService].
+  final AuthService? authService;
+
   @override
   Widget build(final BuildContext context) {
     return Provider<Clock>.value(
       value: clock,
-      child: MultiBlocProvider(
+      child: Provider<AuthService>.value(
+        value: authService ?? LocalAuthService(),
+        child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => NavCubit()),
           BlocProvider(create: (_) => IdentityCubit(clock: clock)),
@@ -135,6 +143,7 @@ class SaferYesApp extends StatelessWidget {
             ],
           ),
           home: const RootShellHost(),
+          ),
         ),
       ),
     );
