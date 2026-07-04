@@ -39,6 +39,9 @@ const String kLockTitle = 'Set a PIN';
 const String kLockBioTitle = 'Also unlock with Face ID / fingerprint';
 const String kLockBioSubOn = 'Enabled';
 const String kLockBioSubOff = 'Faster than typing your PIN';
+// Shown in the OS biometric prompt when enrolling unlock during onboarding.
+const String kLockBioEnrollReason =
+    'Confirm it’s you to turn on Face ID / fingerprint unlock';
 
 // ── Words step (06 §3.6, 07 §4.17) ──────────────────────────────────────
 

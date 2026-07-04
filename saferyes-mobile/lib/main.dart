@@ -16,6 +16,7 @@ import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
+import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
 import 'package:saferyes/features/sti/health/health_document_import_service.dart';
@@ -79,6 +80,8 @@ Future<void> main() async {
       // permission) and real Face ID / fingerprint confirmation.
       listeningService: SherpaListeningService(),
       biometricAuthenticator: LocalAuthAuthenticator(),
+      // Real OS runtime-permission prompts for the onboarding permissions step.
+      permissions: const PlatformPermissionService(),
       qrPairingService: qrPairingService,
       settingsStore: settingsStore,
       // Device seams for the conflict-recording + couple-BLE-sync subsystem.

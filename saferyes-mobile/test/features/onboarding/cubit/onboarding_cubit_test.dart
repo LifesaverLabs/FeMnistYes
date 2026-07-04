@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/permissions/permission_service.dart';
+import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
@@ -48,6 +50,50 @@ class _FakeAuthService implements AuthService {
 
   @override
   Future<void> signOut() async => _current = null;
+}
+
+/// Records requests and returns a configurable grant result, so the perms step
+/// can be tested without touching the OS.
+class _FakePermissionService implements PermissionService {
+  _FakePermissionService({this.grant = true});
+
+  final bool grant;
+  int mic = 0;
+  int bluetooth = 0;
+  int notifications = 0;
+
+  @override
+  Future<bool> requestMicrophone() async {
+    mic++;
+    return grant;
+  }
+
+  @override
+  Future<bool> requestBluetooth() async {
+    bluetooth++;
+    return grant;
+  }
+
+  @override
+  Future<bool> requestNotifications() async {
+    notifications++;
+    return grant;
+  }
+}
+
+/// Returns a configurable authentication result (a real device would show the
+/// OS Face ID / fingerprint prompt here).
+class _FakeBiometric implements BiometricAuthenticator {
+  _FakeBiometric({this.confirm = true});
+
+  final bool confirm;
+  int calls = 0;
+
+  @override
+  Future<bool> authenticate({required final String reason}) async {
+    calls++;
+    return confirm;
+  }
 }
 
 class _FakeTimer implements Timer {
@@ -96,11 +142,15 @@ void main() {
     final AuthService? auth,
     final PlanSnapshot Function()? planSnapshot,
     final _FakeTimerFactory? timers,
+    final PermissionService? permissions,
+    final BiometricAuthenticator? biometric,
   }) => OnboardingCubit(
     identity: identity ?? buildIdentity(),
     authService: auth,
     planSnapshot: planSnapshot,
     timerFactory: timers?.call,
+    permissions: permissions,
+    biometric: biometric,
   );
 
   group('lifecycle', () {
@@ -344,15 +394,38 @@ void main() {
   });
 
   group('perms step (mic + bt required, notifications optional)', () {
-    test('permsReady requires mic AND bluetooth', () {
+    test('permsReady requires mic AND bluetooth', () async {
       final OnboardingCubit c = build();
       expect(c.permsReady, isFalse);
-      c.grantMic();
+      await c.grantMic();
       expect(c.permsReady, isFalse);
-      c.grantBluetooth();
+      await c.grantBluetooth();
       expect(c.permsReady, isTrue);
-      c.grantNotif();
+      await c.grantNotif();
       expect(c.state.permissionNotif, isTrue);
+    });
+
+    test('a real service is asked, and its grant drives the state', () async {
+      final _FakePermissionService perms = _FakePermissionService();
+      final OnboardingCubit c = build(permissions: perms);
+      await c.grantMic();
+      await c.grantBluetooth();
+      await c.grantNotif();
+      expect(perms.mic, 1);
+      expect(perms.bluetooth, 1);
+      expect(perms.notifications, 1);
+      expect(c.permsReady, isTrue);
+    });
+
+    test('a denied permission leaves its row ungranted', () async {
+      final OnboardingCubit c = build(
+        permissions: _FakePermissionService(grant: false),
+      );
+      await c.grantMic();
+      await c.grantBluetooth();
+      expect(c.state.permissionMic, isFalse);
+      expect(c.state.permissionBluetooth, isFalse);
+      expect(c.permsReady, isFalse);
     });
   });
 
@@ -371,12 +444,26 @@ void main() {
       expect(c.pinSet, isFalse);
     });
 
-    test('biometrics opt-in flips the sub copy', () {
+    test('biometrics opt-in flips the sub copy', () async {
       final OnboardingCubit c = build();
       expect(c.biometricSub, 'Faster than typing your PIN');
-      c.enableBiometric();
+      await c.enableBiometric();
       expect(c.state.biometricEnabled, isTrue);
       expect(c.biometricSub, 'Enabled');
+    });
+
+    test('a real confirmation enables it; a cancel leaves it off', () async {
+      final _FakeBiometric ok = _FakeBiometric();
+      final OnboardingCubit enabled = build(biometric: ok);
+      await enabled.enableBiometric();
+      expect(ok.calls, 1);
+      expect(enabled.state.biometricEnabled, isTrue);
+
+      final OnboardingCubit cancelled = build(
+        biometric: _FakeBiometric(confirm: false),
+      );
+      await cancelled.enableBiometric();
+      expect(cancelled.state.biometricEnabled, isFalse);
     });
   });
 

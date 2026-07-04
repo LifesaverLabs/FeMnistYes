@@ -6,6 +6,8 @@ import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/permissions/permission_service.dart';
+import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
@@ -42,8 +44,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final TimerFactory? timerFactory,
     final String storeName = 'the App Store',
     final SettingsStore? store,
+    final PermissionService? permissions,
+    final BiometricAuthenticator? biometric,
     this.onTermsAccepted,
   }) : _identity = identity,
+       _permissions = permissions,
+       _biometric = biometric,
        _authService = authService ?? LocalAuthService(),
        _planSnapshot =
            planSnapshot ??
@@ -87,6 +93,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   final IdentityCubit _identity;
   final AuthService _authService;
+
+  /// OS runtime-permission seam and biometric seam. Both are optional: `null`
+  /// keeps the simulated demo/test behaviour (the grant just succeeds), while
+  /// the composition root injects the real platform implementations so the OS
+  /// prompts actually appear and their real result drives the step.
+  final PermissionService? _permissions;
+  final BiometricAuthenticator? _biometric;
   final PlanSnapshotProvider _planSnapshot;
   final TimerFactory _timerFactory;
   final String _storeName;
@@ -274,12 +287,35 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   // ── Perms step ─────────────────────────────────────────────────────────
+  //
+  // Each grant fires the real OS runtime-permission prompt through
+  // [PermissionService] and reflects the ACTUAL result — a denied permission
+  // leaves its row ungranted. With no service (demo / tests) the grant just
+  // succeeds so the flow advances.
 
-  void grantMic() => emit(state.copyWith(permissionMic: true));
+  Future<void> grantMic() async {
+    final bool granted = await (_permissions?.requestMicrophone() ??
+        Future<bool>.value(true));
+    if (!isClosed) {
+      emit(state.copyWith(permissionMic: granted));
+    }
+  }
 
-  void grantBluetooth() => emit(state.copyWith(permissionBluetooth: true));
+  Future<void> grantBluetooth() async {
+    final bool granted = await (_permissions?.requestBluetooth() ??
+        Future<bool>.value(true));
+    if (!isClosed) {
+      emit(state.copyWith(permissionBluetooth: granted));
+    }
+  }
 
-  void grantNotif() => emit(state.copyWith(permissionNotif: true));
+  Future<void> grantNotif() async {
+    final bool granted = await (_permissions?.requestNotifications() ??
+        Future<bool>.value(true));
+    if (!isClosed) {
+      emit(state.copyWith(permissionNotif: granted));
+    }
+  }
 
   /// Mic AND bluetooth granted — notifications optional. The prototype only
   /// dims the Continue button; [toLock] itself is unguarded to match.
@@ -303,7 +339,19 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   bool get pinSet => state.pinDigits >= 4;
 
-  void enableBiometric() => emit(state.copyWith(biometricEnabled: true));
+  /// Enrol biometric unlock by actually running the OS Face ID / fingerprint
+  /// prompt through [BiometricAuthenticator]; only a real confirmation flips it
+  /// on (a cancel / no-biometrics-enrolled leaves it off). With no authenticator
+  /// (demo / tests) it just turns on so the flow advances.
+  Future<void> enableBiometric() async {
+    final bool ok = await (_biometric?.authenticate(
+          reason: kLockBioEnrollReason,
+        ) ??
+        Future<bool>.value(true));
+    if (!isClosed) {
+      emit(state.copyWith(biometricEnabled: ok));
+    }
+  }
 
   String get biometricSub =>
       state.biometricEnabled ? kLockBioSubOn : kLockBioSubOff;

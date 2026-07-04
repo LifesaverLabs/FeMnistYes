@@ -37,6 +37,7 @@ import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
+import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart'
@@ -117,6 +118,7 @@ class SaferYesApp extends StatelessWidget {
     this.authService,
     this.listeningService,
     this.biometricAuthenticator,
+    this.permissions,
     this.qrPairingService,
     this.settingsStore,
     this.secureStore,
@@ -146,8 +148,14 @@ class SaferYesApp extends StatelessWidget {
   final ListeningService? listeningService;
 
   /// Real OS biometric prompt. Null runs the simulated gate scan (demo /
-  /// tests); `main` injects `LocalAuthAuthenticator`.
+  /// tests); `main` injects `LocalAuthAuthenticator`. Also drives the
+  /// onboarding biometric-unlock enrolment.
   final BiometricAuthenticator? biometricAuthenticator;
+
+  /// Real OS runtime-permission prompts for the onboarding permissions step.
+  /// Null keeps the simulated grant (demo / tests); `main` injects
+  /// [PlatformPermissionService].
+  final PermissionService? permissions;
 
   /// Real QR pairing crypto (ECDH + signed payload). Null switches the
   /// pairing UI to its simulated affordance (demo / tests); `main` injects
@@ -295,6 +303,10 @@ class SaferYesApp extends StatelessWidget {
                   // onboarding until it's done (no store in demo/tests → never
                   // hydrates → the shell shows directly).
                   store: settingsStore,
+                  // Real OS permission prompts + biometric enrolment on device;
+                  // null in demo/tests keeps the simulated grants.
+                  permissions: permissions,
+                  biometric: biometricAuthenticator,
                 ),
               ),
               BlocProvider(
