@@ -74,11 +74,20 @@ class CloudRelaySyncTransport implements DisposableSyncTransport {
 }
 
 /// Runs several transports as one: inbound frames from any are merged; an
-/// outbound frame goes to the FIRST connected transport only (order matters —
-/// pass BLE before cloud, so a near partner gets it over BLE and an apart
+/// outbound frame goes to the FIRST connected transport only (`direct` links are
+/// tried before `relay` ones, so a near partner gets it over BLE and an apart
 /// partner falls through to the cloud relay — never both, so no double-apply).
-class CompositeSyncTransport implements DisposableSyncTransport {
-  CompositeSyncTransport(this._transports) {
+///
+/// Direct vs relay is tracked so direct-only frames (safewords) can be pinned to
+/// a co-present link via [sendDirectOnly] and never cross a relay.
+class CompositeSyncTransport
+    implements DisposableSyncTransport, RelayAwareTransport {
+  CompositeSyncTransport({
+    required final List<DisposableSyncTransport> direct,
+    final List<DisposableSyncTransport> relay =
+        const <DisposableSyncTransport>[],
+  }) : _direct = direct,
+       _transports = <DisposableSyncTransport>[...direct, ...relay] {
     for (final DisposableSyncTransport t in _transports) {
       _inSubs.add(
         t.inbound.listen(_inbound.add, onError: _inbound.addError),
@@ -88,6 +97,7 @@ class CompositeSyncTransport implements DisposableSyncTransport {
     scheduleMicrotask(_emitConnection);
   }
 
+  final List<DisposableSyncTransport> _direct;
   final List<DisposableSyncTransport> _transports;
   final StreamController<Uint8List> _inbound =
       StreamController<Uint8List>.broadcast();
@@ -105,6 +115,19 @@ class CompositeSyncTransport implements DisposableSyncTransport {
 
   @override
   bool get isConnected => _transports.any((final t) => t.isConnected);
+
+  @override
+  bool get isDirectConnected => _direct.any((final t) => t.isConnected);
+
+  @override
+  Future<void> sendDirectOnly(final SealedMessage message) async {
+    for (final DisposableSyncTransport t in _direct) {
+      if (t.isConnected) {
+        await t.send(message);
+        return;
+      }
+    }
+  }
 
   void _emitConnection() {
     final bool now = isConnected;

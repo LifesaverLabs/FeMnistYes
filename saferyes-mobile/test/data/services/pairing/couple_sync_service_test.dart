@@ -304,4 +304,105 @@ void main() {
       },
     );
   });
+
+  group('direct-only types (safewords are never relayed cross-distance)', () {
+    const String kSafeword = 'session_safeword';
+
+    test('outbound: never relayed — held while apart, sent once co-present',
+        () async {
+      final transport = _FakeRelayAwareTransport()
+        ..relayConnected = true
+        ..directConnected = false; // apart: only the relay is up
+      final service = CoupleSyncService(
+        transport: transport,
+        cipher: SessionCipher(sessionKey),
+        directOnlyTypes: const <String>{kSafeword},
+      );
+      addTearDown(service.dispose);
+
+      // A durable frame flows over the relay; a safeword does not.
+      await service.enqueue('bond_greens', const {'greens': 3});
+      await service.enqueue(kSafeword, const {'kind': 'red'});
+      await pump();
+      expect(transport.directSent, isEmpty);
+      expect(
+        transport.sent,
+        hasLength(1),
+        reason: 'only the durable frame reached the relay',
+      );
+      expect(service.pendingCount, 1, reason: 'the safeword is held, not sent');
+
+      // Come co-present: the held safeword now goes over the DIRECT link only.
+      transport.directConnected = true;
+      await service.flush();
+      await pump();
+      expect(transport.directSent, hasLength(1));
+      expect(service.pendingCount, 0);
+    });
+
+    test('inbound: a synced safeword is honored, not gated on live presence',
+        () async {
+      // Reaction is never gated on BLE presence: an inbound safeword is
+      // surfaced even when the transport reports no direct link right now.
+      final transport = _FakeRelayAwareTransport()..directConnected = false;
+      final service = CoupleSyncService(
+        transport: transport,
+        cipher: SessionCipher(sessionKey),
+        directOnlyTypes: const <String>{kSafeword},
+      );
+      final List<SyncEnvelope> received = <SyncEnvelope>[];
+      service.inbound.listen(received.add);
+      addTearDown(service.dispose);
+
+      transport.deliver(
+        (await SessionCipher(sessionKey).seal(
+          const SyncEnvelope(
+            type: kSafeword,
+            payload: {'kind': 'red'},
+            signature: '',
+          ).encode(),
+        ))
+            .bytes,
+      );
+      await pump();
+      expect(received, hasLength(1), reason: 'safeword honored regardless');
+    });
+  });
+}
+
+/// A [RelayAwareTransport] fake whose direct/relay connectivity toggle
+/// independently, and which records direct-only vs any sends separately.
+class _FakeRelayAwareTransport implements RelayAwareTransport {
+  final StreamController<Uint8List> _inbound =
+      StreamController<Uint8List>.broadcast();
+  final StreamController<bool> _connection = StreamController<bool>.broadcast();
+
+  bool directConnected = false;
+  bool relayConnected = false;
+  final List<Uint8List> sent = <Uint8List>[];
+  final List<Uint8List> directSent = <Uint8List>[];
+
+  @override
+  Stream<Uint8List> get inbound => _inbound.stream;
+  @override
+  Stream<bool> get connectionStates => _connection.stream;
+  @override
+  bool get isConnected => directConnected || relayConnected;
+  @override
+  bool get isDirectConnected => directConnected;
+  @override
+  Future<void> send(final SealedMessage message) async =>
+      sent.add(message.bytes);
+  @override
+  Future<void> sendDirectOnly(final SealedMessage message) async {
+    if (directConnected) {
+      directSent.add(message.bytes);
+    }
+  }
+
+  void deliver(final Uint8List bytes) => _inbound.add(bytes);
+  Future<void> dispose() async {
+    await _inbound.close();
+    await _connection.close();
+  }
 }

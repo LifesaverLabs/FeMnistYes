@@ -109,6 +109,19 @@ abstract interface class DisposableSyncTransport implements SyncTransport {
   Future<void> dispose();
 }
 
+/// A transport that distinguishes its DIRECT (co-present, e.g. BLE) links from
+/// RELAY (cross-distance, e.g. cloud) ones. This lets [CoupleSyncService] confine
+/// *presence-only* frames — safewords, spoken only in a partner's direct presence
+/// during intimacy — to the direct link, so they can NEVER cross a relay.
+abstract interface class RelayAwareTransport implements SyncTransport {
+  /// True while at least one DIRECT (co-present) sub-transport is connected.
+  bool get isDirectConnected;
+
+  /// Sends only over a connected DIRECT sub-transport — never a relay. A no-op
+  /// when no direct link is connected.
+  Future<void> sendDirectOnly(final SealedMessage message);
+}
+
 /// Moves [SyncEnvelope]s between the two paired phones over BLE.
 ///
 /// Transport-complete skeleton: it (a) queues outbound envelopes while
@@ -126,10 +139,12 @@ class CoupleSyncService {
     required final SessionCipher cipher,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
+    final Set<String> directOnlyTypes = const <String>{},
   }) : _transport = transport,
        _cipher = cipher,
        _keys = keys,
-       _partnerSigningKeyBase64 = partnerSigningKeyBase64 {
+       _partnerSigningKeyBase64 = partnerSigningKeyBase64,
+       _directOnlyTypes = directOnlyTypes {
     _inboundSub = transport.inbound.listen(_onInbound);
     _connectionSub = transport.connectionStates.listen((final connected) {
       if (connected) {
@@ -140,6 +155,30 @@ class CoupleSyncService {
 
   final SyncTransport _transport;
   final SessionCipher _cipher;
+
+  /// Types that must NEVER be sent over a relay — safewords. They are momentary,
+  /// co-present events; there is no reason to push one cross-distance via the
+  /// cloud/FCM, so on the outbound side they go only over a direct link (BLE).
+  /// This does NOT gate reaction: a phone recognizes and reacts to a safeword
+  /// on-device (SessionCubit) whenever a session is active, and honors any
+  /// inbound synced safeword — independent of live BLE presence.
+  final Set<String> _directOnlyTypes;
+
+  /// Whether a co-present (direct) link is connected right now. With a plain
+  /// (non-relay) transport — BLE-only builds, tests — the sole transport IS the
+  /// direct link, so its connection state answers this.
+  bool get _directConnected {
+    final SyncTransport t = _transport;
+    return t is RelayAwareTransport ? t.isDirectConnected : t.isConnected;
+  }
+
+  /// Sends a sealed frame over a DIRECT link only, never a relay.
+  Future<void> _sendDirect(final SealedMessage message) {
+    final SyncTransport t = _transport;
+    return t is RelayAwareTransport
+        ? t.sendDirectOnly(message)
+        : t.send(message);
+  }
 
   /// Signs outbound envelopes when provided; unsigned otherwise.
   final EcdhKeyService? _keys;
@@ -187,23 +226,48 @@ class CoupleSyncService {
   /// Seals and sends every queued envelope while the transport stays
   /// connected. Send failures leave the envelope queued for the next
   /// connection.
+  ///
+  /// Routing: a *direct-only* envelope (a safeword) is sent ONLY over a direct
+  /// (co-present, BLE) link and is otherwise held in the queue — it is never put
+  /// on a relay. Every other envelope goes to the first connected link (direct
+  /// when near, relay when apart).
   Future<void> flush() async {
     if (_flushing) {
       return; // A concurrent flush is already draining the queue.
     }
     _flushing = true;
+    final Queue<SyncEnvelope> held = Queue<SyncEnvelope>();
     try {
-      while (_outbound.isNotEmpty && _transport.isConnected) {
-        final envelope = _outbound.first;
+      while (_outbound.isNotEmpty) {
+        final SyncEnvelope envelope = _outbound.removeFirst();
+        final bool directOnly = _directOnlyTypes.contains(envelope.type);
         try {
-          await _transport.send(await _cipher.seal(envelope.encode()));
+          final SealedMessage sealed = await _cipher.seal(envelope.encode());
+          if (directOnly) {
+            if (_directConnected) {
+              await _sendDirect(sealed);
+            } else {
+              // Apart: never relay a safeword. Hold it for a co-present link.
+              held.add(envelope);
+            }
+          } else if (_transport.isConnected) {
+            await _transport.send(sealed);
+          } else {
+            held.add(envelope);
+            break; // Nothing connected — stop draining.
+          }
         } catch (e) {
           debugPrint('[CoupleSync] Send failed, keeping envelope queued: $e');
-          return;
+          held.add(envelope);
+          break;
         }
-        _outbound.removeFirst();
       }
     } finally {
+      // Re-queue anything held/undrained, preserving order.
+      while (_outbound.isNotEmpty) {
+        held.add(_outbound.removeFirst());
+      }
+      _outbound.addAll(held);
       _flushing = false;
     }
   }
@@ -250,6 +314,10 @@ class CoupleSyncService {
       }
     }
 
+    // Inbound frames are always surfaced. A safeword synced from the partner is
+    // honored regardless of how "present" the link looks — reacting to a safeword
+    // is never gated on live BLE presence. (Safewords simply never travel over
+    // the relay in the first place; see [_directOnlyTypes] on the outbound side.)
     _inbound.add(envelope);
   }
 

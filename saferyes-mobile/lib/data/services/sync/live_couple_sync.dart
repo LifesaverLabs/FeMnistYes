@@ -43,6 +43,9 @@ class LiveCoupleSync {
       cipher: SessionCipher(sessionKey),
       keys: keys,
       partnerSigningKeyBase64: partnerSigningKeyBase64,
+      // Safewords are never pushed cross-distance: sync them over BLE only, never
+      // the cloud relay. (Local recognition/reaction is on-device, unaffected.)
+      directOnlyTypes: const <String>{SessionSyncHandler.kType},
     );
     final coordinator = CoupleSyncCoordinator(
       service: service,

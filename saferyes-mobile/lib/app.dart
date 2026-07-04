@@ -622,7 +622,10 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       gateway: FirestoreCloudRelayGateway(linkId: id),
       ownDeviceId: ownDeviceId,
     );
-    return CompositeSyncTransport(<DisposableSyncTransport>[ble, cloud]);
+    return CompositeSyncTransport(
+      direct: <DisposableSyncTransport>[ble],
+      relay: <DisposableSyncTransport>[cloud],
+    );
   }
 
   /// Loads the AES-256-GCM couple-sync session key persisted by

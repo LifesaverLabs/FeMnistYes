@@ -16,6 +16,14 @@ import 'package:saferyes/features/session/cubit/session_cubit.dart';
 /// inbound one as a partner-originated safeword. Attributing the inbound
 /// safeword to the partner (never re-broadcasting it) is what keeps the two
 /// phones from echoing an event back and forth.
+///
+/// DOMAIN RULE — never relayed cross-distance: safewords are momentary events
+/// spoken in a partner's direct presence, so [kType] is a direct-only type in
+/// `CoupleSyncService` — synced over BLE only, NEVER pushed over the cloud/FCM
+/// relay. This is only about the phone-to-phone relay: a phone still recognizes
+/// and reacts to safewords on-device (SessionCubit) whenever a session is active,
+/// with one phone open, independent of the partner's presence. Do not route
+/// safewords cross-distance.
 class SessionSyncHandler implements FeatureSyncHandler {
   SessionSyncHandler(this._cubit);
 

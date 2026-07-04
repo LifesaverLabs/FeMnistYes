@@ -89,8 +89,10 @@ void main() {
     test('inbound merges both; send goes to the first CONNECTED (BLE over cloud)', () async {
       final _FakeTransport ble = _FakeTransport();
       final _FakeTransport cloud = _FakeTransport();
-      final CompositeSyncTransport composite =
-          CompositeSyncTransport(<DisposableSyncTransport>[ble, cloud]);
+      final CompositeSyncTransport composite = CompositeSyncTransport(
+        direct: <DisposableSyncTransport>[ble],
+        relay: <DisposableSyncTransport>[cloud],
+      );
 
       final List<Uint8List> got = <Uint8List>[];
       composite.inbound.listen(got.add);
@@ -108,13 +110,38 @@ void main() {
     test('falls through to cloud when BLE is down', () async {
       final _FakeTransport ble = _FakeTransport(isConnected: false);
       final _FakeTransport cloud = _FakeTransport();
-      final CompositeSyncTransport composite =
-          CompositeSyncTransport(<DisposableSyncTransport>[ble, cloud]);
+      final CompositeSyncTransport composite = CompositeSyncTransport(
+        direct: <DisposableSyncTransport>[ble],
+        relay: <DisposableSyncTransport>[cloud],
+      );
       expect(composite.isConnected, isTrue, reason: 'any transport connected');
 
       await composite.send(await seal());
       expect(ble.sent, isEmpty);
       expect(cloud.sent, hasLength(1), reason: 'cloud is the fallback');
+      await composite.dispose();
+    });
+
+    test('presence-only frames never cross the relay; direct-only send', () async {
+      final _FakeTransport ble = _FakeTransport(isConnected: false);
+      final _FakeTransport cloud = _FakeTransport();
+      final CompositeSyncTransport composite = CompositeSyncTransport(
+        direct: <DisposableSyncTransport>[ble],
+        relay: <DisposableSyncTransport>[cloud],
+      );
+
+      // BLE down → no direct link, so a direct-only send goes nowhere.
+      expect(composite.isDirectConnected, isFalse);
+      await composite.sendDirectOnly(await seal());
+      expect(ble.sent, isEmpty);
+      expect(cloud.sent, isEmpty, reason: 'a safeword must never hit the relay');
+
+      // BLE up → direct-only send lands on BLE only.
+      ble.isConnected = true;
+      expect(composite.isDirectConnected, isTrue);
+      await composite.sendDirectOnly(await seal());
+      expect(ble.sent, hasLength(1));
+      expect(cloud.sent, isEmpty);
       await composite.dispose();
     });
   });
