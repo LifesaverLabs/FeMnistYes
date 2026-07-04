@@ -49,6 +49,8 @@ import 'package:saferyes/features/birth_control/screens/birth_control_screen.dar
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/bond/screens/bond_screen.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
+import 'package:saferyes/features/check_in/screens/check_in_screen.dart';
+import 'package:saferyes/features/check_in/screens/fresh_sign_screen.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
 import 'package:saferyes/features/closeness/screens/closeness_sheet.dart';
 import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
@@ -718,9 +720,11 @@ class RootShellHost extends StatelessWidget {
             case HomeFlow.pairing:
               showPairing(tabCtx);
             case HomeFlow.standardCheckIn:
+              showCheckIn(tabCtx);
             case HomeFlow.freshSign:
+              showFreshSign(tabCtx);
             case HomeFlow.drill:
-              break;
+              showDrill(tabCtx);
           }
         },
       ),

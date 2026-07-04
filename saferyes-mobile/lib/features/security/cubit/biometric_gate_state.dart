@@ -11,6 +11,7 @@ enum BiometricAction {
   signout,
   deleteAccount,
   journalDeleteAll,
+  freshSign,
 }
 
 /// Gate phases.

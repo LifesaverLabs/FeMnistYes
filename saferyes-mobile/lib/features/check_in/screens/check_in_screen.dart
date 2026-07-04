@@ -16,6 +16,19 @@ import 'package:saferyes/l10n/app_localizations.dart';
 /// Which check-in depth this screen runs.
 enum CheckInKind { standard, full }
 
+/// Opens the standard check-in flow (spec 02 §3, home "Prep Consent for later").
+/// The flow ends by starting the session or saving consent for later
+/// ([CheckInCubit.savePreppedConsent], which surfaces the prepped-consent card
+/// back on the home screen).
+Future<void> showCheckIn(final BuildContext context) {
+  context.read<CheckInCubit>().startStandard();
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (final _) => const CheckInScreen(kind: CheckInKind.standard),
+    ),
+  );
+}
+
 /// Standard (4-step) / Full (6-step) check-in flow (spec 02 §3–§4). Ends by
 /// starting the session (→ live [SessionScreen]) or saving prepped consent.
 class CheckInScreen extends StatelessWidget {

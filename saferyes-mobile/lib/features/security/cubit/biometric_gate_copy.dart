@@ -14,6 +14,7 @@ const Map<BiometricAction, String> kBiometricLabels = <BiometricAction, String>{
   BiometricAction.signout: 'Sign out of Safer Yes',
   BiometricAction.deleteAccount: 'Delete your account',
   BiometricAction.journalDeleteAll: 'Delete all shared records',
+  BiometricAction.freshSign: 'Begin from your prepped consent',
 };
 
 /// Per-action explanations.
@@ -33,6 +34,9 @@ const Map<BiometricAction, String> kBiometricSubs = <BiometricAction, String>{
       'This erases everything on this phone. Confirm it really is you.',
   BiometricAction.journalDeleteAll:
       "Confirm it's you before permanently deleting these records.",
+  BiometricAction.freshSign:
+      "One fresh signature confirms nobody's had alcohol or drugs since you "
+      'prepped — then listening begins.',
 };
 
 /// Fallback sub copy.
