@@ -65,12 +65,24 @@ dev_dependencies:
   bloc_test: ^10.0.0
   build_runner: ^2.4.13
   drift_dev: ^2.26.1
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
   integration_test:
     sdk: flutter
   mockito: ^5.4.6
+
+# App launcher icons (run: dart run flutter_launcher_icons). iOS + legacy Android
+# use the full square; the Android adaptive icon uses a padded foreground on white
+# so the full-bleed wordmark isn't cropped by the circular mask.
+flutter_launcher_icons:
+  image_path: "assets/icons/icon_1024x1024.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icons/icon_adaptive_foreground.png"
 
 flutter:
   uses-material-design: true
