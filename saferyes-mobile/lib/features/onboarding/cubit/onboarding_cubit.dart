@@ -175,33 +175,32 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   // ── Account step (spec 06 §3.2) ────────────────────────────────────────
 
-  void toggleTerms() {
-    final bool nowAgreed = !state.termsAgreed;
-    emit(state.copyWith(termsAgreed: nowAgreed, termsNudge: false));
-    // Accepting the T&C + Privacy Policy IS the conflict-recording consent
-    // (a strict, always-present term). Persist it when they accept.
-    if (nowAgreed) {
-      onTermsAccepted?.call();
+  /// Records the T&C + Privacy Policy agreement — which IS the conflict-recording
+  /// consent (a strict, always-present term). There is no separate checkbox:
+  /// proceeding past the account "pick" screen (completing a provider sign-in or
+  /// the email form) is the affirmative act, and the screen discloses this. Fires
+  /// [onTermsAccepted] once, the first time consent is recorded.
+  void _recordTermsAgreement() {
+    if (state.termsAgreed) {
+      return;
     }
+    emit(state.copyWith(termsAgreed: true));
+    onTermsAccepted?.call();
   }
 
   /// Runs a real provider sign-in through the injected [AuthService] (Firebase
-  /// on device; local/fake in demo + tests). The T&C gate is checked FIRST and
-  /// synchronously — accepting the terms IS the conflict-recording consent, so
-  /// no sign-in fires until it is agreed. A non-null [AuthUser] adopts its
-  /// name/email and advances to the identity sub-step (as the demo did); a null
-  /// result (the user cancelled the provider sheet) leaves the account step put.
+  /// on device; local/fake in demo + tests). A non-null [AuthUser] records the
+  /// terms agreement (proceeding = consent), adopts its name/email, and advances
+  /// to the identity sub-step; a null result (the user cancelled the provider
+  /// sheet) leaves the account step put and records nothing.
   Future<void> _providerSignIn(
     final Future<AuthUser?> Function() signIn,
   ) async {
-    if (!state.termsAgreed) {
-      emit(state.copyWith(termsNudge: true));
-      return;
-    }
     final AuthUser? user = await signIn();
     if (user == null) {
       return;
     }
+    _recordTermsAgreement();
     emit(
       state.copyWith(
         accountName: user.name,
@@ -216,14 +215,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   Future<void> accountGoogle() =>
       _providerSignIn(_authService.signInWithGoogle);
 
-  /// Same ToS guard as provider sign-in.
-  void accountEmailOpen() {
-    if (!state.termsAgreed) {
-      emit(state.copyWith(termsNudge: true));
-      return;
-    }
-    emit(state.copyWith(accountStep: OnboardingAccountStep.email));
-  }
+  /// Opens the email sub-form. Agreement is recorded when the form is completed
+  /// (`accountEmailDone`), not on open — see the account screen's disclosure.
+  void accountEmailOpen() =>
+      emit(state.copyWith(accountStep: OnboardingAccountStep.email));
 
   void accountEmailBack() =>
       emit(state.copyWith(accountStep: OnboardingAccountStep.pick));
@@ -242,6 +237,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     if (!emailReady) {
       return;
     }
+    _recordTermsAgreement();
     emit(
       state.copyWith(
         accountName: state.nameInput.trim(),

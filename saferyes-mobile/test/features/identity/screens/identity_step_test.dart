@@ -39,8 +39,7 @@ class _Harness {
     addTearDown(tester.view.resetDevicePixelRatio);
     onboarding
       ..start()
-      ..welcomeSkip()
-      ..toggleTerms();
+      ..welcomeSkip();
     await onboarding.accountApple();
     await tester.pumpWidget(build());
     await tester.pumpAndSettle();

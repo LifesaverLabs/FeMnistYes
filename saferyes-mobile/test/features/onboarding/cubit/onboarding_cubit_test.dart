@@ -229,7 +229,7 @@ void main() {
     });
   });
 
-  group('ToS gate + nudge (real AuthService seam)', () {
+  group('account pick — proceeding IS the agreement (real AuthService seam)', () {
     _FakeAuthService fakeAuth() => _FakeAuthService(
       appleUser: const AuthUser(
         uid: 'apple-1',
@@ -243,66 +243,65 @@ void main() {
       ),
     );
 
-    test(
-      'provider sign-in without agreement nudges and does not call auth',
-      () async {
-        final _FakeAuthService auth = fakeAuth();
-        final OnboardingCubit c = build(auth: auth);
-        await c.accountApple();
-        expect(c.state.termsNudge, isTrue);
-        expect(c.state.accountStep, OnboardingAccountStep.pick);
-        expect(c.state.accountName, isNull);
-        expect(auth.appleCalls, 0, reason: 'gated before any Apple call');
-      },
-    );
+    test('provider sign-in is not gated: it runs auth straight away', () async {
+      final _FakeAuthService auth = fakeAuth();
+      final OnboardingCubit c = build(auth: auth);
+      await c.accountApple();
+      expect(auth.appleCalls, 1, reason: 'no ToS gate before the Apple call');
+      expect(c.state.accountStep, OnboardingAccountStep.identity);
+    });
 
-    test('email open has the same guard', () {
+    test('email open goes straight to the form (no gate)', () {
       final OnboardingCubit c = build()..accountEmailOpen();
-      expect(c.state.termsNudge, isTrue);
-      expect(c.state.accountStep, OnboardingAccountStep.pick);
+      expect(c.state.accountStep, OnboardingAccountStep.email);
     });
 
-    test('toggling ToS clears the nudge', () async {
-      final OnboardingCubit c = build(auth: fakeAuth());
+    test('Apple sign-in records agreement, adopts identity, advances', () async {
+      var accepted = 0;
+      final OnboardingCubit c = OnboardingCubit(
+        identity: buildIdentity(),
+        authService: fakeAuth(),
+        onTermsAccepted: () => accepted++,
+      );
       await c.accountApple();
-      c.toggleTerms();
-      expect(c.state.termsAgreed, isTrue);
-      expect(c.state.termsNudge, isFalse);
-    });
-
-    test('Apple sign-in adopts the returned identity and advances', () async {
-      final OnboardingCubit c = build(auth: fakeAuth())..toggleTerms();
-      await c.accountApple();
+      expect(c.state.termsAgreed, isTrue, reason: 'proceeding = agreement');
+      expect(accepted, 1, reason: 'recording consent recorded once');
       expect(c.state.accountName, 'Jess Chen');
       expect(c.state.accountEmail, 'jess@icloud.com');
       expect(c.state.accountStep, OnboardingAccountStep.identity);
     });
 
     test('Google sign-in uses the returned gmail identity', () async {
-      final OnboardingCubit c = build(auth: fakeAuth())..toggleTerms();
+      final OnboardingCubit c = build(auth: fakeAuth());
       await c.accountGoogle();
+      expect(c.state.termsAgreed, isTrue);
       expect(c.state.accountEmail, 'jess@gmail.com');
       expect(c.state.accountStep, OnboardingAccountStep.identity);
     });
 
     test(
-      'a cancelled provider sheet (null user) stays on the account step',
+      'a cancelled provider sheet (null user) records nothing and stays put',
       () async {
         // appleUser omitted → the fake returns null (user cancelled).
         final _FakeAuthService auth = _FakeAuthService();
-        final OnboardingCubit c = build(auth: auth)..toggleTerms();
+        var accepted = 0;
+        final OnboardingCubit c = OnboardingCubit(
+          identity: buildIdentity(),
+          authService: auth,
+          onTermsAccepted: () => accepted++,
+        );
         await c.accountApple();
         expect(auth.appleCalls, 1, reason: 'auth was attempted');
         expect(c.state.accountStep, OnboardingAccountStep.pick);
         expect(c.state.accountName, isNull);
+        expect(c.state.termsAgreed, isFalse, reason: 'cancel is not agreement');
+        expect(accepted, 0);
       },
     );
   });
 
   group(r'email form validation (/.+@.+\..+/)', () {
-    OnboardingCubit toEmail() => build()
-      ..toggleTerms()
-      ..accountEmailOpen();
+    OnboardingCubit toEmail() => build()..accountEmailOpen();
 
     test('valid name + email is ready', () {
       final OnboardingCubit c = toEmail()
@@ -402,19 +401,19 @@ void main() {
       expect(c.state.step, OnboardingStep.perms);
     });
 
-    test('accepting the terms fires onTermsAccepted (recording consent)', () {
+    test('completing the email form fires onTermsAccepted once (consent)', () {
       var accepted = 0;
       final c = OnboardingCubit(
         identity: IdentityCubit(),
         onTermsAccepted: () => accepted++,
-      );
-      c.toggleTerms(); // accept
+      )..accountEmailOpen();
+      c
+        ..nameChanged('Jess Chen')
+        ..emailChanged('jess@example.com')
+        ..accountEmailDone();
       expect(c.state.termsAgreed, isTrue);
-      expect(accepted, 1);
-      c.toggleTerms(); // un-accept — no consent recorded
-      expect(accepted, 1);
-      c.toggleTerms(); // re-accept
-      expect(accepted, 2);
+      expect(accepted, 1, reason: 'proceeding records consent exactly once');
+      expect(c.state.accountStep, OnboardingAccountStep.identity);
     });
   });
 

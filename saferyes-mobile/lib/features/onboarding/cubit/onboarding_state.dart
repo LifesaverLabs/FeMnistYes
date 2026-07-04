@@ -48,7 +48,6 @@ class OnboardingState extends Equatable {
     this.accountName,
     this.accountEmail,
     this.termsAgreed = false,
-    this.termsNudge = false,
     this.legalDoc = LegalDoc.none,
     this.nameInput = '',
     this.emailInput = '',
@@ -89,11 +88,10 @@ class OnboardingState extends Equatable {
   final String? accountName;
   final String? accountEmail;
 
-  /// Terms & Privacy accepted (required to continue).
+  /// Terms & Privacy accepted — recorded when the user proceeds past the account
+  /// pick screen (a provider sign-in or the email form). This IS the
+  /// conflict-recording consent; the screen discloses that proceeding agrees.
   final bool termsAgreed;
-
-  /// Highlighted nudge after trying to continue without agreeing.
-  final bool termsNudge;
 
   /// Legal viewer.
   final LegalDoc legalDoc;
@@ -173,7 +171,6 @@ class OnboardingState extends Equatable {
     final String? accountName,
     final String? accountEmail,
     final bool? termsAgreed,
-    final bool? termsNudge,
     final LegalDoc? legalDoc,
     final String? nameInput,
     final String? emailInput,
@@ -204,7 +201,6 @@ class OnboardingState extends Equatable {
     accountName: accountName ?? this.accountName,
     accountEmail: accountEmail ?? this.accountEmail,
     termsAgreed: termsAgreed ?? this.termsAgreed,
-    termsNudge: termsNudge ?? this.termsNudge,
     legalDoc: legalDoc ?? this.legalDoc,
     nameInput: nameInput ?? this.nameInput,
     emailInput: emailInput ?? this.emailInput,
@@ -238,7 +234,6 @@ class OnboardingState extends Equatable {
     accountName,
     accountEmail,
     termsAgreed,
-    termsNudge,
     legalDoc,
     nameInput,
     emailInput,

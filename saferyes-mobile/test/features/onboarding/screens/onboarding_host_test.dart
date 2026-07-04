@@ -74,15 +74,10 @@ void main() {
     await _tapText(tester, 'Get started');
     expect(h.onboarding.state.step, OnboardingStep.account);
 
-    // ── Account pick: terms gate blocks sign-in until agreed. ──
+    // ── Account pick: proceeding with a provider IS the agreement. ──
     expect(find.text('Create your account'), findsOneWidget);
     await _tapText(tester, 'Continue with Apple');
-    expect(h.onboarding.state.accountStep, OnboardingAccountStep.pick);
-    expect(h.onboarding.state.termsNudge, isTrue);
-
-    await _tapIcon(tester, Symbols.check_box_outline_blank); // agree to terms
-    expect(h.onboarding.state.termsAgreed, isTrue);
-    await _tapText(tester, 'Continue with Apple');
+    expect(h.onboarding.state.termsAgreed, isTrue, reason: 'proceeding agrees');
     expect(h.onboarding.state.accountStep, OnboardingAccountStep.identity);
 
     // ── Identity: gate holds until DOB + state set, then advances. ──
@@ -171,9 +166,7 @@ void main() {
   ) async {
     final h = _Harness();
     await h.pump(tester);
-    h.onboarding
-      ..welcomeSkip()
-      ..toggleTerms();
+    h.onboarding.welcomeSkip();
     await tester.pumpAndSettle();
 
     await _tapText(tester, 'Sign up with email');

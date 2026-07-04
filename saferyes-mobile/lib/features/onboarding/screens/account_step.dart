@@ -38,7 +38,6 @@ class _Pick extends StatelessWidget {
   Widget build(final BuildContext context) {
     final OnboardingCubit cubit = context.watch<OnboardingCubit>();
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool nudge = cubit.state.termsNudge && !cubit.state.termsAgreed;
 
     return ObStepBody(
       padding: const EdgeInsets.fromLTRB(26, 30, 26, 34),
@@ -95,7 +94,12 @@ class _Pick extends StatelessWidget {
           border: true,
           onTap: cubit.accountEmailOpen,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
+        _TermsDisclosure(
+          onOpenTos: cubit.legalOpenTos,
+          onOpenPrivacy: cubit.legalOpenPrivacy,
+        ),
+        const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
@@ -125,14 +129,6 @@ class _Pick extends StatelessWidget {
         ),
         const Spacer(),
         const SizedBox(height: 12),
-        _TermsRow(
-          agreed: cubit.state.termsAgreed,
-          nudge: nudge,
-          onToggle: cubit.toggleTerms,
-          onOpenTos: cubit.legalOpenTos,
-          onOpenPrivacy: cubit.legalOpenPrivacy,
-        ),
-        const SizedBox(height: 10),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 6),
           child: Text(
@@ -205,87 +201,59 @@ class _ProviderButton extends StatelessWidget {
   );
 }
 
-class _TermsRow extends StatelessWidget {
-  const _TermsRow({
-    required this.agreed,
-    required this.nudge,
-    required this.onToggle,
+/// Passive agreement disclosure. There is no checkbox: proceeding past this
+/// screen (a provider sign-in or the email form) is the affirmative agreement to
+/// the Terms of Service + Privacy Policy (which is also the conflict-recording
+/// consent). The document links stay tappable so the user can read first.
+class _TermsDisclosure extends StatelessWidget {
+  const _TermsDisclosure({
     required this.onOpenTos,
     required this.onOpenPrivacy,
   });
 
-  final bool agreed;
-  final bool nudge;
-  final VoidCallback onToggle;
   final VoidCallback onOpenTos;
   final VoidCallback onOpenPrivacy;
 
   @override
   Widget build(final BuildContext context) {
-    final Color checkColor = agreed
-        ? SyColors.sage
-        : (nudge ? SyColors.red : ObPalette.checkboxIdle);
     const TextStyle linkStyle = TextStyle(
       fontFamily: SyType.sans,
-      fontSize: 12.5,
+      fontSize: 12,
       fontWeight: FontWeight.w700,
       color: SyColors.sage,
       height: 1.55,
       decoration: TextDecoration.underline,
     );
-    return GestureDetector(
-      onTap: onToggle,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: nudge ? ObPalette.nudgeBg : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: nudge ? ObPalette.nudgeBorder : ObPalette.fieldBorder,
-            width: 1.5,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Text.rich(
+        TextSpan(
+          style: const TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 12,
+            color: SyColors.ink2,
+            height: 1.55,
           ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              agreed ? Symbols.check_box : Symbols.check_box_outline_blank,
-              size: 22,
-              color: checkColor,
-              fill: agreed ? 1 : 0,
+            const TextSpan(
+              text: 'By continuing with Apple, Google, or email, you agree to '
+                  'the ',
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  style: const TextStyle(
-                    fontFamily: SyType.sans,
-                    fontSize: 12.5,
-                    color: SyColors.ink2,
-                    height: 1.55,
-                  ),
-                  children: [
-                    const TextSpan(text: 'I have read and agree to the '),
-                    TextSpan(
-                      text: 'Terms of Service',
-                      style: linkStyle,
-                      recognizer: (TapGestureRecognizer()..onTap = onOpenTos),
-                    ),
-                    const TextSpan(text: ' and '),
-                    TextSpan(
-                      text: 'Privacy Policy',
-                      style: linkStyle,
-                      recognizer: (TapGestureRecognizer()
-                        ..onTap = onOpenPrivacy),
-                    ),
-                    const TextSpan(text: '.'),
-                  ],
-                ),
-              ),
+            TextSpan(
+              text: 'Terms of Service',
+              style: linkStyle,
+              recognizer: TapGestureRecognizer()..onTap = onOpenTos,
             ),
+            const TextSpan(text: ' and '),
+            TextSpan(
+              text: 'Privacy Policy',
+              style: linkStyle,
+              recognizer: TapGestureRecognizer()..onTap = onOpenPrivacy,
+            ),
+            const TextSpan(text: '.'),
           ],
         ),
+        textAlign: TextAlign.center,
       ),
     );
   }
