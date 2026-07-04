@@ -15,7 +15,7 @@ import 'package:saferyes/data/services/pairing/message_framing.dart';
 
 /// Central (scanner) side: wraps a connected [PairingChannel]. The channel is
 /// live from construction until the peer drops or [dispose].
-class PairingChannelSyncTransport implements SyncTransport {
+class PairingChannelSyncTransport implements DisposableSyncTransport {
   PairingChannelSyncTransport(this._channel) {
     _messagesSub = _channel.messages.listen(
       _inbound.add,
@@ -62,6 +62,7 @@ class PairingChannelSyncTransport implements SyncTransport {
     }
   }
 
+  @override
   Future<void> dispose() async {
     await _messagesSub?.cancel();
     _onDisconnect();
@@ -73,7 +74,7 @@ class PairingChannelSyncTransport implements SyncTransport {
 
 /// Advertiser (peripheral) side: wraps a [PeripheralPairingTransport]. Not
 /// connected until a central subscribes; drops when it disconnects.
-class PeripheralSyncTransport implements SyncTransport {
+class PeripheralSyncTransport implements DisposableSyncTransport {
   PeripheralSyncTransport(this._transport) {
     _messagesSub = _transport.messages.listen(
       _inbound.add,
@@ -118,6 +119,7 @@ class PeripheralSyncTransport implements SyncTransport {
     }
   }
 
+  @override
   Future<void> dispose() async {
     await _messagesSub?.cancel();
     await _eventsSub?.cancel();

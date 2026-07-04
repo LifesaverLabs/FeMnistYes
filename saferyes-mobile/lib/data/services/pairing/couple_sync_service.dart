@@ -102,6 +102,13 @@ abstract class SyncTransport {
   bool get isConnected;
 }
 
+/// A [SyncTransport] whose owner is responsible for tearing it down (the BLE
+/// adapters, whose underlying channel must be closed). Lets a link manager
+/// dispose the transport it opened.
+abstract interface class DisposableSyncTransport implements SyncTransport {
+  Future<void> dispose();
+}
+
 /// Moves [SyncEnvelope]s between the two paired phones over BLE.
 ///
 /// Transport-complete skeleton: it (a) queues outbound envelopes while
