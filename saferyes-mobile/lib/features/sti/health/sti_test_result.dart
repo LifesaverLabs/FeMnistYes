@@ -3,6 +3,8 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
+import 'package:saferyes/features/sti/health/fhir_sti_parser.dart'
+    show FhirStiParser;
 
 /// How a lab result read out.
 enum StiResultInterpretation {
@@ -56,12 +58,7 @@ class StiTestResult extends Equatable {
   PanelEntry toPanelEntry(
     final String Function(DateTime) dateLabel, {
     final PanelSourceKind kind = PanelSourceKind.records,
-  }) =>
-      PanelEntry(
-        source: source,
-        date: dateLabel(effectiveDate),
-        kind: kind,
-      );
+  }) => PanelEntry(source: source, date: dateLabel(effectiveDate), kind: kind);
 
   @override
   List<Object?> get props => [

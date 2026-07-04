@@ -41,7 +41,11 @@ class WelcomeStep extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Symbols.chevron_left, size: 20, color: SyColors.sage),
+                      Icon(
+                        Symbols.chevron_left,
+                        size: 20,
+                        color: SyColors.sage,
+                      ),
                       Text(
                         'Back',
                         style: TextStyle(
@@ -75,11 +79,7 @@ class WelcomeStep extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 30),
-            child: Center(
-              child: SingleChildScrollView(
-                child: _pageFor(page),
-              ),
-            ),
+            child: Center(child: SingleChildScrollView(child: _pageFor(page))),
           ),
         ),
         // Bottom nav: dots + primary + account link.
@@ -97,7 +97,9 @@ class WelcomeStep extends StatelessWidget {
                       width: i == page ? 22 : 7,
                       height: 7,
                       decoration: BoxDecoration(
-                        color: i == page ? SyColors.sage : ObPalette.carouselDot,
+                        color: i == page
+                            ? SyColors.sage
+                            : ObPalette.carouselDot,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),

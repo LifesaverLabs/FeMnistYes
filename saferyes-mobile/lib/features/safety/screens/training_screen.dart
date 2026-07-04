@@ -17,9 +17,9 @@ import 'package:saferyes/l10n/app_localizations.dart';
 /// where the cubit is created).
 Future<void> showDrill(final BuildContext context) {
   context.read<TrainingCubit>().reset();
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (final _) => const TrainingScreen()),
-  );
+  return Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (final _) => const TrainingScreen()));
 }
 
 // Screen-local palette (spec 02 §7 — not part of the shared token set).
@@ -47,7 +47,8 @@ class TrainingScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: MediaQuery.sizeOf(context).height -
+              minHeight:
+                  MediaQuery.sizeOf(context).height -
                   MediaQuery.paddingOf(context).vertical,
             ),
             child: switch (state.mode) {
@@ -76,10 +77,9 @@ class _Intro extends StatelessWidget {
         Text(
           'SAFETY · TRAINING',
           textAlign: TextAlign.center,
-          style: SyType.overline(size: 11).copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
-          ),
+          style: SyType.overline(
+            size: 11,
+          ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.1),
         ),
         const SizedBox(height: 15),
         const Text(
@@ -245,8 +245,8 @@ String _modeLabel(final AppLocalizations l10n, final TrainingState state) =>
 /// stays a direct dynamic function (spec 07 §4.15).
 String _breathLabel(final AppLocalizations l10n, final TrainingState state) =>
     state.breaths >= 5
-        ? l10n.trainingBreathDone
-        : trainingBreathLabel(state.breaths);
+    ? l10n.trainingBreathDone
+    : trainingBreathLabel(state.breaths);
 
 /// Advance button label — all four branches are const strings, localized.
 String _buttonLabel(final AppLocalizations l10n, final TrainingState state) {
@@ -476,7 +476,12 @@ class _Done extends StatelessWidget {
               color: _doneRing,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Symbols.check, size: 38, color: _doneIcon, fill: 1),
+            child: const Icon(
+              Symbols.check,
+              size: 38,
+              color: _doneIcon,
+              fill: 1,
+            ),
           ),
         ),
         const SizedBox(height: 15),
@@ -503,10 +508,7 @@ class _Done extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        _PrimaryButton(
-          label: 'Done',
-          onTap: () => Navigator.of(context).pop(),
-        ),
+        _PrimaryButton(label: 'Done', onTap: () => Navigator.of(context).pop()),
       ],
     ),
   );

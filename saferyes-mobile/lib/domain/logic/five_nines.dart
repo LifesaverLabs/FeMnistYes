@@ -8,7 +8,13 @@ import 'dart:math' as math;
 
 /// Method groups. `supplemental` methods may stack up to 2; every other group
 /// is single-select within the group.
-enum BirthControlGroup { hormonal, iud, barrier, fertilityAwareness, supplemental }
+enum BirthControlGroup {
+  hormonal,
+  iud,
+  barrier,
+  fertilityAwareness,
+  supplemental,
+}
 
 /// Birth-control mode chips (spec 07 §4.4).
 enum BirthControlMode { prevent, tryingToConceive, notApplicable }
@@ -116,7 +122,9 @@ List<String> toggleMethod(final List<String> selected, final String id) {
       next.remove(supplementalIds.first);
     }
   } else {
-    next.removeWhere((final selectedId) => methodById(selectedId).group == group);
+    next.removeWhere(
+      (final selectedId) => methodById(selectedId).group == group,
+    );
     if (id == 'iudh') {
       next.removeWhere(
         (final selectedId) =>

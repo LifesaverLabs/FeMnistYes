@@ -20,8 +20,9 @@ class DriftRecordingStore implements RecordingStore {
   final AppDatabase _db;
 
   @override
-  Future<void> putMetadata(final SealedRecording recording) =>
-      _db.into(_db.recordingMetas).insertOnConflictUpdate(
+  Future<void> putMetadata(final SealedRecording recording) => _db
+      .into(_db.recordingMetas)
+      .insertOnConflictUpdate(
         RecordingMetasCompanion.insert(
           id: recording.id,
           linkId: recording.linkId,
@@ -32,9 +33,9 @@ class DriftRecordingStore implements RecordingStore {
 
   @override
   Future<SealedRecording?> getMetadata(final String id) async {
-    final row = await (_db.select(_db.recordingMetas)
-          ..where((final t) => t.id.equals(id)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.recordingMetas,
+    )..where((final t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _decode(row.metaJson);
   }
 
@@ -48,15 +49,20 @@ class DriftRecordingStore implements RecordingStore {
   Future<void> putBlob(
     final String cipherRef,
     final Uint8List encryptedBytes,
-  ) => _db.into(_db.recordingBlobs).insertOnConflictUpdate(
-    RecordingBlobsCompanion.insert(cipherRef: cipherRef, bytes: encryptedBytes),
-  );
+  ) => _db
+      .into(_db.recordingBlobs)
+      .insertOnConflictUpdate(
+        RecordingBlobsCompanion.insert(
+          cipherRef: cipherRef,
+          bytes: encryptedBytes,
+        ),
+      );
 
   @override
   Future<Uint8List?> getBlob(final String cipherRef) async {
-    final row = await (_db.select(_db.recordingBlobs)
-          ..where((final t) => t.cipherRef.equals(cipherRef)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.recordingBlobs,
+    )..where((final t) => t.cipherRef.equals(cipherRef))).getSingleOrNull();
     return row?.bytes;
   }
 
@@ -65,26 +71,27 @@ class DriftRecordingStore implements RecordingStore {
     required final String id,
     required final String cipherRef,
   }) async {
-    await (_db.delete(_db.recordingMetas)..where((final t) => t.id.equals(id)))
-        .go();
-    await (_db.delete(_db.recordingBlobs)
-          ..where((final t) => t.cipherRef.equals(cipherRef)))
-        .go();
+    await (_db.delete(
+      _db.recordingMetas,
+    )..where((final t) => t.id.equals(id))).go();
+    await (_db.delete(
+      _db.recordingBlobs,
+    )..where((final t) => t.cipherRef.equals(cipherRef))).go();
   }
 
   @override
   Future<void> deleteAllForLink(final String linkId) async {
-    final metas = await (_db.select(_db.recordingMetas)
-          ..where((final t) => t.linkId.equals(linkId)))
-        .get();
+    final metas = await (_db.select(
+      _db.recordingMetas,
+    )..where((final t) => t.linkId.equals(linkId))).get();
     for (final meta in metas) {
-      await (_db.delete(_db.recordingBlobs)
-            ..where((final t) => t.cipherRef.equals(meta.cipherRef)))
-          .go();
+      await (_db.delete(
+        _db.recordingBlobs,
+      )..where((final t) => t.cipherRef.equals(meta.cipherRef))).go();
     }
-    await (_db.delete(_db.recordingMetas)
-          ..where((final t) => t.linkId.equals(linkId)))
-        .go();
+    await (_db.delete(
+      _db.recordingMetas,
+    )..where((final t) => t.linkId.equals(linkId))).go();
   }
 
   SealedRecording _decode(final String metaJson) =>

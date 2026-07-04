@@ -6,9 +6,8 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// Firebase-backed [AuthService] (auth continuity only — no app data is stored
 /// in Firebase). Google, email/password, and Apple are live (Apple via
@@ -38,7 +37,9 @@ class FirebaseAuthService implements AuthService {
       final OAuthCredential credential = GoogleAuthProvider.credential(
         idToken: auth.idToken,
       );
-      final UserCredential result = await _auth.signInWithCredential(credential);
+      final UserCredential result = await _auth.signInWithCredential(
+        credential,
+      );
       return _map(result.user);
     } on Exception {
       return null;
@@ -95,11 +96,12 @@ class FirebaseAuthService implements AuthService {
             ],
             nonce: _sha256(rawNonce),
           );
-      final OAuthCredential credential = OAuthProvider('apple.com').credential(
-        idToken: apple.identityToken,
-        rawNonce: rawNonce,
+      final OAuthCredential credential = OAuthProvider(
+        'apple.com',
+      ).credential(idToken: apple.identityToken, rawNonce: rawNonce);
+      final UserCredential result = await _auth.signInWithCredential(
+        credential,
       );
-      final UserCredential result = await _auth.signInWithCredential(credential);
       // Apple hands back the name ONLY on the first authorization; persist it
       // to the Firebase profile then so later sign-ins (name absent) still
       // resolve a display name via [_map].

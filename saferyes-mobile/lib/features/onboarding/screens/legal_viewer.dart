@@ -58,7 +58,7 @@ class LegalViewer extends StatelessWidget {
     (
       '6. Subscriptions & billing',
       'Safer Yes Plus is billed through your Apple or Google account at the price '
-          'shown at purchase (\$18/year or \$3/month). A free trial requires at '
+          r'shown at purchase ($18/year or $3/month). A free trial requires at '
           'least one partner to hold an active subscription. Subscriptions renew '
           'automatically until cancelled in your app-store account; manage or '
           'cancel there.',
@@ -179,12 +179,19 @@ class LegalViewer extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   _badge('Version 2.0', SyColors.sage, SyColors.sageTint),
-                  _badge('Effective May 1, 2026', SyColors.muted, SyColors.sageTint2),
+                  _badge(
+                    'Effective May 1, 2026',
+                    SyColors.muted,
+                    SyColors.sageTint2,
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: SyColors.darkGreen2,
                   borderRadius: BorderRadius.circular(16),
@@ -208,7 +215,8 @@ class LegalViewer extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 15),
-              for (final (String heading, String body) in isPrivacy ? _privacy : _tos) ...[
+              for (final (String heading, String body)
+                  in isPrivacy ? _privacy : _tos) ...[
                 Text(
                   heading,
                   style: const TextStyle(
@@ -232,7 +240,9 @@ class LegalViewer extends StatelessWidget {
               ],
               _CrossLink(
                 icon: isPrivacy ? Symbols.description : Symbols.policy,
-                label: isPrivacy ? l10n.kLegalTitleTos : l10n.kLegalTitlePrivacy,
+                label: isPrivacy
+                    ? l10n.kLegalTitleTos
+                    : l10n.kLegalTitlePrivacy,
                 onTap: isPrivacy ? cubit.legalOpenTos : cubit.legalOpenPrivacy,
               ),
               const SizedBox(height: 14),
@@ -256,7 +266,10 @@ class LegalViewer extends StatelessWidget {
 
   Widget _badge(final String text, final Color fg, final Color bg) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(20),
+    ),
     child: Text(
       text,
       style: TextStyle(
@@ -270,7 +283,11 @@ class LegalViewer extends StatelessWidget {
 }
 
 class _CrossLink extends StatelessWidget {
-  const _CrossLink({required this.icon, required this.label, required this.onTap});
+  const _CrossLink({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -302,7 +319,11 @@ class _CrossLink extends StatelessWidget {
               ),
             ),
           ),
-          const Icon(Symbols.chevron_right, size: 20, color: SyColors.mutedLight),
+          const Icon(
+            Symbols.chevron_right,
+            size: 20,
+            color: SyColors.mutedLight,
+          ),
         ],
       ),
     ),

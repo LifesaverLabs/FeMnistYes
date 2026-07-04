@@ -207,10 +207,12 @@ class StiCubit extends Cubit<StiState> {
     final ConsumerHealthConsentRepository? consent = _healthConsent;
     if (consent != null && !(await consent.collectConsent()).isCurrent) {
       if (!isClosed) {
-        emit(state.copyWith(
-          homeVerifyStage: HomeVerifyStage.connect,
-          needsHealthConsent: true,
-        ));
+        emit(
+          state.copyWith(
+            homeVerifyStage: HomeVerifyStage.connect,
+            needsHealthConsent: true,
+          ),
+        );
       }
       return;
     }
@@ -221,8 +223,9 @@ class StiCubit extends Cubit<StiState> {
       return;
     }
     final bool granted = await _health.requestAuthorization();
-    final List<StiTestResult> results =
-        granted ? await _health.readStiResults() : const <StiTestResult>[];
+    final List<StiTestResult> results = granted
+        ? await _health.readStiResults()
+        : const <StiTestResult>[];
     if (isClosed) {
       return;
     }
@@ -232,15 +235,18 @@ class StiCubit extends Cubit<StiState> {
     }
     final next = Map<StiPanel, PanelEntry>.of(state.panels);
     for (final StiTestResult r in results) {
-      next[r.panel] =
-          r.toPanelEntry((final DateTime d) => DateFormat.yMMM().format(d));
+      next[r.panel] = r.toPanelEntry(
+        (final DateTime d) => DateFormat.yMMM().format(d),
+      );
     }
     emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
     // Audit trail: record THAT health data was read (count only — no results).
-    unawaited(_ledger?.record(AuditEventType.healthDataRead, <String, Object?>{
-      'panels': results.length,
-      'source': 'records',
-    }));
+    unawaited(
+      _ledger?.record(AuditEventType.healthDataRead, <String, Object?>{
+        'panels': results.length,
+        'source': 'records',
+      }),
+    );
   }
 
   /// Records the separate, explicit MHMDA consent to COLLECT consumer health
@@ -249,10 +255,13 @@ class StiCubit extends Cubit<StiState> {
   Future<void> grantHealthCollectConsent() async {
     await _healthConsent?.grantCollect();
     unawaited(
-      _ledger?.record(AuditEventType.healthDataConsentGranted, <String, Object?>{
-        'scope': 'collect',
-        'version': kConsumerHealthConsentVersion,
-      }),
+      _ledger?.record(
+        AuditEventType.healthDataConsentGranted,
+        <String, Object?>{
+          'scope': 'collect',
+          'version': kConsumerHealthConsentVersion,
+        },
+      ),
     );
     if (!isClosed) {
       emit(state.copyWith(needsHealthConsent: false));
@@ -325,10 +334,12 @@ class StiCubit extends Cubit<StiState> {
     final ConsumerHealthConsentRepository? consent = _healthConsent;
     if (consent != null && !(await consent.collectConsent()).isCurrent) {
       if (!isClosed) {
-        emit(state.copyWith(
-          homeVerifyStage: HomeVerifyStage.connect,
-          needsHealthConsent: true,
-        ));
+        emit(
+          state.copyWith(
+            homeVerifyStage: HomeVerifyStage.connect,
+            needsHealthConsent: true,
+          ),
+        );
       }
       return;
     }
@@ -341,18 +352,22 @@ class StiCubit extends Cubit<StiState> {
     if (importer == null) {
       // Demo / tests: the illustrative timed parse (unchanged behavior).
       _parseTimer?.cancel();
-      emit(state.copyWith(
-        homeVerifyStage: HomeVerifyStage.parsing,
-        uploadedReportFile: name,
-      ));
+      emit(
+        state.copyWith(
+          homeVerifyStage: HomeVerifyStage.parsing,
+          uploadedReportFile: name,
+        ),
+      );
       _parseTimer = _startTimer(stiParseDelay, _finishParse);
       return;
     }
     // Device: pick a real document (FHIR export or a photo) and parse it.
-    emit(state.copyWith(
-      homeVerifyStage: HomeVerifyStage.parsing,
-      uploadedReportFile: name,
-    ));
+    emit(
+      state.copyWith(
+        homeVerifyStage: HomeVerifyStage.parsing,
+        uploadedReportFile: name,
+      ),
+    );
     final List<StiTestResult> results = await importer.pickAndImport(source);
     if (isClosed) {
       return;
@@ -369,10 +384,12 @@ class StiCubit extends Cubit<StiState> {
       );
     }
     emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
-    unawaited(_ledger?.record(AuditEventType.healthDataRead, <String, Object?>{
-      'panels': results.length,
-      'source': 'document',
-    }));
+    unawaited(
+      _ledger?.record(AuditEventType.healthDataRead, <String, Object?>{
+        'panels': results.length,
+        'source': 'document',
+      }),
+    );
   }
 
   /// After 1600 ms (only if still parsing) merges the document into every
@@ -404,11 +421,9 @@ class StiCubit extends Cubit<StiState> {
 
   // ── Testing appointment (spec 05 §4.3) ─────────────────────────────────
 
-  void appointmentStartEdit() =>
-      emit(state.copyWith(appointmentEdit: true));
+  void appointmentStartEdit() => emit(state.copyWith(appointmentEdit: true));
 
-  void appointmentCancelEdit() =>
-      emit(state.copyWith(appointmentEdit: false));
+  void appointmentCancelEdit() => emit(state.copyWith(appointmentEdit: false));
 
   /// Requires both fields; formats the date as e.g. "Mon, Jul 8".
   void appointmentSave({required final String place, final DateTime? date}) {

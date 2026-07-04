@@ -49,9 +49,7 @@ class SyActions {
   });
 
   factory SyActions.of(final BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<SyActionsScope>()
-          ?.actions ??
+      context.dependOnInheritedWidgetOfExactType<SyActionsScope>()?.actions ??
       const SyActions();
 
   static void _noop(final BuildContext context) {}
@@ -106,7 +104,9 @@ class SyActions {
 /// Provides [SyActions] to the tree.
 class SyActionsScope extends InheritedWidget {
   const SyActionsScope({
-    required this.actions, required super.child, super.key,
+    required this.actions,
+    required super.child,
+    super.key,
   });
 
   final SyActions actions;

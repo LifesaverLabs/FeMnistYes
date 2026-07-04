@@ -46,21 +46,24 @@ void main() {
     expect(loaded.pairedAt, partner.pairedAt);
   });
 
-  test('save overwrites a previous record (re-pair to a new partner)', () async {
-    await repo.save(partner);
-    final DurablePairedPartner other = DurablePairedPartner(
-      partnerId: 'partner-device-2',
-      name: 'Sam',
-      publicKey: 'pk2',
-      signingPublicKeyBase64: 'spk2',
-      sharedSecretRef: 'saferyes_session_key_partner-device-2',
-      pairedAt: DateTime.utc(2026, 8, 1),
-    );
-    await repo.save(other);
-    final DurablePairedPartner? loaded = await repo.load();
-    expect(loaded!.partnerId, 'partner-device-2');
-    expect(loaded.name, 'Sam');
-  });
+  test(
+    'save overwrites a previous record (re-pair to a new partner)',
+    () async {
+      await repo.save(partner);
+      final DurablePairedPartner other = DurablePairedPartner(
+        partnerId: 'partner-device-2',
+        name: 'Sam',
+        publicKey: 'pk2',
+        signingPublicKeyBase64: 'spk2',
+        sharedSecretRef: 'saferyes_session_key_partner-device-2',
+        pairedAt: DateTime.utc(2026, 8),
+      );
+      await repo.save(other);
+      final DurablePairedPartner? loaded = await repo.load();
+      expect(loaded!.partnerId, 'partner-device-2');
+      expect(loaded.name, 'Sam');
+    },
+  );
 
   test('clear drops the record so load is null again (unlink)', () async {
     await repo.save(partner);

@@ -31,10 +31,9 @@ void main() {
   });
 
   test('first record chains from the genesis hash', () async {
-    final rec = await ledger.record(
-      AuditEventType.sessionStarted,
-      {'kind': 'Quick start'},
-    );
+    final rec = await ledger.record(AuditEventType.sessionStarted, {
+      'kind': 'Quick start',
+    });
     expect(rec.seq, 0);
     expect(rec.prevHash, AuditLedger.genesisHash);
     expect(rec.hash, hasLength(64));
@@ -130,10 +129,7 @@ void main() {
   });
 
   test('round-trips through JSON', () async {
-    final rec = await ledger.record(
-      AuditEventType.clipAccessed,
-      {'plays': 1},
-    );
+    final rec = await ledger.record(AuditEventType.clipAccessed, {'plays': 1});
     final restored = AuditRecord.fromJson(
       jsonDecode(jsonEncode(rec.toJson())) as Map<String, Object?>,
     );

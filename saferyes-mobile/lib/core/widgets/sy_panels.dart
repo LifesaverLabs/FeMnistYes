@@ -7,7 +7,8 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// Advisory / caution panel: gold tint with a leading icon and warm text.
 class SyAdvisoryPanel extends StatelessWidget {
   const SyAdvisoryPanel({
-    required this.text, super.key,
+    required this.text,
+    super.key,
     this.icon,
     this.background = SyColors.goldTint,
     this.textColor = SyColors.goldTextMuted,
@@ -60,7 +61,8 @@ class SyAdvisoryPanel extends StatelessWidget {
 /// on-device/encryption guarantees.
 class SyPrivacyPanel extends StatelessWidget {
   const SyPrivacyPanel({
-    required this.text, super.key,
+    required this.text,
+    super.key,
     this.icon,
     this.title,
     this.radius = 16,
@@ -73,48 +75,48 @@ class SyPrivacyPanel extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: SyColors.darkGreen2,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 19, color: SyColors.darkGreenText),
-            const SizedBox(width: 10),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (title != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(
-                      title!,
-                      style: const TextStyle(
-                        fontFamily: 'Albert Sans',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: SyColors.darkGreen2,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: 19, color: SyColors.darkGreenText),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Text(
+                    title!,
+                    style: const TextStyle(
+                      fontFamily: 'Albert Sans',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
                     ),
                   ),
-                Text(
-                  text,
-                  style: const TextStyle(
-                    fontFamily: 'Albert Sans',
-                    fontSize: 12,
-                    color: SyColors.darkGreenText,
-                    height: 1.5,
-                  ),
                 ),
-              ],
-            ),
+              Text(
+                text,
+                style: const TextStyle(
+                  fontFamily: 'Albert Sans',
+                  fontSize: 12,
+                  color: SyColors.darkGreenText,
+                  height: 1.5,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }

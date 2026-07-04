@@ -74,7 +74,8 @@ void main() {
   });
 }
 
-Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 10));
+Future<void> _settle() =>
+    Future<void>.delayed(const Duration(milliseconds: 10));
 
 class _FakeForeground implements SessionForegroundService {
   int started = 0;
@@ -97,14 +98,14 @@ class _FakeListening implements ListeningService {
   bool _listening = false;
 
   void emit(final SafewordKind kind) => _controller.add(
-        SafewordDetection(
-          kind: kind,
-          speaker: Speaker.you,
-          phrase: kind.name,
-          confidence: 1,
-          at: DateTime(2026, 7, 4),
-        ),
-      );
+    SafewordDetection(
+      kind: kind,
+      speaker: Speaker.you,
+      phrase: kind.name,
+      confidence: 1,
+      at: DateTime(2026, 7, 4),
+    ),
+  );
 
   @override
   Future<void> configure({

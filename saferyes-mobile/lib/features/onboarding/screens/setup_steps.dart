@@ -160,11 +160,14 @@ class _ConsentRow extends StatelessWidget {
                 TextSpan(
                   style: base,
                   children: [
-                    const TextSpan(text: 'I agree that if a safeword drops the night to '),
+                    const TextSpan(
+                      text: 'I agree that if a safeword drops the night to ',
+                    ),
                     TextSpan(text: 'yellow or red', style: bold),
                     const TextSpan(text: ', '),
                     TextSpan(
-                      text: 'conflict-recording audio is sealed and signed by both phones',
+                      text:
+                          'conflict-recording audio is sealed and signed by both phones',
                       style: bold,
                     ),
                     const TextSpan(
@@ -225,7 +228,8 @@ class PermsStep extends StatelessWidget {
               _PermRow(
                 icon: Symbols.bluetooth,
                 title: 'Bluetooth',
-                sub: 'To pair with your partner’s phone and a Bystander button.',
+                sub:
+                    'To pair with your partner’s phone and a Bystander button.',
                 granted: cubit.state.permissionBluetooth,
                 onTap: cubit.grantBluetooth,
                 divider: true,
@@ -355,7 +359,7 @@ class LockStep extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(26, 26, 26, 30),
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        ObTitle(l10n.kLockTitle, size: 26, align: TextAlign.center),
+        ObTitle(l10n.kLockTitle, align: TextAlign.center),
         const SizedBox(height: 8),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 6),
@@ -413,7 +417,18 @@ class _Keypad extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     const List<String> keys = <String>[
-      '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del',
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '',
+      '0',
+      'del',
     ];
     return SizedBox(
       width: 68 * 3 + 12 * 2,
@@ -437,7 +452,11 @@ class _Keypad extends StatelessWidget {
                         ),
                         alignment: Alignment.center,
                         child: k == 'del'
-                            ? const Icon(Symbols.backspace, size: 23, color: SyColors.ink)
+                            ? const Icon(
+                                Symbols.backspace,
+                                size: 23,
+                                color: SyColors.ink,
+                              )
                             : Text(
                                 k,
                                 style: const TextStyle(
@@ -480,7 +499,11 @@ class _BiometricRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Symbols.familiar_face_and_zone, size: 24, color: SyColors.sage),
+          const Icon(
+            Symbols.familiar_face_and_zone,
+            size: 24,
+            color: SyColors.sage,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -635,12 +658,17 @@ class _WordGroup extends StatelessWidget {
               onTap: () => onTap(w),
               behavior: HitTestBehavior.opaque,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: w == selected ? selectedBg : Colors.white,
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(
-                    color: w == selected ? selectedBorder : ObPalette.fieldBorder,
+                    color: w == selected
+                        ? selectedBorder
+                        : ObPalette.fieldBorder,
                     width: 1.5,
                   ),
                 ),

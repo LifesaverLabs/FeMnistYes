@@ -16,9 +16,7 @@ import 'package:saferyes/data/services/dispatch/location_provider.dart';
 /// `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` permissions are already
 /// declared (MANDATORY_INTEGRATION_SETUP), so no manifest change is needed.
 class GeolocatorLocationProvider implements LocationProvider {
-  const GeolocatorLocationProvider({
-    this.timeout = const Duration(seconds: 8),
-  });
+  const GeolocatorLocationProvider({this.timeout = const Duration(seconds: 8)});
 
   /// How long to wait for a fresh high-accuracy fix before falling back to the
   /// last known position. Kept short so an SOS never stalls on GPS.
@@ -39,9 +37,7 @@ class GeolocatorLocationProvider implements LocationProvider {
         return _lastKnown();
       }
       final Position position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.best,
-        ),
+        locationSettings: const LocationSettings(),
       ).timeout(timeout);
       return _toFix(position);
     } on Object {

@@ -51,7 +51,12 @@ class _Pick extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           alignment: Alignment.center,
-          child: const Icon(Symbols.account_circle, size: 28, color: SyColors.sage, fill: 1),
+          child: const Icon(
+            Symbols.account_circle,
+            size: 28,
+            color: SyColors.sage,
+            fill: 1,
+          ),
         ),
         const SizedBox(height: 14),
         ObTitle(l10n.kAcctPickTitle),
@@ -175,7 +180,9 @@ class _ProviderButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(16),
-        border: border ? Border.all(color: const Color(0xFFE1E5DB), width: 1.5) : null,
+        border: border
+            ? Border.all(color: const Color(0xFFE1E5DB), width: 1.5)
+            : null,
         boxShadow: border ? const [SyColors.cardShadow] : null,
       ),
       child: Row(
@@ -269,7 +276,8 @@ class _TermsRow extends StatelessWidget {
                     TextSpan(
                       text: 'Privacy Policy',
                       style: linkStyle,
-                      recognizer: (TapGestureRecognizer()..onTap = onOpenPrivacy),
+                      recognizer: (TapGestureRecognizer()
+                        ..onTap = onOpenPrivacy),
                     ),
                     const TextSpan(text: '.'),
                   ],
@@ -363,10 +371,7 @@ class _FieldLabel extends StatelessWidget {
   @override
   Widget build(final BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 7),
-    child: Text(
-      text.toUpperCase(),
-      style: SyType.overline(),
-    ),
+    child: Text(text.toUpperCase(), style: SyType.overline()),
   );
 }
 

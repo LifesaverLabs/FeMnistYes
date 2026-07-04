@@ -40,7 +40,11 @@ class GroundRulesScreen extends StatelessWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
           child: switch (state.view) {
-            GroundRulesView.edit => _Edit(cubit: cubit, state: state, onClose: close),
+            GroundRulesView.edit => _Edit(
+              cubit: cubit,
+              state: state,
+              onClose: close,
+            ),
             GroundRulesView.sent => _Sent(onClose: close),
             GroundRulesView.infoChoking => _Info(
               onBack: cubit.infoBack,
@@ -48,9 +52,18 @@ class GroundRulesScreen extends StatelessWidget {
               title: l10n.groundRulesInfoChokingTitle,
               lede: l10n.groundRulesInfoChokingLede,
               reasons: [
-                (l10n.groundRulesInfoChokingReason1Title, l10n.groundRulesInfoChokingReason1Body),
-                (l10n.groundRulesInfoChokingReason2Title, l10n.groundRulesInfoChokingReason2Body),
-                (l10n.groundRulesInfoChokingReason3Title, l10n.groundRulesInfoChokingReason3Body),
+                (
+                  l10n.groundRulesInfoChokingReason1Title,
+                  l10n.groundRulesInfoChokingReason1Body,
+                ),
+                (
+                  l10n.groundRulesInfoChokingReason2Title,
+                  l10n.groundRulesInfoChokingReason2Body,
+                ),
+                (
+                  l10n.groundRulesInfoChokingReason3Title,
+                  l10n.groundRulesInfoChokingReason3Body,
+                ),
               ],
               footnote: l10n.groundRulesInfoChokingFootnote,
               addCta: l10n.groundRulesInfoChokingAddCta,
@@ -61,9 +74,18 @@ class GroundRulesScreen extends StatelessWidget {
               title: l10n.groundRulesInfoAnalTitle,
               lede: l10n.groundRulesInfoAnalLede,
               reasons: [
-                (l10n.groundRulesInfoAnalReason1Title, l10n.groundRulesInfoAnalReason1Body),
-                (l10n.groundRulesInfoAnalReason2Title, l10n.groundRulesInfoAnalReason2Body),
-                (l10n.groundRulesInfoAnalReason3Title, l10n.groundRulesInfoAnalReason3Body),
+                (
+                  l10n.groundRulesInfoAnalReason1Title,
+                  l10n.groundRulesInfoAnalReason1Body,
+                ),
+                (
+                  l10n.groundRulesInfoAnalReason2Title,
+                  l10n.groundRulesInfoAnalReason2Body,
+                ),
+                (
+                  l10n.groundRulesInfoAnalReason3Title,
+                  l10n.groundRulesInfoAnalReason3Body,
+                ),
               ],
               footnote: l10n.groundRulesInfoAnalFootnote,
               addCta: l10n.groundRulesInfoAnalAddCta,
@@ -82,19 +104,23 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onBack,
-      behavior: HitTestBehavior.opaque,
-      child: const Align(
-        alignment: Alignment.centerLeft,
-        child: Icon(Symbols.arrow_back, size: 24, color: SyColors.ink),
-      ),
-    );
+    onTap: onBack,
+    behavior: HitTestBehavior.opaque,
+    child: const Align(
+      alignment: Alignment.centerLeft,
+      child: Icon(Symbols.arrow_back, size: 24, color: SyColors.ink),
+    ),
+  );
 }
 
 // ── Edit view (spec 03 §1.1) ───────────────────────────────────────────────
 
 class _Edit extends StatefulWidget {
-  const _Edit({required this.cubit, required this.state, required this.onClose});
+  const _Edit({
+    required this.cubit,
+    required this.state,
+    required this.onClose,
+  });
 
   final GroundRulesCubit cubit;
   final GroundRulesState state;
@@ -123,14 +149,23 @@ class _EditState extends State<_Edit> {
       children: [
         _TopBar(onBack: widget.onClose),
         const SizedBox(height: 12),
-        Text(l10n.groundRulesTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
+        Text(
+          l10n.groundRulesTitle,
+          style: SyType.screenTitle.copyWith(fontSize: 26),
+        ),
         const SizedBox(height: 8),
-        Text(l10n.groundRulesSubtitle, style: SyType.body.copyWith(height: 1.5)),
+        Text(
+          l10n.groundRulesSubtitle,
+          style: SyType.body.copyWith(height: 1.5),
+        ),
         const SizedBox(height: 18),
         for (int i = 0; i < state.rules.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: _RuleRow(text: state.rules[i], onDelete: () => cubit.deleteRule(i)),
+            child: _RuleRow(
+              text: state.rules[i],
+              onDelete: () => cubit.deleteRule(i),
+            ),
           ),
         const SizedBox(height: 6),
         Row(
@@ -143,8 +178,14 @@ class _EditState extends State<_Edit> {
                   hintText: l10n.groundRulesAddPlaceholder,
                   filled: true,
                   fillColor: SyColors.card,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: SyColors.divider)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: SyColors.divider)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: SyColors.divider),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: SyColors.divider),
+                  ),
                 ),
               ),
             ),
@@ -158,7 +199,10 @@ class _EditState extends State<_Edit> {
               child: Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(color: SyColors.sage, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(
+                  color: SyColors.sage,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: const Icon(Symbols.add, color: Colors.white),
               ),
             ),
@@ -171,15 +215,33 @@ class _EditState extends State<_Edit> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _SuggestionChip(label: l10n.groundRulesSuggestChoking, onTap: cubit.openChokingInfo),
-            _SuggestionChip(label: l10n.groundRulesSuggestAnal, onTap: cubit.openAnalInfo),
-            _SuggestionChip(label: l10n.groundRulesSuggestPhones, onTap: () => cubit.tapSuggestion(groundRulesSuggestPhones)),
-            _SuggestionChip(label: l10n.groundRulesSuggestPhotos, onTap: () => cubit.tapSuggestion(groundRulesSuggestPhotos)),
-            _SuggestionChip(label: l10n.groundRulesSuggestSober, onTap: () => cubit.tapSuggestion(groundRulesSuggestSober)),
+            _SuggestionChip(
+              label: l10n.groundRulesSuggestChoking,
+              onTap: cubit.openChokingInfo,
+            ),
+            _SuggestionChip(
+              label: l10n.groundRulesSuggestAnal,
+              onTap: cubit.openAnalInfo,
+            ),
+            _SuggestionChip(
+              label: l10n.groundRulesSuggestPhones,
+              onTap: () => cubit.tapSuggestion(groundRulesSuggestPhones),
+            ),
+            _SuggestionChip(
+              label: l10n.groundRulesSuggestPhotos,
+              onTap: () => cubit.tapSuggestion(groundRulesSuggestPhotos),
+            ),
+            _SuggestionChip(
+              label: l10n.groundRulesSuggestSober,
+              onTap: () => cubit.tapSuggestion(groundRulesSuggestSober),
+            ),
           ],
         ),
         const SizedBox(height: 14),
-        Text(l10n.groundRulesTipLine, style: SyType.caption.copyWith(fontSize: 12, height: 1.45)),
+        Text(
+          l10n.groundRulesTipLine,
+          style: SyType.caption.copyWith(fontSize: 12, height: 1.45),
+        ),
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.hasUnsentChanges ? cubit.send : null,
@@ -198,26 +260,31 @@ class _RuleRow extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
-      decoration: BoxDecoration(
-        color: SyColors.card,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [SyColors.cardShadow],
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text(text, style: SyType.body.copyWith(fontSize: 14, color: SyColors.ink))),
-          GestureDetector(
-            onTap: onDelete,
-            behavior: HitTestBehavior.opaque,
-            child: const Padding(
-              padding: EdgeInsets.all(6),
-              child: Icon(Symbols.close, size: 20, color: SyColors.mutedLight),
-            ),
+    padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+    decoration: BoxDecoration(
+      color: SyColors.card,
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: const [SyColors.cardShadow],
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: SyType.body.copyWith(fontSize: 14, color: SyColors.ink),
           ),
-        ],
-      ),
-    );
+        ),
+        GestureDetector(
+          onTap: onDelete,
+          behavior: HitTestBehavior.opaque,
+          child: const Padding(
+            padding: EdgeInsets.all(6),
+            child: Icon(Symbols.close, size: 20, color: SyColors.mutedLight),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _SuggestionChip extends StatelessWidget {
@@ -228,20 +295,25 @@ class _SuggestionChip extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          color: SyColors.sageTint,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          '+ $label',
-          style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: SyColors.sageTint,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        '+ $label',
+        style: const TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: SyColors.sage,
         ),
       ),
-    );
+    ),
+  );
 }
 
 // ── Sent view (spec 03 §1.2) ───────────────────────────────────────────────
@@ -262,15 +334,31 @@ class _Sent extends StatelessWidget {
           child: Container(
             width: 72,
             height: 72,
-            decoration: const BoxDecoration(color: SyColors.sageTint, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: SyColors.sageTint,
+              shape: BoxShape.circle,
+            ),
             alignment: Alignment.center,
-            child: const Icon(Symbols.mark_email_read, size: 34, color: SyColors.sage, fill: 1),
+            child: const Icon(
+              Symbols.mark_email_read,
+              size: 34,
+              color: SyColors.sage,
+              fill: 1,
+            ),
           ),
         ),
         const SizedBox(height: 16),
-        Text(l10n.groundRulesSentTitle, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(
+          l10n.groundRulesSentTitle,
+          textAlign: TextAlign.center,
+          style: SyType.screenTitle.copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 10),
-        Text(l10n.groundRulesSentBody, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
+        Text(
+          l10n.groundRulesSentBody,
+          textAlign: TextAlign.center,
+          style: SyType.body.copyWith(height: 1.5),
+        ),
         const SizedBox(height: 24),
         // The partner confirms on their own phone; that acceptance arrives over
         // the couple-sync channel and drives GroundRulesCubit.partnerConfirm —
@@ -279,7 +367,12 @@ class _Sent extends StatelessWidget {
           onPressed: onClose,
           child: Text(
             l10n.groundRulesSentCloseCta,
-            style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.muted),
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: SyColors.muted,
+            ),
           ),
         ),
       ],
@@ -310,29 +403,43 @@ class _Info extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _TopBar(onBack: onBack),
-        const SizedBox(height: 12),
-        Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
-        const SizedBox(height: 10),
-        Text(lede, style: SyType.body.copyWith(height: 1.5)),
-        const SizedBox(height: 16),
-        for (final (rTitle, rBody) in reasons)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(rTitle, style: const TextStyle(fontFamily: SyType.sans, fontSize: 15, fontWeight: FontWeight.w700, color: SyColors.ink)),
-                const SizedBox(height: 4),
-                Text(rBody, style: SyType.body.copyWith(fontSize: 13.5, height: 1.5)),
-              ],
-            ),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _TopBar(onBack: onBack),
+      const SizedBox(height: 12),
+      Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
+      const SizedBox(height: 10),
+      Text(lede, style: SyType.body.copyWith(height: 1.5)),
+      const SizedBox(height: 16),
+      for (final (rTitle, rBody) in reasons)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                rTitle,
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: SyColors.ink,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                rBody,
+                style: SyType.body.copyWith(fontSize: 13.5, height: 1.5),
+              ),
+            ],
           ),
-        Text(footnote, style: SyType.caption.copyWith(fontSize: 12.5, height: 1.5)),
-        const SizedBox(height: 20),
-        FilledButton(onPressed: onAdd, child: Text(addCta)),
-      ],
-    );
+        ),
+      Text(
+        footnote,
+        style: SyType.caption.copyWith(fontSize: 12.5, height: 1.5),
+      ),
+      const SizedBox(height: 20),
+      FilledButton(onPressed: onAdd, child: Text(addCta)),
+    ],
+  );
 }

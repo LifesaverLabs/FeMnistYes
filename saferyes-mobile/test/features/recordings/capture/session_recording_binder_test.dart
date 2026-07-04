@@ -41,52 +41,55 @@ Future<void> pump([final int turns = 4]) async {
 }
 
 void main() {
-  test('binds session lifecycle + safewords (local and partner) to the sink', () async {
-    final session = SessionCubit(
-      clock: FixedClock(DateTime(2026, 7, 3)),
-      tickerEnabled: false,
-      listening: SimulatedListeningService(),
-    );
-    final sink = _FakeSink();
-    var counter = 0;
-    final binder = SessionRecordingBinder(
-      session: session,
-      sink: sink,
-      newSessionId: () => 'sess${counter++}',
-    );
-    addTearDown(() async {
-      await binder.dispose();
-      await session.close();
-    });
+  test(
+    'binds session lifecycle + safewords (local and partner) to the sink',
+    () async {
+      final session = SessionCubit(
+        clock: FixedClock(DateTime(2026, 7, 3)),
+        tickerEnabled: false,
+        listening: SimulatedListeningService(),
+      );
+      final sink = _FakeSink();
+      var counter = 0;
+      final binder = SessionRecordingBinder(
+        session: session,
+        sink: sink,
+        newSessionId: () => 'sess${counter++}',
+      );
+      addTearDown(() async {
+        await binder.dispose();
+        await session.close();
+      });
 
-    // Session starts → buffering starts.
-    session.startQuick();
-    await pump();
-    expect(sink.starts, 1);
-    expect(sink.safewords, isEmpty);
+      // Session starts → buffering starts.
+      session.startQuick();
+      await pump();
+      expect(sink.starts, 1);
+      expect(sink.safewords, isEmpty);
 
-    // A local yellow safeword seals.
-    session.speakYellow(Speaker.you);
-    await pump();
-    expect(sink.safewords, hasLength(1));
-    expect(sink.safewords.single.$1, RecordingTrigger.yellow);
-    expect(sink.safewords.single.$2, 'sess0');
+      // A local yellow safeword seals.
+      session.speakYellow(Speaker.you);
+      await pump();
+      expect(sink.safewords, hasLength(1));
+      expect(sink.safewords.single.$1, RecordingTrigger.yellow);
+      expect(sink.safewords.single.$2, 'sess0');
 
-    // A green never seals.
-    session.speakGo(Speaker.you);
-    await pump();
-    expect(sink.safewords, hasLength(1));
+      // A green never seals.
+      session.speakGo(Speaker.you);
+      await pump();
+      expect(sink.safewords, hasLength(1));
 
-    // A PARTNER's safeword (synced in) also seals on this phone.
-    session.applyRemoteSafeword(SafewordKind.red);
-    await pump();
-    expect(sink.safewords, hasLength(2));
-    expect(sink.safewords.last.$1, RecordingTrigger.red);
-    expect(sink.safewords.last.$2, 'sess0');
+      // A PARTNER's safeword (synced in) also seals on this phone.
+      session.applyRemoteSafeword(SafewordKind.red);
+      await pump();
+      expect(sink.safewords, hasLength(2));
+      expect(sink.safewords.last.$1, RecordingTrigger.red);
+      expect(sink.safewords.last.$2, 'sess0');
 
-    // Session ends → buffer discarded.
-    session.endSession();
-    await pump();
-    expect(sink.ends, 1);
-  });
+      // Session ends → buffer discarded.
+      session.endSession();
+      await pump();
+      expect(sink.ends, 1);
+    },
+  );
 }

@@ -59,8 +59,7 @@ abstract class StateSyncHandler<S> implements FeatureSyncHandler {
       return null;
     }
     final sorted = Map<String, Object?>.fromEntries(
-      map.entries.toList()
-        ..sort((final a, final b) => a.key.compareTo(b.key)),
+      map.entries.toList()..sort((final a, final b) => a.key.compareTo(b.key)),
     );
     return jsonEncode(sorted);
   }

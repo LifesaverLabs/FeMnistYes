@@ -1,8 +1,9 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-import 'package:url_launcher/url_launcher.dart';
-
 import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
+import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart'
+    show StubDispatchService;
+import 'package:url_launcher/url_launcher.dart';
 
 /// Launches an external URI (the `tel:` dialer / `sms:` composer). Seam so the
 /// service is unit-testable without the `url_launcher` platform channel.
@@ -58,8 +59,9 @@ class PlatformDispatchService implements DispatchService {
 
   @override
   Future<DispatchResult> sendText911(final DispatchLocation? location) {
-    final String body = (location ?? const DispatchLocation(label: 'My location'))
-        .toEmergencyText();
+    final String body =
+        (location ?? const DispatchLocation(label: 'My location'))
+            .toEmergencyText();
     return _launchUri(
       Uri.parse('sms:911?body=${Uri.encodeComponent(body)}'),
       onError: 'could not open the messages composer',

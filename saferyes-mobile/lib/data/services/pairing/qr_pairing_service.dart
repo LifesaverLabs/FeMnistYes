@@ -65,7 +65,10 @@ class QrPairingService {
     if (existing != null) {
       return existing;
     }
-    final List<int> bytes = List<int>.generate(16, (final _) => _random.nextInt(256));
+    final List<int> bytes = List<int>.generate(
+      16,
+      (final _) => _random.nextInt(256),
+    );
     final String id = base64UrlEncode(bytes);
     await _store.write(storageKeyDeviceId, id);
     return id;

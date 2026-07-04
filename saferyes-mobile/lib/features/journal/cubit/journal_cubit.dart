@@ -116,9 +116,8 @@ class JournalCubit extends Cubit<JournalState> {
 
   /// A partner row's delete button opens the confirm sheet with the
   /// acknowledgement reset.
-  void requestDelete(final String name) => emit(
-    state.copyWith(confirmPartner: name, deleteAcknowledged: false),
-  );
+  void requestDelete(final String name) =>
+      emit(state.copyWith(confirmPartner: name, deleteAcknowledged: false));
 
   /// Closes the confirm sheet and resets the acknowledgement.
   void cancelDelete() =>

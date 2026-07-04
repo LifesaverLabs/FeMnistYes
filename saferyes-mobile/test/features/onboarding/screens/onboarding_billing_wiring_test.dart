@@ -3,13 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
+import 'package:saferyes/features/onboarding/screens/onboarding_host.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
-import 'package:saferyes/features/onboarding/screens/onboarding_host.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Wires OnboardingHost over a real PartnershipCubit and checks the trial-gate
@@ -40,10 +39,10 @@ class _Harness {
       BlocProvider<IdentityCubit>.value(value: identity),
       BlocProvider<PartnershipCubit>.value(value: partnership),
     ],
-    child: MaterialApp(
+    child: const MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const OnboardingHost(),
+      home: OnboardingHost(),
     ),
   );
 

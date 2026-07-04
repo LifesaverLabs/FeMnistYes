@@ -1,6 +1,10 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:meta/meta.dart';
+import 'package:saferyes/data/services/dispatch/dispatch_service.dart'
+    show DispatchLocation, DispatchService;
+import 'package:saferyes/features/safety/cubit/safety_cubit.dart'
+    show SafetyCubit;
 
 /// A captured GPS fix — the device's real physical position, independent of
 /// any network routing (a VPN reroutes packets, not the on-device GNSS fix, so

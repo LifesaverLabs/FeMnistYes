@@ -39,23 +39,26 @@ void main() {
     await cubit.close();
   });
 
-  test('finish persists completion; a later instance skips onboarding', () async {
-    final OnboardingCubit first = build();
-    await _settle();
-    first.finish();
-    expect(first.state.completed, isTrue);
-    expect(first.state.onboard, isFalse);
-    await _settle();
-    await first.close();
+  test(
+    'finish persists completion; a later instance skips onboarding',
+    () async {
+      final OnboardingCubit first = build();
+      await _settle();
+      first.finish();
+      expect(first.state.completed, isTrue);
+      expect(first.state.onboard, isFalse);
+      await _settle();
+      await first.close();
 
-    // A fresh instance over the same store hydrates as already-completed.
-    final OnboardingCubit second = build();
-    await _settle();
-    expect(second.state.hydrated, isTrue);
-    expect(second.state.completed, isTrue);
-    expect(second.state.onboard, isFalse);
-    await second.close();
-  });
+      // A fresh instance over the same store hydrates as already-completed.
+      final OnboardingCubit second = build();
+      await _settle();
+      expect(second.state.hydrated, isTrue);
+      expect(second.state.completed, isTrue);
+      expect(second.state.onboard, isFalse);
+      await second.close();
+    },
+  );
 
   test('sign-out clears completion so onboarding shows again', () async {
     final OnboardingCubit first = build();
@@ -101,17 +104,20 @@ void main() {
     await cubit.close();
   });
 
-  test('resumeToPairStep returns to the pair step (cancelled pairing)', () async {
-    final OnboardingCubit cubit = build();
-    await _settle();
-    cubit.pairQr();
-    cubit.resumeToPairStep();
-    expect(cubit.state.onboard, isTrue);
-    expect(cubit.state.step, OnboardingStep.pair);
-    expect(cubit.state.pairSubStep, PairSubStep.ask);
-    expect(cubit.state.resumeAfterPairing, isFalse);
-    await cubit.close();
-  });
+  test(
+    'resumeToPairStep returns to the pair step (cancelled pairing)',
+    () async {
+      final OnboardingCubit cubit = build();
+      await _settle();
+      cubit.pairQr();
+      cubit.resumeToPairStep();
+      expect(cubit.state.onboard, isTrue);
+      expect(cubit.state.step, OnboardingStep.pair);
+      expect(cubit.state.pairSubStep, PairSubStep.ask);
+      expect(cubit.state.resumeAfterPairing, isFalse);
+      await cubit.close();
+    },
+  );
 }
 
 final DateTime _now = DateTime(2026, 7, 4);

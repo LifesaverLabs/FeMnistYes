@@ -11,8 +11,11 @@ void main() {
     blocTest<CheckInCubit, CheckInState>(
       'startStandard opens at step 1 with fresh sobriety cards',
       build: CheckInCubit.new,
-      seed: () =>
-          const CheckInState(soberYou: true, soberPartner: true, standardStep: 3),
+      seed: () => const CheckInState(
+        soberYou: true,
+        soberPartner: true,
+        standardStep: 3,
+      ),
       act: (final cubit) => cubit.startStandard(),
       verify: (final cubit) {
         final s = cubit.state;

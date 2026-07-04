@@ -168,16 +168,18 @@ void main() {
       ),
     );
 
-    test('provider sign-in without agreement nudges and does not call auth',
-        () async {
-      final _FakeAuthService auth = fakeAuth();
-      final OnboardingCubit c = build(auth: auth);
-      await c.accountApple();
-      expect(c.state.termsNudge, isTrue);
-      expect(c.state.accountStep, OnboardingAccountStep.pick);
-      expect(c.state.accountName, isNull);
-      expect(auth.appleCalls, 0, reason: 'gated before any Apple call');
-    });
+    test(
+      'provider sign-in without agreement nudges and does not call auth',
+      () async {
+        final _FakeAuthService auth = fakeAuth();
+        final OnboardingCubit c = build(auth: auth);
+        await c.accountApple();
+        expect(c.state.termsNudge, isTrue);
+        expect(c.state.accountStep, OnboardingAccountStep.pick);
+        expect(c.state.accountName, isNull);
+        expect(auth.appleCalls, 0, reason: 'gated before any Apple call');
+      },
+    );
 
     test('email open has the same guard', () {
       final OnboardingCubit c = build()..accountEmailOpen();
@@ -208,16 +210,18 @@ void main() {
       expect(c.state.accountStep, OnboardingAccountStep.identity);
     });
 
-    test('a cancelled provider sheet (null user) stays on the account step',
-        () async {
-      // appleUser omitted → the fake returns null (user cancelled).
-      final _FakeAuthService auth = _FakeAuthService();
-      final OnboardingCubit c = build(auth: auth)..toggleTerms();
-      await c.accountApple();
-      expect(auth.appleCalls, 1, reason: 'auth was attempted');
-      expect(c.state.accountStep, OnboardingAccountStep.pick);
-      expect(c.state.accountName, isNull);
-    });
+    test(
+      'a cancelled provider sheet (null user) stays on the account step',
+      () async {
+        // appleUser omitted → the fake returns null (user cancelled).
+        final _FakeAuthService auth = _FakeAuthService();
+        final OnboardingCubit c = build(auth: auth)..toggleTerms();
+        await c.accountApple();
+        expect(auth.appleCalls, 1, reason: 'auth was attempted');
+        expect(c.state.accountStep, OnboardingAccountStep.pick);
+        expect(c.state.accountName, isNull);
+      },
+    );
   });
 
   group(r'email form validation (/.+@.+\..+/)', () {

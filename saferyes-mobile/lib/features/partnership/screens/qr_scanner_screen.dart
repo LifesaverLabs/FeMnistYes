@@ -7,7 +7,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
-import 'package:saferyes/data/services/pairing/qr_pairing_service.dart' show QrPairingService;
+import 'package:saferyes/data/services/pairing/qr_pairing_service.dart'
+    show QrPairingService;
 
 /// Full-screen camera view that scans the partner's pairing QR (spec 06 §1).
 ///
@@ -81,27 +82,27 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            switch (_perm) {
-              _Perm.checking => const Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-              _Perm.denied => const _CameraDenied(),
-              _Perm.granted => MobileScanner(
-                controller: _controller,
-                onDetect: _onDetect,
-              ),
-            },
-            if (_perm == _Perm.granted) const _ScanFrame(),
-            _TopBar(onClose: () => Navigator.of(context).pop()),
-          ],
-        ),
+    backgroundColor: Colors.black,
+    body: SafeArea(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          switch (_perm) {
+            _Perm.checking => const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
+            _Perm.denied => const _CameraDenied(),
+            _Perm.granted => MobileScanner(
+              controller: _controller,
+              onDetect: _onDetect,
+            ),
+          },
+          if (_perm == _Perm.granted) const _ScanFrame(),
+          _TopBar(onClose: () => Navigator.of(context).pop()),
+        ],
       ),
-    );
+    ),
+  );
 }
 
 /// Dimmed backdrop with a clear square viewport and an instruction line.
@@ -110,30 +111,30 @@ class _ScanFrame extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => IgnorePointer(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 240,
-            height: 240,
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.white, width: 3),
-              borderRadius: BorderRadius.circular(24),
-            ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 240,
+          height: 240,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.white, width: 3),
+            borderRadius: BorderRadius.circular(24),
           ),
-          const SizedBox(height: 24),
-          const Text(
-            'Point at your partner’s code',
-            style: TextStyle(
-              fontFamily: SyType.sans,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'Point at your partner’s code',
+          style: TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }
 
 class _TopBar extends StatelessWidget {
@@ -143,16 +144,16 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Align(
-      alignment: Alignment.topLeft,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: IconButton(
-          onPressed: onClose,
-          icon: const Icon(Symbols.close, color: Colors.white, size: 28),
-          tooltip: 'Close',
-        ),
+    alignment: Alignment.topLeft,
+    child: Padding(
+      padding: const EdgeInsets.all(8),
+      child: IconButton(
+        onPressed: onClose,
+        icon: const Icon(Symbols.close, color: Colors.white, size: 28),
+        tooltip: 'Close',
       ),
-    );
+    ),
+  );
 }
 
 class _CameraDenied extends StatelessWidget {
@@ -160,52 +161,52 @@ class _CameraDenied extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Symbols.photo_camera, size: 56, color: Colors.white),
-            const SizedBox(height: 16),
-            const Text(
-              'Camera access is off',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: SyType.serif,
-                fontSize: 22,
-                color: Colors.white,
-              ),
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Symbols.photo_camera, size: 56, color: Colors.white),
+          const SizedBox(height: 16),
+          const Text(
+            'Camera access is off',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: SyType.serif,
+              fontSize: 22,
+              color: Colors.white,
             ),
-            const SizedBox(height: 10),
-            const Text(
-              'Turn on camera access to scan your partner’s pairing code.',
-              textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Turn on camera access to scan your partner’s pairing code.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 14,
+              height: 1.5,
+              color: Colors.white70,
+            ),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: SyColors.sage),
+            onPressed: openAppSettings,
+            child: const Text('Open Settings'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(
+              'Not now',
               style: TextStyle(
                 fontFamily: SyType.sans,
-                fontSize: 14,
-                height: 1.5,
+                fontWeight: FontWeight.w600,
                 color: Colors.white70,
               ),
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: SyColors.sage),
-              onPressed: openAppSettings,
-              child: const Text('Open Settings'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text(
-                'Not now',
-                style: TextStyle(
-                  fontFamily: SyType.sans,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white70,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }

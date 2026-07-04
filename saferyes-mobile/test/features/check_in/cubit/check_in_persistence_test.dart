@@ -21,33 +21,36 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('prepped consent persists across cubit instances via the store', () async {
-    final first = CheckInCubit(store: store);
-    await _settle();
-    first.savePreppedConsent();
-    await _settle();
-    await first.close();
+  test(
+    'prepped consent persists across cubit instances via the store',
+    () async {
+      final first = CheckInCubit(store: store);
+      await _settle();
+      first.savePreppedConsent();
+      await _settle();
+      await first.close();
 
-    // Persisted to the store.
-    expect(await store.getBool('checkIn.preppedConsentSaved'), isTrue);
+      // Persisted to the store.
+      expect(await store.getBool('checkIn.preppedConsentSaved'), isTrue);
 
-    // A fresh cubit hydrates from the store.
-    final second = CheckInCubit(store: store);
-    await _settle();
-    expect(second.state.preppedConsentSaved, isTrue);
+      // A fresh cubit hydrates from the store.
+      final second = CheckInCubit(store: store);
+      await _settle();
+      expect(second.state.preppedConsentSaved, isTrue);
 
-    // Consuming the prep clears the durable flag.
-    second.freshSign();
-    await _settle();
-    expect(await store.getBool('checkIn.preppedConsentSaved'), isFalse);
-    await second.close();
+      // Consuming the prep clears the durable flag.
+      second.freshSign();
+      await _settle();
+      expect(await store.getBool('checkIn.preppedConsentSaved'), isFalse);
+      await second.close();
 
-    // A third cubit hydrates the cleared value.
-    final third = CheckInCubit(store: store);
-    await _settle();
-    expect(third.state.preppedConsentSaved, isFalse);
-    await third.close();
-  });
+      // A third cubit hydrates the cleared value.
+      final third = CheckInCubit(store: store);
+      await _settle();
+      expect(third.state.preppedConsentSaved, isFalse);
+      await third.close();
+    },
+  );
 
   test('notTonight clears the durable flag', () async {
     final cubit = CheckInCubit(store: store);
@@ -69,10 +72,7 @@ void main() {
     cubit.savePreppedConsent();
     expect(cubit.state.preppedConsentSaved, isTrue);
     // Nothing was written.
-    expect(
-      await store.getBool('checkIn.preppedConsentSaved'),
-      isFalse,
-    );
+    expect(await store.getBool('checkIn.preppedConsentSaved'), isFalse);
     await cubit.close();
   });
 }

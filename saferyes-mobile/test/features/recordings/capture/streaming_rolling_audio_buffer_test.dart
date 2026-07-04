@@ -7,8 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/features/recordings/capture/streaming_rolling_audio_buffer.dart';
 
-Uint8List bytes(final int from, final int count) =>
-    Uint8List.fromList(List<int>.generate(count, (final i) => (from + i) % 256));
+Uint8List bytes(final int from, final int count) => Uint8List.fromList(
+  List<int>.generate(count, (final i) => (from + i) % 256),
+);
 
 Future<void> pump([final int turns = 6]) async {
   for (var i = 0; i < turns; i++) {
@@ -32,23 +33,26 @@ void main() {
     }
   });
 
-  test('lead is the pre-seal ring, tail is post-seal — contiguous, no overlap/gap', () async {
-    final buf = make();
-    buf.start();
-    // 20 bytes stream (0..19); ring keeps only the last 10 (10..19).
-    source.add(bytes(0, 20));
-    await pump();
+  test(
+    'lead is the pre-seal ring, tail is post-seal — contiguous, no overlap/gap',
+    () async {
+      final buf = make();
+      buf.start();
+      // 20 bytes stream (0..19); ring keeps only the last 10 (10..19).
+      source.add(bytes(0, 20));
+      await pump();
 
-    final future = buf.sealFrom(tail: const Duration(milliseconds: 8));
-    source.add(bytes(20, 8)); // the 8 tail bytes: 20..27
-    final cap = await future;
+      final future = buf.sealFrom(tail: const Duration(milliseconds: 8));
+      source.add(bytes(20, 8)); // the 8 tail bytes: 20..27
+      final cap = await future;
 
-    // The clip is exactly 10..27 — the safeword's lead-up (pre-seal) joined to
-    // the post-seal tail with no repeated or dropped byte.
-    expect(cap.pcm, equals(List<int>.generate(18, (final i) => 10 + i)));
-    expect(cap.lead, const Duration(milliseconds: 10)); // 10 lead bytes
-    expect(cap.total, const Duration(milliseconds: 18)); // 18 total bytes
-  });
+      // The clip is exactly 10..27 — the safeword's lead-up (pre-seal) joined to
+      // the post-seal tail with no repeated or dropped byte.
+      expect(cap.pcm, equals(List<int>.generate(18, (final i) => 10 + i)));
+      expect(cap.lead, const Duration(milliseconds: 10)); // 10 lead bytes
+      expect(cap.total, const Duration(milliseconds: 18)); // 18 total bytes
+    },
+  );
 
   test('tail reassembles across multiple stream chunks', () async {
     final buf = make();
@@ -62,7 +66,10 @@ void main() {
     source.add(bytes(15, 3)); // 15,16,17 → tail complete at 6 bytes
     final cap = await future;
 
-    expect(cap.pcm, equals(List<int>.generate(16, (final i) => 2 + i))); // 2..17
+    expect(
+      cap.pcm,
+      equals(List<int>.generate(16, (final i) => 2 + i)),
+    ); // 2..17
   });
 
   test('ring never exceeds the window before a seal', () async {
@@ -78,19 +85,24 @@ void main() {
     expect(cap.pcm, equals(List<int>.generate(10, (final i) => 30 + i)));
   });
 
-  test('sealFrom before start throws; a second concurrent seal throws', () async {
-    final buf = make();
-    expect(() => buf.sealFrom(tail: Duration.zero), throwsStateError);
+  test(
+    'sealFrom before start throws; a second concurrent seal throws',
+    () async {
+      final buf = make();
+      expect(() => buf.sealFrom(tail: Duration.zero), throwsStateError);
 
-    buf.start();
-    source.add(bytes(0, 10));
-    await pump();
-    unawaited(buf.sealFrom(tail: const Duration(milliseconds: 50))); // in progress
-    expect(
-      () => buf.sealFrom(tail: const Duration(milliseconds: 10)),
-      throwsStateError,
-    );
-  });
+      buf.start();
+      source.add(bytes(0, 10));
+      await pump();
+      unawaited(
+        buf.sealFrom(tail: const Duration(milliseconds: 50)),
+      ); // in progress
+      expect(
+        () => buf.sealFrom(tail: const Duration(milliseconds: 10)),
+        throwsStateError,
+      );
+    },
+  );
 
   test('discard stops capture and clears the ring', () async {
     final buf = make();

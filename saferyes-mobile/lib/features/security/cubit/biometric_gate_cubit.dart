@@ -131,7 +131,9 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
       return;
     }
     _scanTimer = _timerFactory(kBiometricPinFourthDigitHold, () {
-      if (isClosed || state.phase != BiometricPhase.pin || state.pinDigits < 4) {
+      if (isClosed ||
+          state.phase != BiometricPhase.pin ||
+          state.pinDigits < 4) {
         return;
       }
       emit(state.copyWith(phase: BiometricPhase.success));

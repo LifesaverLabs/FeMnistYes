@@ -40,7 +40,9 @@ class _Harness {
   final CheckInCubit checkIn = CheckInCubit();
   final StiCubit sti = StiCubit();
   final BirthControlCubit birthControl = BirthControlCubit();
-  final JournalCubit journal = JournalCubit(clock: FixedClock(DateTime(2026, 7, 2)));
+  final JournalCubit journal = JournalCubit(
+    clock: FixedClock(DateTime(2026, 7, 2)),
+  );
   final ClosenessCubit closeness = ClosenessCubit();
   final NavCubit nav = NavCubit();
 
@@ -75,7 +77,10 @@ void main() {
 
     expect(find.textContaining('Good evening'), findsOneWidget);
     expect(find.text('Set up with your partner'), findsOneWidget);
-    expect(find.text('Two left — birth control and the STI talk'), findsOneWidget);
+    expect(
+      find.text('Two left — birth control and the STI talk'),
+      findsOneWidget,
+    );
     expect(find.text('Start Safer Yes'), findsOneWidget);
     expect(find.text('How close, lately?'), findsOneWidget);
     expect(find.text('About last night'), findsOneWidget);

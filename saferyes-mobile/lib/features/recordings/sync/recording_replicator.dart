@@ -32,7 +32,10 @@ abstract interface class RecordingReplicator {
 
 /// A recording that arrived from the partner, with its verified ciphertext.
 class ReceivedRecording {
-  const ReceivedRecording({required this.metadata, required this.encryptedBytes});
+  const ReceivedRecording({
+    required this.metadata,
+    required this.encryptedBytes,
+  });
 
   final SealedRecording metadata;
   final Uint8List encryptedBytes;

@@ -3,12 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
+import 'package:saferyes/features/profile/screens/profile_delete_account_screen.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
-
-import 'package:saferyes/features/profile/screens/profile_delete_account_screen.dart';
 
 Widget _host(
   final ProfileCubit profile,

@@ -37,14 +37,14 @@ void main() {
         results: <StiTestResult>[
           StiTestResult(
             panel: StiPanel.hiv,
-            effectiveDate: DateTime.utc(2026, 3, 1),
+            effectiveDate: DateTime.utc(2026, 3),
             interpretation: StiResultInterpretation.negative,
             loincCode: '56888-1',
             source: 'Quest Diagnostics',
           ),
           StiTestResult(
             panel: StiPanel.syph,
-            effectiveDate: DateTime.utc(2026, 3, 1),
+            effectiveDate: DateTime.utc(2026, 3),
             interpretation: StiResultInterpretation.negative,
             loincCode: '20507-0',
             source: 'Quest Diagnostics',
@@ -63,25 +63,29 @@ void main() {
     await cubit.close();
   });
 
-  test('no records platform → falls back to the illustrative demo panels', () async {
-    final StiCubit cubit = StiCubit(health: _FakeHealth(available: false));
-    await cubit.connectHealthRecords();
-    // healthImport() fills the four illustrative panels.
-    expect(cubit.state.panels[StiPanel.hiv], isNotNull);
-    expect(cubit.state.homeVerifyStage, HomeVerifyStage.panel);
-    await cubit.close();
-  });
+  test(
+    'no records platform → falls back to the illustrative demo panels',
+    () async {
+      final StiCubit cubit = StiCubit(health: _FakeHealth());
+      await cubit.connectHealthRecords();
+      // healthImport() fills the four illustrative panels.
+      expect(cubit.state.panels[StiPanel.hiv], isNotNull);
+      expect(cubit.state.homeVerifyStage, HomeVerifyStage.panel);
+      await cubit.close();
+    },
+  );
 
-  test('available but access denied → stays on connect, nothing fabricated', () async {
-    final StiCubit cubit = StiCubit(
-      health: _FakeHealth(available: true, granted: false),
-    );
-    cubit.connectOpen();
-    await cubit.connectHealthRecords();
-    expect(cubit.state.panels, isEmpty);
-    expect(cubit.state.homeVerifyStage, HomeVerifyStage.connect);
-    await cubit.close();
-  });
+  test(
+    'available but access denied → stays on connect, nothing fabricated',
+    () async {
+      final StiCubit cubit = StiCubit(health: _FakeHealth(available: true));
+      cubit.connectOpen();
+      await cubit.connectHealthRecords();
+      expect(cubit.state.panels, isEmpty);
+      expect(cubit.state.homeVerifyStage, HomeVerifyStage.connect);
+      await cubit.close();
+    },
+  );
 
   test('default StiCubit uses the unavailable stub (demo fallback)', () async {
     final StiCubit cubit = StiCubit();

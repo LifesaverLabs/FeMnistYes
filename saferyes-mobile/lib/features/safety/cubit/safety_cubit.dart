@@ -26,9 +26,9 @@ part 'safety_state.dart';
 ///
 /// The SOS actions route through an injected [DispatchService] (the emergency
 /// dispatch / Neighbor 911 seam — spec 06 §2) and append verifiable entries to
-/// an optional [AuditLedger]. Both are optional: [dispatch] defaults to a local
+/// an optional [AuditLedger]. Both are optional: `dispatch` defaults to a local
 /// [StubDispatchService] so existing construction (and `app.dart`) compiles
-/// unchanged, and [ledger] is `null` until a composition root injects one — the
+/// unchanged, and `ledger` is `null` until a composition root injects one — the
 /// same optional-ledger pattern as `SessionRecordingService`.
 class SafetyCubit extends Cubit<SafetyState> {
   SafetyCubit({
@@ -54,7 +54,7 @@ class SafetyCubit extends Cubit<SafetyState> {
   final TrustedContactInviteService _invite;
 
   /// The invite message shared with a prospective trusted contact.
-  /// TODO(product): include the real deep link / invite code once the linking
+  // TODO(product): include the real deep link / invite code once the linking
   /// backend exists.
   static const String _inviteMessage =
       'Be my trusted contact on Safer Yes — if I ever raise an alarm, you’ll get '

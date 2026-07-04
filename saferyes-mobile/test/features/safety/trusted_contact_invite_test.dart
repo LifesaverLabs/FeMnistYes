@@ -47,11 +47,14 @@ void main() {
     await cubit.close();
   });
 
-  test('default cubit uses the no-op service (no send in demo/tests)', () async {
-    final SafetyCubit cubit = SafetyCubit();
-    cubit.trustedContactInvite();
-    await _flush();
-    expect(cubit.state.trustedContactInvited, isTrue);
-    await cubit.close();
-  });
+  test(
+    'default cubit uses the no-op service (no send in demo/tests)',
+    () async {
+      final SafetyCubit cubit = SafetyCubit();
+      cubit.trustedContactInvite();
+      await _flush();
+      expect(cubit.state.trustedContactInvited, isTrue);
+      await cubit.close();
+    },
+  );
 }

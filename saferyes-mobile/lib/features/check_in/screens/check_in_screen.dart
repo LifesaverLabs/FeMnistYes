@@ -59,15 +59,19 @@ class CheckInScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Progress(step: step, total: total, onBack: () {
-                if (step <= 1) {
-                  Navigator.of(context).pop();
-                } else if (_isStandard) {
-                  cubit.standardBack();
-                } else {
-                  cubit.fullBack();
-                }
-              }),
+              _Progress(
+                step: step,
+                total: total,
+                onBack: () {
+                  if (step <= 1) {
+                    Navigator.of(context).pop();
+                  } else if (_isStandard) {
+                    cubit.standardBack();
+                  } else {
+                    cubit.fullBack();
+                  }
+                },
+              ),
               const SizedBox(height: 20),
               Expanded(
                 child: SingleChildScrollView(
@@ -93,7 +97,11 @@ class CheckInScreen extends StatelessWidget {
 }
 
 class _Progress extends StatelessWidget {
-  const _Progress({required this.step, required this.total, required this.onBack});
+  const _Progress({
+    required this.step,
+    required this.total,
+    required this.onBack,
+  });
 
   final int step;
   final int total;
@@ -101,34 +109,38 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Row(
-      children: [
-        GestureDetector(
-          onTap: onBack,
-          behavior: HitTestBehavior.opaque,
-          child: const Icon(Symbols.arrow_back, size: 24, color: SyColors.ink),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: (step.clamp(1, total)) / total,
-              minHeight: 6,
-              backgroundColor: SyColors.sageTint,
-              valueColor: const AlwaysStoppedAnimation(SyColors.sage),
-            ),
+    children: [
+      GestureDetector(
+        onTap: onBack,
+        behavior: HitTestBehavior.opaque,
+        child: const Icon(Symbols.arrow_back, size: 24, color: SyColors.ink),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: (step.clamp(1, total)) / total,
+            minHeight: 6,
+            backgroundColor: SyColors.sageTint,
+            valueColor: const AlwaysStoppedAnimation(SyColors.sage),
           ),
         ),
-        const SizedBox(width: 12),
-        Text('Step ${step.clamp(1, total)} of $total', style: SyType.caption),
-      ],
-    );
+      ),
+      const SizedBox(width: 12),
+      Text('Step ${step.clamp(1, total)} of $total', style: SyType.caption),
+    ],
+  );
 }
 
 // ── Standard steps (spec 02 §3) ────────────────────────────────────────────
 
 class _StandardStep extends StatelessWidget {
-  const _StandardStep({required this.step, required this.cubit, required this.state});
+  const _StandardStep({
+    required this.step,
+    required this.cubit,
+    required this.state,
+  });
 
   final int step;
   final CheckInCubit cubit;
@@ -152,9 +164,15 @@ class _StandardStep extends StatelessWidget {
       case 2:
         return _SimpleStep(title: l10n.standardStep2Title);
       case 3:
-        return _SimpleStep(title: l10n.standardStep3Title, body: l10n.standardStep3Body);
+        return _SimpleStep(
+          title: l10n.standardStep3Title,
+          body: l10n.standardStep3Body,
+        );
       default:
-        return _GreenStep(title: l10n.standardStep4Title, body: l10n.standardStep4Body);
+        return _GreenStep(
+          title: l10n.standardStep4Title,
+          body: l10n.standardStep4Body,
+        );
     }
   }
 }
@@ -162,7 +180,11 @@ class _StandardStep extends StatelessWidget {
 // ── Full steps (spec 02 §4) ────────────────────────────────────────────────
 
 class _FullStep extends StatelessWidget {
-  const _FullStep({required this.step, required this.cubit, required this.state});
+  const _FullStep({
+    required this.step,
+    required this.cubit,
+    required this.state,
+  });
 
   final int step;
   final CheckInCubit cubit;
@@ -188,9 +210,15 @@ class _FullStep extends StatelessWidget {
       case 4:
         return _SimpleStep(title: l10n.standardStep2Title);
       case 5:
-        return _SimpleStep(title: l10n.standardStep3Title, body: l10n.fullStep5Body);
+        return _SimpleStep(
+          title: l10n.standardStep3Title,
+          body: l10n.fullStep5Body,
+        );
       default:
-        return _GreenStep(title: l10n.standardStep4Title, body: l10n.fullStep6Body);
+        return _GreenStep(
+          title: l10n.standardStep4Title,
+          body: l10n.fullStep6Body,
+        );
     }
   }
 }
@@ -220,29 +248,43 @@ class _SobrietyStep extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
-        const SizedBox(height: 10),
-        Text(body, style: SyType.body.copyWith(color: SyColors.ink2, height: 1.5)),
-        const SizedBox(height: 18),
-        _NameToggle(label: 'You', on: youSober, onTap: onYou),
-        const SizedBox(height: 10),
-        _NameToggle(label: People.partner.name, on: partnerSober, onTap: onPartner),
-        if (note != null) ...[
-          const SizedBox(height: 16),
-          Text(note!, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
-        ],
-        if (footnote != null) ...[
-          const SizedBox(height: 8),
-          Text(footnote!, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.5)),
-        ],
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
+      const SizedBox(height: 10),
+      Text(
+        body,
+        style: SyType.body.copyWith(color: SyColors.ink2, height: 1.5),
+      ),
+      const SizedBox(height: 18),
+      _NameToggle(label: 'You', on: youSober, onTap: onYou),
+      const SizedBox(height: 10),
+      _NameToggle(
+        label: People.partner.name,
+        on: partnerSober,
+        onTap: onPartner,
+      ),
+      if (note != null) ...[
+        const SizedBox(height: 16),
+        Text(note!, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
       ],
-    );
+      if (footnote != null) ...[
+        const SizedBox(height: 8),
+        Text(
+          footnote!,
+          style: SyType.caption.copyWith(fontSize: 11.5, height: 1.5),
+        ),
+      ],
+    ],
+  );
 }
 
 class _NameToggle extends StatelessWidget {
-  const _NameToggle({required this.label, required this.on, required this.onTap});
+  const _NameToggle({
+    required this.label,
+    required this.on,
+    required this.onTap,
+  });
 
   final String label;
   final bool on;
@@ -250,30 +292,41 @@ class _NameToggle extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      key: ValueKey('sober_$label'),
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: on ? SyColors.sageTint : SyColors.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: on ? SyColors.sage : SyColors.divider, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              on ? Symbols.check_circle : Symbols.radio_button_unchecked,
-              size: 24,
-              color: on ? SyColors.sageDeep : SyColors.mutedLight2,
-              fill: on ? 1 : 0,
-            ),
-            const SizedBox(width: 12),
-            Text(label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 16, fontWeight: FontWeight.w600, color: SyColors.ink)),
-          ],
+    key: ValueKey('sober_$label'),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: on ? SyColors.sageTint : SyColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: on ? SyColors.sage : SyColors.divider,
+          width: 1.5,
         ),
       ),
-    );
+      child: Row(
+        children: [
+          Icon(
+            on ? Symbols.check_circle : Symbols.radio_button_unchecked,
+            size: 24,
+            color: on ? SyColors.sageDeep : SyColors.mutedLight2,
+            fill: on ? 1 : 0,
+          ),
+          const SizedBox(width: 12),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: SyColors.ink,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _FeelingStep extends StatelessWidget {
@@ -294,7 +347,10 @@ class _FeelingStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.fullStep2Title, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(
+          l10n.fullStep2Title,
+          style: SyType.screenTitle.copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 10),
         Text(l10n.fullStep2Body, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 18),
@@ -307,11 +363,19 @@ class _FeelingStep extends StatelessWidget {
                 onTap: () => onTap(feeling),
                 behavior: HitTestBehavior.opaque,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: selected == feeling ? SyColors.sage : SyColors.card,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: selected == feeling ? SyColors.sage : SyColors.divider, width: 1.5),
+                    border: Border.all(
+                      color: selected == feeling
+                          ? SyColors.sage
+                          : SyColors.divider,
+                      width: 1.5,
+                    ),
                   ),
                   child: Text(
                     label,
@@ -327,7 +391,10 @@ class _FeelingStep extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Text(l10n.fullStep2Note, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
+        Text(
+          l10n.fullStep2Note,
+          style: SyType.caption.copyWith(fontSize: 12, height: 1.5),
+        ),
       ],
     );
   }
@@ -341,15 +408,15 @@ class _SimpleStep extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
-        if (body != null) ...[
-          const SizedBox(height: 10),
-          Text(body!, style: SyType.body.copyWith(height: 1.5)),
-        ],
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(title, style: SyType.screenTitle.copyWith(fontSize: 24)),
+      if (body != null) ...[
+        const SizedBox(height: 10),
+        Text(body!, style: SyType.body.copyWith(height: 1.5)),
       ],
-    );
+    ],
+  );
 }
 
 class _GreenStep extends StatelessWidget {
@@ -360,21 +427,37 @@ class _GreenStep extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      children: [
-        const SizedBox(height: 12),
-        Container(
-          width: 76,
-          height: 76,
-          decoration: const BoxDecoration(color: SyColors.sageTint, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: const Icon(Symbols.check_circle, size: 36, color: SyColors.sageDeep, fill: 1),
+    children: [
+      const SizedBox(height: 12),
+      Container(
+        width: 76,
+        height: 76,
+        decoration: const BoxDecoration(
+          color: SyColors.sageTint,
+          shape: BoxShape.circle,
         ),
-        const SizedBox(height: 16),
-        Text(title, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 24)),
-        const SizedBox(height: 10),
-        Text(body, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
-      ],
-    );
+        alignment: Alignment.center,
+        child: const Icon(
+          Symbols.check_circle,
+          size: 36,
+          color: SyColors.sageDeep,
+          fill: 1,
+        ),
+      ),
+      const SizedBox(height: 16),
+      Text(
+        title,
+        textAlign: TextAlign.center,
+        style: SyType.screenTitle.copyWith(fontSize: 24),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        body,
+        textAlign: TextAlign.center,
+        style: SyType.body.copyWith(height: 1.5),
+      ),
+    ],
+  );
 }
 
 // ── Buttons ────────────────────────────────────────────────────────────────
@@ -476,7 +559,12 @@ class _StepButtons extends StatelessWidget {
             onPressed: onSaveForLater,
             child: Text(
               l10n.standardSaveForLaterCta,
-              style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.muted),
+              style: const TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: SyColors.muted,
+              ),
             ),
           ),
       ],

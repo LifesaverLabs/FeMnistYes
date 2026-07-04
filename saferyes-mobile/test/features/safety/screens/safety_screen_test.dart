@@ -14,7 +14,9 @@ import 'package:saferyes/l10n/app_localizations.dart';
 class _Harness {
   final SafetyCubit safety = SafetyCubit();
   final ConsentPulseCubit pulse = ConsentPulseCubit();
-  final PlacesCubit places = PlacesCubit(clock: FixedClock(DateTime(2026, 7, 2)));
+  final PlacesCubit places = PlacesCubit(
+    clock: FixedClock(DateTime(2026, 7, 2)),
+  );
 
   Widget build() => MultiBlocProvider(
     providers: [
@@ -48,7 +50,10 @@ void main() {
 
     expect(find.text('Emergency dispatch'), findsOneWidget);
     expect(find.text('Connected'), findsOneWidget);
-    expect(find.text('On · gentle “Yes, yes” nudge every 5 min'), findsOneWidget);
+    expect(
+      find.text('On · gentle “Yes, yes” nudge every 5 min'),
+      findsOneWidget,
+    );
     expect(find.text('Run the 30-second drill'), findsOneWidget);
   });
 }

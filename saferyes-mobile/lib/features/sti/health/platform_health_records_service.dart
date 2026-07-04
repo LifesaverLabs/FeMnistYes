@@ -22,8 +22,9 @@ class PlatformHealthRecordsService implements HealthRecordsService {
   }) : _parser = parser,
        _platform = platform ?? defaultTargetPlatform;
 
-  static const MethodChannel _channel =
-      MethodChannel('app.saferyes/health_records');
+  static const MethodChannel _channel = MethodChannel(
+    'app.saferyes/health_records',
+  );
 
   final FhirStiParser _parser;
   final TargetPlatform _platform;
@@ -33,12 +34,10 @@ class PlatformHealthRecordsService implements HealthRecordsService {
       _platform == TargetPlatform.iOS ? 'Apple Health' : 'CommonHealth';
 
   @override
-  Future<bool> isAvailable() =>
-      _invokeBool('isAvailable');
+  Future<bool> isAvailable() => _invokeBool('isAvailable');
 
   @override
-  Future<bool> requestAuthorization() =>
-      _invokeBool('requestAuthorization');
+  Future<bool> requestAuthorization() => _invokeBool('requestAuthorization');
 
   @override
   Future<List<StiTestResult>> readStiResults() async {

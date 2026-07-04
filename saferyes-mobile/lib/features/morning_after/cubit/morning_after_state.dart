@@ -58,7 +58,8 @@ class MorningAfterState extends Equatable {
 
   /// Submit gate — both questions answered.
   bool get submitEnabled =>
-      rate != MorningAfterRating.unanswered && pressure != MorningAfterPressure.unanswered;
+      rate != MorningAfterRating.unanswered &&
+      pressure != MorningAfterPressure.unanswered;
 
   /// The morning-after grade: a non-empty override wins, otherwise the
   /// rating's mapped grade, falling back to 'A'.

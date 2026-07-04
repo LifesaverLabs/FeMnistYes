@@ -46,7 +46,8 @@ class SettingsBackedLedgerStore implements LedgerStore {
 
   @override
   Future<void> append(final AuditRecord record) async {
-    final List<AuditRecord> records = await _load()..add(record);
+    final List<AuditRecord> records = await _load()
+      ..add(record);
     await _save(records);
   }
 

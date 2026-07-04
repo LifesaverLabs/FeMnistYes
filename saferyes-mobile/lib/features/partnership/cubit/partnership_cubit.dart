@@ -8,7 +8,8 @@ import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/billing/billing_service.dart';
 import 'package:saferyes/data/services/billing/stub_billing_service.dart';
-import 'package:saferyes/data/services/pairing/pairing_models.dart' show PairingPayload;
+import 'package:saferyes/data/services/pairing/pairing_models.dart'
+    show PairingPayload;
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/legality.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_copy.dart';
@@ -199,7 +200,8 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   /// Display name for the match card — the scanned partner's own name from a
   /// real pairing, or the generic demo partner on a single device.
-  String get matchPartnerName => state.scannedPartnerName ?? People.partner.name;
+  String get matchPartnerName =>
+      state.scannedPartnerName ?? People.partner.name;
 
   /// Avatar initial for the match card.
   String get matchPartnerInitial {
@@ -219,8 +221,10 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   /// The partner's attested age from the exchanged profile card — the DOB
   /// scanned from a real pairing, or the demo partner's on a single device.
-  double? get partnerAttestedAge =>
-      ageFromDob(state.scannedPartnerDobIso ?? kDemoPartnerAttestedDob, _clock.now());
+  double? get partnerAttestedAge => ageFromDob(
+    state.scannedPartnerDobIso ?? kDemoPartnerAttestedDob,
+    _clock.now(),
+  );
 
   /// My home-state display name (for the match legality note).
   String get stateName {

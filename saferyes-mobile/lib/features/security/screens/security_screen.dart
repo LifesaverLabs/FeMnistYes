@@ -217,11 +217,14 @@ class _SettingsView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _BackLink(label: 'Profile', onBack: () => Navigator.of(context).pop()),
+          _BackLink(
+            label: 'Profile',
+            onBack: () => Navigator.of(context).pop(),
+          ),
           const SizedBox(height: 16),
           Text('Security', style: SyType.screenTitle.copyWith(fontSize: 26)),
           const SizedBox(height: 16),
-          Container(
+          DecoratedBox(
             decoration: BoxDecoration(
               color: SyColors.card,
               borderRadius: BorderRadius.circular(20),
@@ -486,7 +489,10 @@ class _ChangePinEntry extends StatelessWidget {
       const SizedBox(height: 18),
       _PinDots(filled: state.changePinDigits, color: SyColors.sage),
       const SizedBox(height: 22),
-      _Keypad(onDigit: cubit.changePinDigit, onBackspace: cubit.changePinBackspace),
+      _Keypad(
+        onDigit: cubit.changePinDigit,
+        onBackspace: cubit.changePinBackspace,
+      ),
     ],
   );
 }
@@ -585,8 +591,8 @@ class _DuressIntro extends StatelessWidget {
           style: SyType.screenTitle.copyWith(fontSize: 25, height: 1.2),
         ),
         const SizedBox(height: 12),
-        Text.rich(
-          const TextSpan(
+        const Text.rich(
+          TextSpan(
             style: TextStyle(
               fontFamily: SyType.sans,
               fontSize: 14,
@@ -594,13 +600,16 @@ class _DuressIntro extends StatelessWidget {
               height: 1.6,
             ),
             children: <InlineSpan>[
-              TextSpan(text: 'If someone forces you to unlock your phone, enter your '),
+              TextSpan(
+                text: 'If someone forces you to unlock your phone, enter your ',
+              ),
               TextSpan(
                 text: 'duress PIN',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               TextSpan(
-                text: ' instead of your real one. The app opens and looks '
+                text:
+                    ' instead of your real one. The app opens and looks '
                     'completely normal — but a silent Neighbor 911 alert goes '
                     'out with your location. No sound, no screen change, '
                     'nothing the other person can see.',
@@ -616,8 +625,8 @@ class _DuressIntro extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             boxShadow: const <BoxShadow>[SyColors.cardShadow],
           ),
-          child: Column(
-            children: const <Widget>[
+          child: const Column(
+            children: <Widget>[
               _Bullet(
                 icon: Symbols.visibility_off,
                 text: 'Opens the real app so nothing looks off',
@@ -625,7 +634,8 @@ class _DuressIntro extends StatelessWidget {
               ),
               _Bullet(
                 icon: Symbols.notifications_active,
-                text: 'Silently alerts Neighbor 911 with your safe-place location',
+                text:
+                    'Silently alerts Neighbor 911 with your safe-place location',
                 divider: true,
               ),
               _Bullet(
@@ -679,9 +689,7 @@ class _Bullet extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 12),
     decoration: BoxDecoration(
       border: divider
-          ? const Border(
-              bottom: BorderSide(color: SyColors.sageTint2),
-            )
+          ? const Border(bottom: BorderSide(color: SyColors.sageTint2))
           : null,
     ),
     child: Row(

@@ -15,7 +15,9 @@ import 'package:saferyes/l10n/app_localizations.dart';
 /// sub-states are driven by [SafetyCubit]: unset (default) / pending / linked.
 Future<void> showTrustedContact(final BuildContext context) =>
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (final _) => const TrustedContactScreen()),
+      MaterialPageRoute<void>(
+        builder: (final _) => const TrustedContactScreen(),
+      ),
     );
 
 // Screen-local palette (spec 04 §19 — not part of the shared token set).
@@ -46,7 +48,8 @@ class TrustedContactScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: MediaQuery.sizeOf(context).height -
+              minHeight:
+                  MediaQuery.sizeOf(context).height -
                   MediaQuery.paddingOf(context).vertical,
             ),
             child: Padding(
@@ -198,7 +201,8 @@ class _TogglesCard extends StatelessWidget {
           _ToggleRow(
             on: state.wakeOn,
             title: 'Wake them with a critical alert',
-            sub: 'Breaks through silent & Do Not Disturb on $first’s phone — '
+            sub:
+                'Breaks through silent & Do Not Disturb on $first’s phone — '
                 'even at 2am',
             onTap: cubit.trustedContactToggleWake,
           ),
@@ -206,7 +210,8 @@ class _TogglesCard extends StatelessWidget {
           _ToggleRow(
             on: state.alarmOn,
             title: 'Alert them when I raise an alarm',
-            sub: 'Sends your live location and “I’ve raised an alarm on Safer '
+            sub:
+                'Sends your live location and “I’ve raised an alarm on Safer '
                 'Yes”',
             onTap: cubit.trustedContactToggleAlarm,
           ),
@@ -412,17 +417,20 @@ class _ChecklistCard extends StatelessWidget {
           ),
           const _ChecklistRow(
             icon: Symbols.download,
-            text: 'Install Neighbor 911 (free) — the invite you sent has the '
+            text:
+                'Install Neighbor 911 (free) — the invite you sent has the '
                 'link.',
           ),
           const _ChecklistRow(
             icon: Symbols.settings_suggest,
-            text: 'Finish Neighbor 911 setup and allow critical alerts — '
+            text:
+                'Finish Neighbor 911 setup and allow critical alerts — '
                 "that's what lets a wakeup reach them in silent mode.",
           ),
           const _ChecklistRow(
             icon: Symbols.link,
-            text: 'Accept your link request in Neighbor 911 to connect to your '
+            text:
+                'Accept your link request in Neighbor 911 to connect to your '
                 'account.',
             last: true,
           ),
@@ -551,22 +559,26 @@ class _Unset extends StatelessWidget {
               children: [
                 _ChecklistRow(
                   icon: Symbols.person_check,
-                  text: "Pick someone who'd pick up at 2am — a sibling, a "
+                  text:
+                      "Pick someone who'd pick up at 2am — a sibling, a "
                       'close friend, a parent.',
                 ),
                 _ChecklistRow(
                   icon: Symbols.system_update,
-                  text: 'They install Neighbor 911 (free) and set it up — '
+                  text:
+                      'They install Neighbor 911 (free) and set it up — '
                       "that's what lets an alert wake them.",
                 ),
                 _ChecklistRow(
                   icon: Symbols.link,
-                  text: 'You send a link invite from here; once they accept, '
+                  text:
+                      'You send a link invite from here; once they accept, '
                       'your accounts are connected.',
                 ),
                 _ChecklistRow(
                   icon: Symbols.visibility_off,
-                  text: 'They see nothing unless you raise an alarm — then a '
+                  text:
+                      'They see nothing unless you raise an alarm — then a '
                       'critical alert and your location.',
                   last: true,
                 ),
@@ -607,8 +619,9 @@ class _ContactCard extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String initial =
-        l10n.trustedContactName.isEmpty ? '' : l10n.trustedContactName[0];
+    final String initial = l10n.trustedContactName.isEmpty
+        ? ''
+        : l10n.trustedContactName[0];
     return _Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -686,7 +699,10 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(final BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(20),
+    ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [

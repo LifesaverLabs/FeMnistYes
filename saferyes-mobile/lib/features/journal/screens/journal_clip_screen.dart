@@ -92,14 +92,25 @@ class _ClipDetail extends StatelessWidget {
               children: [
                 Icon(Symbols.arrow_back_ios_new, size: 18, color: SyColors.ink),
                 SizedBox(width: 6),
-                Text('Journal', style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.ink)),
+                Text(
+                  'Journal',
+                  style: TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: SyColors.ink,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: BoxDecoration(color: SyColors.goldTint, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(
+              color: SyColors.goldTint,
+              borderRadius: BorderRadius.circular(18),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -107,15 +118,35 @@ class _ClipDetail extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Symbols.mic, size: 20, color: _clipMetaGold, fill: 1),
+                    const Icon(
+                      Symbols.mic,
+                      size: 20,
+                      color: _clipMetaGold,
+                      fill: 1,
+                    ),
                     const SizedBox(width: 9),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n.clipCardTitle, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w700, color: _clipTitleInk)),
+                          Text(
+                            l10n.clipCardTitle,
+                            style: const TextStyle(
+                              fontFamily: SyType.sans,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: _clipTitleInk,
+                            ),
+                          ),
                           const SizedBox(height: 1),
-                          Text(l10n.clipCardSub, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11.5, color: _clipMetaGold)),
+                          Text(
+                            l10n.clipCardSub,
+                            style: const TextStyle(
+                              fontFamily: SyType.sans,
+                              fontSize: 11.5,
+                              color: _clipMetaGold,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -131,7 +162,12 @@ class _ClipDetail extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   l10n.clipBothFooter,
-                  style: const TextStyle(fontFamily: SyType.sans, fontSize: 10.5, height: 1.45, color: _clipMetaGold),
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 10.5,
+                    height: 1.45,
+                    color: _clipMetaGold,
+                  ),
                 ),
               ],
             ),
@@ -160,24 +196,50 @@ class _ReplayRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          color: SyColors.card,
+          borderRadius: BorderRadius.circular(12),
+        ),
         child: Row(
           children: [
             Container(
               width: 32,
               height: 32,
-              decoration: const BoxDecoration(color: _clipMetaGold, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                color: _clipMetaGold,
+                shape: BoxShape.circle,
+              ),
               alignment: Alignment.center,
-              child: const Icon(Symbols.play_arrow, size: 19, color: Colors.white, fill: 1),
+              child: const Icon(
+                Symbols.play_arrow,
+                size: 19,
+                color: Colors.white,
+                fill: 1,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.clipPlayRowTitle, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w700, color: _clipTitleInk)),
+                  Text(
+                    l10n.clipPlayRowTitle,
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: _clipTitleInk,
+                    ),
+                  ),
                   const SizedBox(height: 1),
-                  Text(sub, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11, color: _clipMetaGold)),
+                  Text(
+                    sub,
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 11,
+                      color: _clipMetaGold,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -204,9 +266,21 @@ class _StateRow extends StatelessWidget {
       case ClipStage.idle:
         return Row(
           children: [
-            Expanded(child: _PillButton(label: l10n.clipKeepButton, color: _clipTitleInk, onTap: cubit.keep)),
+            Expanded(
+              child: _PillButton(
+                label: l10n.clipKeepButton,
+                color: _clipTitleInk,
+                onTap: cubit.keep,
+              ),
+            ),
             const SizedBox(width: 9),
-            Expanded(child: _PillButton(label: l10n.clipDeleteNowButton, color: SyColors.red, onTap: cubit.delStart)),
+            Expanded(
+              child: _PillButton(
+                label: l10n.clipDeleteNowButton,
+                color: SyColors.red,
+                onTap: cubit.delStart,
+              ),
+            ),
           ],
         );
       case ClipStage.kept:
@@ -216,18 +290,39 @@ class _StateRow extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: _keptChipBg, borderRadius: BorderRadius.circular(12)),
-                child: Text(l10n.clipKeptChip, textAlign: TextAlign.center, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w700, color: _clipTitleInk)),
+                decoration: BoxDecoration(
+                  color: _keptChipBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  l10n.clipKeptChip,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: _clipTitleInk,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 9),
-            Expanded(child: _PillButton(label: 'Delete', color: SyColors.red, onTap: cubit.delStart)),
+            Expanded(
+              child: _PillButton(
+                label: 'Delete',
+                color: SyColors.red,
+                onTap: cubit.delStart,
+              ),
+            ),
           ],
         );
       case ClipStage.delSent:
         return Container(
           padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
-          decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(
+            color: SyColors.card,
+            borderRadius: BorderRadius.circular(12),
+          ),
           // The partner confirms the deletion on their own phone; that
           // acceptance arrives over the couple-sync channel and drives
           // ClipCubit.partnerConfirm — no self-serve confirm on this device.
@@ -236,19 +331,40 @@ class _StateRow extends StatelessWidget {
             children: [
               const Icon(Symbols.hourglass_top, size: 19, color: _clipMetaGold),
               const SizedBox(width: 8),
-              Expanded(child: Text(l10n.clipDelSentRow, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: _rowMuted))),
+              Expanded(
+                child: Text(
+                  l10n.clipDelSentRow,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 12,
+                    color: _rowMuted,
+                  ),
+                ),
+              ),
             ],
           ),
         );
       case ClipStage.gone:
         return Container(
           padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
-          decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(
+            color: SyColors.card,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Row(
             children: [
               const Icon(Symbols.delete_forever, size: 19, color: _rowMuted),
               const SizedBox(width: 8),
-              Expanded(child: Text(l10n.clipGoneRow, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: _rowMuted))),
+              Expanded(
+                child: Text(
+                  l10n.clipGoneRow,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 12,
+                    color: _rowMuted,
+                  ),
+                ),
+              ),
             ],
           ),
         );
@@ -257,7 +373,11 @@ class _StateRow extends StatelessWidget {
 }
 
 class _PillButton extends StatelessWidget {
-  const _PillButton({required this.label, required this.color, required this.onTap});
+  const _PillButton({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   final String label;
   final Color color;
@@ -270,8 +390,20 @@ class _PillButton extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(12)),
-      child: Text(label, textAlign: TextAlign.center, style: TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
+      decoration: BoxDecoration(
+        color: SyColors.card,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
     ),
   );
 }
@@ -293,17 +425,38 @@ class _DeleteSheet extends StatelessWidget {
           child: Container(
             width: 52,
             height: 52,
-            decoration: const BoxDecoration(color: SyColors.redTint, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: SyColors.redTint,
+              shape: BoxShape.circle,
+            ),
             alignment: Alignment.center,
-            child: const Icon(Symbols.delete, size: 26, color: SyColors.red, fill: 1),
+            child: const Icon(
+              Symbols.delete,
+              size: 26,
+              color: SyColors.red,
+              fill: 1,
+            ),
           ),
         ),
         const SizedBox(height: 13),
-        Text(l10n.clipDeleteTitle, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 22)),
+        Text(
+          l10n.clipDeleteTitle,
+          textAlign: TextAlign.center,
+          style: SyType.screenTitle.copyWith(fontSize: 22),
+        ),
         const SizedBox(height: 13),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(l10n.clipDeleteBody, textAlign: TextAlign.center, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, height: 1.6, color: _rowMuted)),
+          child: Text(
+            l10n.clipDeleteBody,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13,
+              height: 1.6,
+              color: _rowMuted,
+            ),
+          ),
         ),
         const SizedBox(height: 17),
         GestureDetector(
@@ -313,14 +466,33 @@ class _DeleteSheet extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: SyColors.red, borderRadius: BorderRadius.circular(16)),
-            child: Text(l10n.clipRequestDeletion, style: const TextStyle(fontFamily: SyType.sans, fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white)),
+            decoration: BoxDecoration(
+              color: SyColors.red,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              l10n.clipRequestDeletion,
+              style: const TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 4),
         TextButton(
           onPressed: cubit.delCancel,
-          child: Text(l10n.clipKeepIt, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
+          child: Text(
+            l10n.clipKeepIt,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: SyColors.muted,
+            ),
+          ),
         ),
       ],
     );
@@ -346,31 +518,69 @@ class _CovenantSheet extends StatelessWidget {
           child: Container(
             width: 38,
             height: 4,
-            decoration: BoxDecoration(color: SyColors.mutedLight2, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(
+              color: SyColors.mutedLight2,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
         ),
         const SizedBox(height: 12),
         Container(
           width: 50,
           height: 50,
-          decoration: BoxDecoration(color: SyColors.goldTint, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(
+            color: SyColors.goldTint,
+            borderRadius: BorderRadius.circular(14),
+          ),
           alignment: Alignment.center,
-          child: const Icon(Symbols.hearing, size: 26, color: _clipMetaGold, fill: 1),
+          child: const Icon(
+            Symbols.hearing,
+            size: 26,
+            color: _clipMetaGold,
+            fill: 1,
+          ),
         ),
         const SizedBox(height: 12),
-        Text(l10n.clipCovTitle, style: SyType.screenTitle.copyWith(fontSize: 22, height: 1.2)),
+        Text(
+          l10n.clipCovTitle,
+          style: SyType.screenTitle.copyWith(fontSize: 22, height: 1.2),
+        ),
         const SizedBox(height: 8),
-        Text(l10n.clipCovBody, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, height: 1.6, color: _rowMuted)),
+        Text(
+          l10n.clipCovBody,
+          style: const TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 13,
+            height: 1.6,
+            color: _rowMuted,
+          ),
+        ),
         const SizedBox(height: 12),
         // Covenant promises.
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 15),
-          decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(16), boxShadow: const [SyColors.cardShadow]),
+          decoration: BoxDecoration(
+            color: SyColors.card,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [SyColors.cardShadow],
+          ),
           child: Column(
             children: [
-              _CovRow(icon: Symbols.groups, text: l10n.clipCovTrust, border: true),
-              _CovRow(icon: Symbols.block, text: l10n.clipCovNoPost, border: true),
-              _CovRow(icon: Symbols.visibility, text: l10n.clipCovLogged, border: false),
+              _CovRow(
+                icon: Symbols.groups,
+                text: l10n.clipCovTrust,
+                border: true,
+              ),
+              _CovRow(
+                icon: Symbols.block,
+                text: l10n.clipCovNoPost,
+                border: true,
+              ),
+              _CovRow(
+                icon: Symbols.visibility,
+                text: l10n.clipCovLogged,
+                border: false,
+              ),
             ],
           ),
         ),
@@ -378,13 +588,34 @@ class _CovenantSheet extends StatelessWidget {
         // Exception banner.
         Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(color: _exceptionBg, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(
+            color: _exceptionBg,
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Symbols.gavel, size: 20, color: SyColors.sageSuccess, fill: 1)),
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(
+                  Symbols.gavel,
+                  size: 20,
+                  color: SyColors.sageSuccess,
+                  fill: 1,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: Text(l10n.clipCovException, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, height: 1.5, color: _exceptionText))),
+              Expanded(
+                child: Text(
+                  l10n.clipCovException,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 12,
+                    height: 1.5,
+                    color: _exceptionText,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -398,13 +629,25 @@ class _CovenantSheet extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  state.covenantAgree ? Symbols.check_circle : Symbols.radio_button_unchecked,
+                  state.covenantAgree
+                      ? Symbols.check_circle
+                      : Symbols.radio_button_unchecked,
                   size: 24,
                   color: state.covenantAgree ? SyColors.sage : _radioUnchecked,
                   fill: state.covenantAgree ? 1 : 0,
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: Text(l10n.clipCovAgreeLabel, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.ink))),
+                Expanded(
+                  child: Text(
+                    l10n.clipCovAgreeLabel,
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: SyColors.ink,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -426,7 +669,15 @@ class _CovenantSheet extends StatelessWidget {
               children: [
                 const Icon(Symbols.fingerprint, size: 19, color: Colors.white),
                 const SizedBox(width: 8),
-                Text(l10n.clipUnlockPlay, style: const TextStyle(fontFamily: SyType.sans, fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                Text(
+                  l10n.clipUnlockPlay,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
               ],
             ),
           ),
@@ -434,7 +685,15 @@ class _CovenantSheet extends StatelessWidget {
         Center(
           child: TextButton(
             onPressed: cubit.playCancel,
-            child: Text(l10n.clipNotNow, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
+            child: Text(
+              l10n.clipNotNow,
+              style: const TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: SyColors.muted,
+              ),
+            ),
           ),
         ),
       ],
@@ -453,14 +712,29 @@ class _CovRow extends StatelessWidget {
   Widget build(final BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(vertical: 12),
     decoration: BoxDecoration(
-      border: border ? const Border(bottom: BorderSide(color: _covDivider)) : null,
+      border: border
+          ? const Border(bottom: BorderSide(color: _covDivider))
+          : null,
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 20, color: SyColors.sage)),
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, size: 20, color: SyColors.sage),
+        ),
         const SizedBox(width: 11),
-        Expanded(child: Text(text, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, height: 1.5, color: _covText))),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 12.5,
+              height: 1.5,
+              color: _covText,
+            ),
+          ),
+        ),
       ],
     ),
   );
@@ -493,7 +767,9 @@ class _SheetScaffold extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: Container(
           width: double.infinity,
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.9,
+          ),
           decoration: const BoxDecoration(
             color: SyColors.canvas,
             borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -536,22 +812,60 @@ class _Player extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 child: const Row(
                   children: [
-                    Icon(Symbols.arrow_back_ios_new, size: 18, color: SyColors.mutedLight),
+                    Icon(
+                      Symbols.arrow_back_ios_new,
+                      size: 18,
+                      color: SyColors.mutedLight,
+                    ),
                     SizedBox(width: 6),
-                    Text('Done', style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.mutedLight)),
+                    Text(
+                      'Done',
+                      style: TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: SyColors.mutedLight,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(l10n.clipPlayerEyebrow, textAlign: TextAlign.center, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: _playerEyebrow)),
+                    Text(
+                      l10n.clipPlayerEyebrow,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.3,
+                        color: _playerEyebrow,
+                      ),
+                    ),
                     const SizedBox(height: 7),
-                    Text(l10n.clipPlayerTitle, textAlign: TextAlign.center, style: const TextStyle(fontFamily: SyType.serif, fontSize: 24, fontWeight: FontWeight.w500, color: Colors.white)),
+                    Text(
+                      l10n.clipPlayerTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: SyType.serif,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
                     const SizedBox(height: 7),
-                    Text(l10n.clipPlayerSub, textAlign: TextAlign.center, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: SyColors.mutedLight)),
+                    Text(
+                      l10n.clipPlayerSub,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 12,
+                        color: SyColors.mutedLight,
+                      ),
+                    ),
                     const SizedBox(height: 20),
                     _Waveform(playing: state.playing),
                     const SizedBox(height: 8),
@@ -561,10 +875,23 @@ class _Player extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            state.playing ? l10n.clipElapsedPlaying : l10n.clipElapsedPaused,
-                            style: const TextStyle(fontFamily: SyType.sans, fontSize: 11, color: _playerTimeGray),
+                            state.playing
+                                ? l10n.clipElapsedPlaying
+                                : l10n.clipElapsedPaused,
+                            style: const TextStyle(
+                              fontFamily: SyType.sans,
+                              fontSize: 11,
+                              color: _playerTimeGray,
+                            ),
                           ),
-                          Text(l10n.clipTotal, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11, color: _playerTimeGray)),
+                          Text(
+                            l10n.clipTotal,
+                            style: const TextStyle(
+                              fontFamily: SyType.sans,
+                              fontSize: 11,
+                              color: _playerTimeGray,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -578,7 +905,13 @@ class _Player extends StatelessWidget {
                         decoration: const BoxDecoration(
                           color: _waveGold,
                           shape: BoxShape.circle,
-                          boxShadow: [BoxShadow(color: Color(0x47E8CE9A), blurRadius: 24, offset: Offset(0, 8))],
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x47E8CE9A),
+                              blurRadius: 24,
+                              offset: Offset(0, 8),
+                            ),
+                          ],
                         ),
                         alignment: Alignment.center,
                         child: Icon(
@@ -593,9 +926,17 @@ class _Player extends StatelessWidget {
                 ),
               ),
               // Footer — memory note + logged/notified line.
-              _PlayerFooterRow(icon: Symbols.lock, iconColor: _playerEyebrow, text: l10n.clipMemoryNote),
+              _PlayerFooterRow(
+                icon: Symbols.lock,
+                iconColor: _playerEyebrow,
+                text: l10n.clipMemoryNote,
+              ),
               const SizedBox(height: 8),
-              _PlayerFooterRow(icon: Symbols.visibility, iconColor: _waveGold, text: clipLoggedLineFor(state.plays)),
+              _PlayerFooterRow(
+                icon: Symbols.visibility,
+                iconColor: _waveGold,
+                text: clipLoggedLineFor(state.plays),
+              ),
             ],
           ),
         ),
@@ -616,7 +957,6 @@ class _Waveform extends StatelessWidget {
       height: 64,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           for (var i = 0; i < heights.length; i++) ...[
             Container(
@@ -636,7 +976,11 @@ class _Waveform extends StatelessWidget {
 }
 
 class _PlayerFooterRow extends StatelessWidget {
-  const _PlayerFooterRow({required this.icon, required this.iconColor, required this.text});
+  const _PlayerFooterRow({
+    required this.icon,
+    required this.iconColor,
+    required this.text,
+  });
 
   final IconData icon;
   final Color iconColor;
@@ -645,13 +989,26 @@ class _PlayerFooterRow extends StatelessWidget {
   @override
   Widget build(final BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
-    decoration: BoxDecoration(color: _playerFooterBg, borderRadius: BorderRadius.circular(12)),
+    decoration: BoxDecoration(
+      color: _playerFooterBg,
+      borderRadius: BorderRadius.circular(12),
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 18, color: iconColor),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11.5, height: 1.45, color: SyColors.darkGreenText))),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 11.5,
+              height: 1.45,
+              color: SyColors.darkGreenText,
+            ),
+          ),
+        ),
       ],
     ),
   );

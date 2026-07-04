@@ -67,7 +67,8 @@ class _EditView extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 TextSpan(
-                  text: 'two or more syllables recognize better · never '
+                  text:
+                      'two or more syllables recognize better · never '
                       "something you'd say by accident in bed · avoid each "
                       "other's names · the phones will veto words too close to "
                       'everyday speech.',
@@ -126,8 +127,9 @@ class _WordField extends StatefulWidget {
 }
 
 class _WordFieldState extends State<_WordField> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initial);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
 
   @override
   void dispose() {
@@ -173,8 +175,10 @@ class _WordFieldState extends State<_WordField> {
         ),
         decoration: InputDecoration(
           isDense: true,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 15,
+          ),
           filled: true,
           fillColor: SyColors.card,
           enabledBorder: OutlineInputBorder(

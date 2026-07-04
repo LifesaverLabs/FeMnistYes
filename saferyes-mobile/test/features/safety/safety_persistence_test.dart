@@ -21,33 +21,35 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('durable settings persist across cubit instances via the store',
-      () async {
-    final first = SafetyCubit(store: store);
-    await _settle();
-    first
-      ..trustedContactInvite()
-      ..trustedContactLinkAccepted() // set: true, toggles → true
-      ..trustedContactToggleAlarm(); // alarm true → false
-    await _settle();
-    await first.close();
+  test(
+    'durable settings persist across cubit instances via the store',
+    () async {
+      final first = SafetyCubit(store: store);
+      await _settle();
+      first
+        ..trustedContactInvite()
+        ..trustedContactLinkAccepted() // set: true, toggles → true
+        ..trustedContactToggleAlarm(); // alarm true → false
+      await _settle();
+      await first.close();
 
-    // Persisted to the store.
-    expect(await store.getBool('safety.trustedContactSet'), isTrue);
-    expect(await store.getString('safety.trustedContactOnAlarm'), 'false');
-    expect(await store.getString('safety.trustedContactOnRed'), 'true');
-    expect(await store.getString('safety.trustedContactOnWake'), 'true');
+      // Persisted to the store.
+      expect(await store.getBool('safety.trustedContactSet'), isTrue);
+      expect(await store.getString('safety.trustedContactOnAlarm'), 'false');
+      expect(await store.getString('safety.trustedContactOnRed'), 'true');
+      expect(await store.getString('safety.trustedContactOnWake'), 'true');
 
-    // A fresh cubit hydrates from the store.
-    final second = SafetyCubit(store: store);
-    await _settle();
-    expect(second.state.trustedContactSet, isTrue);
-    expect(second.state.trustedContactOnAlarm, isFalse);
-    expect(second.state.alarmOn, isFalse);
-    expect(second.state.trustedContactOnRed, isTrue);
-    expect(second.state.trustedContactOnWake, isTrue);
-    await second.close();
-  });
+      // A fresh cubit hydrates from the store.
+      final second = SafetyCubit(store: store);
+      await _settle();
+      expect(second.state.trustedContactSet, isTrue);
+      expect(second.state.trustedContactOnAlarm, isFalse);
+      expect(second.state.alarmOn, isFalse);
+      expect(second.state.trustedContactOnRed, isTrue);
+      expect(second.state.trustedContactOnWake, isTrue);
+      await second.close();
+    },
+  );
 
   test('a null toggle is stored as absent (unset), not "false"', () async {
     final first = SafetyCubit(store: store);

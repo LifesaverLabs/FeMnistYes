@@ -48,23 +48,26 @@ void main() {
     expect(cubit.state.stopped, isTrue);
   });
 
-  test('ending the session stops listening (later detections are ignored)', () async {
-    final listening = SimulatedListeningService();
-    final cubit = SessionCubit(
-      clock: FixedClock(DateTime(2026, 7, 2, 21)),
-      tickerEnabled: false,
-      listening: listening,
-    );
-    addTearDown(cubit.close);
+  test(
+    'ending the session stops listening (later detections are ignored)',
+    () async {
+      final listening = SimulatedListeningService();
+      final cubit = SessionCubit(
+        clock: FixedClock(DateTime(2026, 7, 2, 21)),
+        tickerEnabled: false,
+        listening: listening,
+      );
+      addTearDown(cubit.close);
 
-    cubit.startQuick();
-    await _settle();
-    cubit.endSession();
-    await _settle();
-    expect(listening.isListening, isFalse);
+      cubit.startQuick();
+      await _settle();
+      cubit.endSession();
+      await _settle();
+      expect(listening.isListening, isFalse);
 
-    listening.simulate(_heard(SafewordKind.red));
-    await _settle();
-    expect(cubit.state.stopped, isFalse); // session already ended
-  });
+      listening.simulate(_heard(SafewordKind.red));
+      await _settle();
+      expect(cubit.state.stopped, isFalse); // session already ended
+    },
+  );
 }

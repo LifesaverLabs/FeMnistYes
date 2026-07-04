@@ -154,15 +154,18 @@ void main() {
     expect(bobCubit.state.flash, SyFlash.green);
   });
 
-  test('a yellow spoken on Alice opens a partner-owned caution on Bob', () async {
-    aliceCubit.speakYellow(Speaker.you);
-    await pump();
+  test(
+    'a yellow spoken on Alice opens a partner-owned caution on Bob',
+    () async {
+      aliceCubit.speakYellow(Speaker.you);
+      await pump();
 
-    expect(bobCubit.state.cautionActive, isTrue);
-    expect(bobCubit.state.cautionBy, Speaker.partner);
-    expect(bobCubit.state.gradeIndex, 0); // a yellow costs two grade steps
-    expect(bobCubit.state.flash, SyFlash.yellow);
-  });
+      expect(bobCubit.state.cautionActive, isTrue);
+      expect(bobCubit.state.cautionBy, Speaker.partner);
+      expect(bobCubit.state.gradeIndex, 0); // a yellow costs two grade steps
+      expect(bobCubit.state.flash, SyFlash.yellow);
+    },
+  );
 
   test('sync is bidirectional (a red on Bob stops Alice)', () async {
     bobCubit.speakRed(Speaker.you);

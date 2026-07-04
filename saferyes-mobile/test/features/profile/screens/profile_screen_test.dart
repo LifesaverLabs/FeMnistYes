@@ -27,21 +27,24 @@ class _Harness {
   late final PartnershipCubit partnership;
   late final OnboardingCubit onboarding;
 
-  Widget build({final ValueChanged<ProfileFlow>? onOpenFlow}) => MultiBlocProvider(
-    providers: [
-      BlocProvider.value(value: partnership),
-      BlocProvider.value(value: onboarding),
-    ],
-    child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: ProfileScreen(onOpenFlow: onOpenFlow)),
-    ),
-  );
+  Widget build({final ValueChanged<ProfileFlow>? onOpenFlow}) =>
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: partnership),
+          BlocProvider.value(value: onboarding),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: ProfileScreen(onOpenFlow: onOpenFlow)),
+        ),
+      );
 }
 
 void main() {
-  testWidgets('renders account, plan, and the settings rows', (final tester) async {
+  testWidgets('renders account, plan, and the settings rows', (
+    final tester,
+  ) async {
     await tester.pumpWidget(_Harness(Scenario.subscriber).build());
 
     expect(find.text('Profile'), findsOneWidget);
@@ -49,7 +52,12 @@ void main() {
     expect(find.text('jess@example.com'), findsOneWidget);
     expect(find.text('Safer Yes Plus · Couples'), findsOneWidget);
     expect(find.text('You’re the primary subscriber'), findsOneWidget);
-    for (final String row in ['Security', 'Privacy & legal', 'Preferences', 'Send feedback']) {
+    for (final String row in [
+      'Security',
+      'Privacy & legal',
+      'Preferences',
+      'Send feedback',
+    ]) {
       expect(find.text(row), findsOneWidget);
     }
     expect(find.text('Replay welcome & setup'), findsOneWidget);

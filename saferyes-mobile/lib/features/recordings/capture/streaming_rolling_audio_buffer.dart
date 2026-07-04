@@ -22,7 +22,8 @@ class StreamingRollingAudioBuffer implements RollingAudioBuffer {
   }) : _openSource = openSource,
        _bytesPerSecond = bytesPerSecond,
        _window = window,
-       _windowBytes = (bytesPerSecond * window.inMicroseconds / 1000000).round();
+       _windowBytes = (bytesPerSecond * window.inMicroseconds / 1000000)
+           .round();
 
   final Stream<Uint8List> Function() _openSource;
   final int _bytesPerSecond;
@@ -87,7 +88,8 @@ class StreamingRollingAudioBuffer implements RollingAudioBuffer {
     }
     // Snapshot the ring as the lead; every later byte becomes the tail.
     final Uint8List lead = _concat(_ring, _ringLength);
-    final int tailBytes = (_bytesPerSecond * tail.inMicroseconds / 1000000).round();
+    final int tailBytes = (_bytesPerSecond * tail.inMicroseconds / 1000000)
+        .round();
     final collector = _TailCollector(lead: lead, tailBytes: tailBytes);
     _tail = collector;
     if (tailBytes == 0) {
@@ -98,8 +100,10 @@ class StreamingRollingAudioBuffer implements RollingAudioBuffer {
 
   void _finishSeal(final _TailCollector collector) {
     _tail = null;
-    final Uint8List tailBytes = _concat(collector.chunks, collector.collected)
-        .sublist(0, collector.tailBytes.clamp(0, collector.collected));
+    final Uint8List tailBytes = _concat(
+      collector.chunks,
+      collector.collected,
+    ).sublist(0, collector.tailBytes.clamp(0, collector.collected));
     final builder = BytesBuilder(copy: false)
       ..add(collector.lead)
       ..add(tailBytes);
@@ -116,7 +120,10 @@ class StreamingRollingAudioBuffer implements RollingAudioBuffer {
   Duration _durationOf(final int bytes) =>
       Duration(microseconds: (bytes * 1000000 / _bytesPerSecond).round());
 
-  static Uint8List _concat(final List<Uint8List> chunks, final int totalLength) {
+  static Uint8List _concat(
+    final List<Uint8List> chunks,
+    final int totalLength,
+  ) {
     final out = Uint8List(totalLength);
     var offset = 0;
     for (final chunk in chunks) {

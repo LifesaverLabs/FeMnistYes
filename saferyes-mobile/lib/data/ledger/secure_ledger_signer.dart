@@ -20,7 +20,9 @@ import 'package:saferyes/data/ledger/audit_ledger.dart';
 class SecureLedgerSigner implements LedgerSigner {
   const SecureLedgerSigner();
 
-  static const MethodChannel _channel = MethodChannel('app.saferyes/ledger_signer');
+  static const MethodChannel _channel = MethodChannel(
+    'app.saferyes/ledger_signer',
+  );
 
   @override
   Future<String> sign(final String hashHex) async {

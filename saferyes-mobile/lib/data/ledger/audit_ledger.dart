@@ -69,14 +69,14 @@ class AuditRecord {
   });
 
   factory AuditRecord.fromJson(final Map<String, Object?> json) => AuditRecord(
-        seq: json['seq']! as int,
-        timestampUtc: DateTime.parse(json['ts']! as String),
-        type: AuditEventType.values.byName(json['type']! as String),
-        payload: (json['payload']! as Map).cast<String, Object?>(),
-        prevHash: json['prevHash']! as String,
-        hash: json['hash']! as String,
-        signature: json['signature']! as String,
-      );
+    seq: json['seq']! as int,
+    timestampUtc: DateTime.parse(json['ts']! as String),
+    type: AuditEventType.values.byName(json['type']! as String),
+    payload: (json['payload']! as Map).cast<String, Object?>(),
+    prevHash: json['prevHash']! as String,
+    hash: json['hash']! as String,
+    signature: json['signature']! as String,
+  );
 
   final int seq;
   final DateTime timestampUtc;
@@ -96,14 +96,14 @@ class AuditRecord {
   final String signature;
 
   Map<String, Object?> toJson() => {
-        'seq': seq,
-        'ts': timestampUtc.toIso8601String(),
-        'type': type.name,
-        'payload': payload,
-        'prevHash': prevHash,
-        'hash': hash,
-        'signature': signature,
-      };
+    'seq': seq,
+    'ts': timestampUtc.toIso8601String(),
+    'type': type.name,
+    'payload': payload,
+    'prevHash': prevHash,
+    'hash': hash,
+    'signature': signature,
+  };
 }
 
 /// Signs ledger hashes with a device-held key. The production implementation
@@ -141,8 +141,7 @@ class InMemoryLedgerStore implements LedgerStore {
   Future<void> append(final AuditRecord record) async => _records.add(record);
 
   @override
-  Future<AuditRecord?> last() async =>
-      _records.isEmpty ? null : _records.last;
+  Future<AuditRecord?> last() async => _records.isEmpty ? null : _records.last;
 
   @override
   Future<List<AuditRecord>> all() async => List.unmodifiable(_records);
@@ -153,11 +152,13 @@ class InMemoryLedgerStore implements LedgerStore {
 @immutable
 class LedgerVerification {
   const LedgerVerification.ok({required this.length})
-      : ok = true,
-        firstBadSeq = null;
+    : ok = true,
+      firstBadSeq = null;
 
-  const LedgerVerification.bad({required this.length, required this.firstBadSeq})
-      : ok = false;
+  const LedgerVerification.bad({
+    required this.length,
+    required this.firstBadSeq,
+  }) : ok = false;
 
   final bool ok;
   final int length;
@@ -177,9 +178,9 @@ class AuditLedger {
     required final LedgerStore store,
     final LedgerSigner signer = const NullSigner(),
     final Clock clock = const SystemClock(),
-  })  : _store = store,
-        _signer = signer,
-        _clock = clock;
+  }) : _store = store,
+       _signer = signer,
+       _clock = clock;
 
   final LedgerStore _store;
   final LedgerSigner _signer;
@@ -198,7 +199,8 @@ class AuditLedger {
     required final String prevHash,
   }) {
     final Map<String, Object?> sortedPayload = Map.fromEntries(
-      payload.entries.toList()..sort((final a, final b) => a.key.compareTo(b.key)),
+      payload.entries.toList()
+        ..sort((final a, final b) => a.key.compareTo(b.key)),
     );
     return jsonEncode({
       'seq': seq,
@@ -221,13 +223,15 @@ class AuditLedger {
     final int seq = (prev?.seq ?? -1) + 1;
     final String prevHash = prev?.hash ?? genesisHash;
     final DateTime ts = _clock.now().toUtc();
-    final String hash = _sha256Hex(canonical(
-      seq: seq,
-      timestampUtc: ts,
-      type: type,
-      payload: payload,
-      prevHash: prevHash,
-    ));
+    final String hash = _sha256Hex(
+      canonical(
+        seq: seq,
+        timestampUtc: ts,
+        type: type,
+        payload: payload,
+        prevHash: prevHash,
+      ),
+    );
     final String signature = await _signer.sign(hash);
     final AuditRecord rec = AuditRecord(
       seq: seq,
@@ -248,13 +252,15 @@ class AuditLedger {
     String expectedPrev = genesisHash;
     for (int i = 0; i < records.length; i++) {
       final AuditRecord r = records[i];
-      final String recomputed = _sha256Hex(canonical(
-        seq: r.seq,
-        timestampUtc: r.timestampUtc,
-        type: r.type,
-        payload: r.payload,
-        prevHash: r.prevHash,
-      ));
+      final String recomputed = _sha256Hex(
+        canonical(
+          seq: r.seq,
+          timestampUtc: r.timestampUtc,
+          type: r.type,
+          payload: r.payload,
+          prevHash: r.prevHash,
+        ),
+      );
       final bool bad =
           r.seq != i || r.prevHash != expectedPrev || recomputed != r.hash;
       if (bad) {

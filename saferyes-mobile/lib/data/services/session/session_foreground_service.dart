@@ -1,6 +1,10 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:saferyes/data/services/listening_service.dart';
+import 'package:saferyes/data/services/session/platform_session_foreground_service.dart'
+    show PlatformSessionForegroundService;
+import 'package:saferyes/features/session/cubit/session_cubit.dart'
+    show SessionCubit;
 
 /// Keeps safeword listening alive while a session runs and the app is
 /// backgrounded, and surfaces a detected safeword to the front.

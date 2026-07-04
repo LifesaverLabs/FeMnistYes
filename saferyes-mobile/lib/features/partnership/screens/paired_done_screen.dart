@@ -13,10 +13,9 @@ import 'package:saferyes/features/partnership/screens/plan_billing_labels.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Pushes the "Paired and ready" screen (spec 06 §1.7).
-Future<void> showPairedDone(final BuildContext context) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (final _) => const PairedDoneScreen()),
-    );
+Future<void> showPairedDone(final BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (final _) => const PairedDoneScreen()));
 
 /// Paired-and-ready confirmation with the couples-coverage line (spec 06 §1.7).
 class PairedDoneScreen extends StatelessWidget {
@@ -83,7 +82,10 @@ class PairedDoneScreen extends StatelessWidget {
               ),
               const SizedBox(height: 15),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
                 decoration: BoxDecoration(
                   color: SyColors.sageTint,
                   borderRadius: BorderRadius.circular(14),
@@ -91,7 +93,12 @@ class PairedDoneScreen extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Icon(Symbols.verified_user, size: 19, color: SyColors.sage, fill: 1),
+                    const Icon(
+                      Symbols.verified_user,
+                      size: 19,
+                      color: SyColors.sage,
+                      fill: 1,
+                    ),
                     const SizedBox(width: 9),
                     Expanded(
                       child: Text(

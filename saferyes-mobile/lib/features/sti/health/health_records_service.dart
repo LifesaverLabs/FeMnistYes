@@ -1,5 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'package:saferyes/features/sti/health/platform_health_records_service.dart'
+    show PlatformHealthRecordsService;
 import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
 /// Reads the user's STD test results from the platform health-records store —
@@ -36,6 +38,5 @@ class UnavailableHealthRecordsService implements HealthRecordsService {
   Future<bool> requestAuthorization() async => false;
 
   @override
-  Future<List<StiTestResult>> readStiResults() async =>
-      const <StiTestResult>[];
+  Future<List<StiTestResult>> readStiResults() async => const <StiTestResult>[];
 }

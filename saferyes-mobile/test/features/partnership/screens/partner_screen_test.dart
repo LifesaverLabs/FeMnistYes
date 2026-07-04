@@ -70,7 +70,10 @@ void main() {
     expect(find.text('You'), findsOneWidget);
     expect(find.text('No partner linked'), findsOneWidget);
     expect(find.text('Pair'), findsOneWidget);
-    expect(find.textContaining('Nothing carries over from before'), findsOneWidget);
+    expect(
+      find.textContaining('Nothing carries over from before'),
+      findsOneWidget,
+    );
     expect(find.text('SET UP TOGETHER'), findsNothing);
   });
 
@@ -82,11 +85,16 @@ void main() {
     await tester.pumpWidget(h.build());
 
     expect(find.text('Shared health status'), findsOneWidget);
-    expect(find.text('Done · both tested this year, shared privately'), findsOneWidget);
+    expect(
+      find.text('Done · both tested this year, shared privately'),
+      findsOneWidget,
+    );
     expect(find.text('Start'), findsNothing);
   });
 
-  testWidgets('a certified bond renders the certified card', (final tester) async {
+  testWidgets('a certified bond renders the certified card', (
+    final tester,
+  ) async {
     final h = _Harness(Scenario.subscriber)..bond = BondCubit();
     h.bond.certify(allMet: true);
     await tester.pumpWidget(h.build());

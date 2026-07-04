@@ -37,8 +37,7 @@ class BirthControlCubit extends Cubit<BirthControlState> {
     final String? idsRaw = await store.getString(_keySelectedIds);
     final String? mySexName = await store.getString(_keyMySex);
     final String? partnerSexName = await store.getString(_keyPartnerSex);
-    final String summary =
-        await store.getString(_keySummary) ?? state.summary;
+    final String summary = await store.getString(_keySummary) ?? state.summary;
     if (isClosed) {
       return;
     }
@@ -119,8 +118,9 @@ class BirthControlCubit extends Cubit<BirthControlState> {
           )
           .toList();
       if (supplementalIds.length >= 2) {
-        selectedIds =
-            selectedIds.where((final x) => x != supplementalIds.first).toList();
+        selectedIds = selectedIds
+            .where((final x) => x != supplementalIds.first)
+            .toList();
       }
     } else {
       selectedIds = selectedIds

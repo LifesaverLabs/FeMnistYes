@@ -16,101 +16,102 @@ class ProfileReRecordScreen extends StatelessWidget {
   const ProfileReRecordScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) =>
-      BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (final BuildContext context, final ProfileState state) {
-          final ProfileCubit cubit = context.read<ProfileCubit>();
-          final AppLocalizations l10n = AppLocalizations.of(context);
-          final bool done = cubit.reRecordDone;
-          return Scaffold(
-            backgroundColor: SyColors.darkGreen,
-            body: SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(26, 24, 26, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(
+    final BuildContext context,
+  ) => BlocBuilder<ProfileCubit, ProfileState>(
+    builder: (final BuildContext context, final ProfileState state) {
+      final ProfileCubit cubit = context.read<ProfileCubit>();
+      final AppLocalizations l10n = AppLocalizations.of(context);
+      final bool done = cubit.reRecordDone;
+      return Scaffold(
+        backgroundColor: SyColors.darkGreen,
+        body: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(26, 24, 26, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _DarkBackRow(
+                    label: 'Voice check',
+                    onTap: () {
+                      cubit.closeReRecord();
+                      Navigator.of(context).maybePop();
+                    },
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Column(
                   children: <Widget>[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: _DarkBackRow(
-                        label: 'Voice check',
+                    const Text(
+                      'Re-record your voiceprint',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Lora',
+                        fontSize: 25,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                        height: 1.18,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        'Start fresh — this replaces your old voiceprint '
+                        'entirely. Record all three phrases in the room you '
+                        'usually use.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Albert Sans',
+                          fontSize: 13.5,
+                          color: Color(0xFFAEB5A8),
+                          height: 1.55,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _ProgressBars(count: state.reRecordCount),
+                    const SizedBox(height: 18),
+                    _MicCircle(done: done),
+                    const SizedBox(height: 16),
+                    Text(
+                      cubit.reRecordPhrase,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Albert Sans',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    if (done)
+                      _WidePill(
+                        label: l10n.kReRecordDoneButton,
+                        background: const Color(0xFF8FBE97),
                         onTap: () {
                           cubit.closeReRecord();
                           Navigator.of(context).maybePop();
                         },
+                      )
+                    else
+                      _WidePill(
+                        label: cubit.reRecordButtonLabel,
+                        background: Colors.white,
+                        onTap: cubit.reRecordCapture,
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    Column(
-                      children: <Widget>[
-                        const Text(
-                          'Re-record your voiceprint',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Lora',
-                            fontSize: 25,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
-                            height: 1.18,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            'Start fresh — this replaces your old voiceprint '
-                            'entirely. Record all three phrases in the room you '
-                            'usually use.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'Albert Sans',
-                              fontSize: 13.5,
-                              color: Color(0xFFAEB5A8),
-                              height: 1.55,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        _ProgressBars(count: state.reRecordCount),
-                        const SizedBox(height: 18),
-                        _MicCircle(done: done),
-                        const SizedBox(height: 16),
-                        Text(
-                          cubit.reRecordPhrase,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'Albert Sans',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-                        if (done)
-                          _WidePill(
-                            label: l10n.kReRecordDoneButton,
-                            background: const Color(0xFF8FBE97),
-                            onTap: () {
-                              cubit.closeReRecord();
-                              Navigator.of(context).maybePop();
-                            },
-                          )
-                        else
-                          _WidePill(
-                            label: cubit.reRecordButtonLabel,
-                            background: Colors.white,
-                            onTap: cubit.reRecordCapture,
-                          ),
-                      ],
-                    ),
                   ],
                 ),
-              ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       );
+    },
+  );
 }
 
 /// Three progress bars: completed / current / upcoming (spec 04 §13).

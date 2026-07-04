@@ -17,10 +17,12 @@ import 'package:saferyes/features/identity/cubit/legality.dart';
 /// `soloGatePassed`) are never stored. With no store the cubit runs purely
 /// in-memory.
 class IdentityCubit extends Cubit<IdentityState> {
-  IdentityCubit({final Clock clock = const SystemClock(), final SettingsStore? store})
-    : _clock = clock,
-      _store = store,
-      super(const IdentityState()) {
+  IdentityCubit({
+    final Clock clock = const SystemClock(),
+    final SettingsStore? store,
+  }) : _clock = clock,
+       _store = store,
+       super(const IdentityState()) {
     if (store != null) {
       _hydrate(store);
     }

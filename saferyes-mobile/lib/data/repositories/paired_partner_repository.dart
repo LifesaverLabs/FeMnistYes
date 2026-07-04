@@ -120,6 +120,9 @@ class PairedPartnerRepository {
       return DurablePairedPartner.fromJson(decoded);
     } on FormatException {
       return null;
+      // Defensive: a corrupt persisted blob with the wrong shape decodes to
+      // "no partner", never a crash.
+      // ignore: avoid_catching_errors
     } on TypeError {
       return null;
     }

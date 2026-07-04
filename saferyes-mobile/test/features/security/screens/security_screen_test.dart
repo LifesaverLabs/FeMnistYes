@@ -54,13 +54,18 @@ void main() {
     expect(find.text('Backup PIN'), findsOneWidget);
     expect(find.text('Duress PIN'), findsOneWidget);
     // Duress off by default → off sub + "Set up" action.
-    expect(find.text('Off · set a decoy code for forced unlocks'), findsOneWidget);
+    expect(
+      find.text('Off · set a decoy code for forced unlocks'),
+      findsOneWidget,
+    );
     expect(find.text('Set up'), findsOneWidget);
     expect(find.text('Journal auto-lock'), findsOneWidget);
     expect(find.text('Signing keys'), findsOneWidget);
   });
 
-  testWidgets('biometric switch drives setBiometricEnabled', (final tester) async {
+  testWidgets('biometric switch drives setBiometricEnabled', (
+    final tester,
+  ) async {
     final h = _Harness();
     await h.open(tester);
 
@@ -144,7 +149,10 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     // Settings list now reflects the enabled duress PIN.
-    expect(find.text('On · a decoy code that silently alerts Neighbor 911'), findsOneWidget);
+    expect(
+      find.text('On · a decoy code that silently alerts Neighbor 911'),
+      findsOneWidget,
+    );
     expect(find.text('Change'), findsWidgets); // both backup-PIN and duress
   });
 

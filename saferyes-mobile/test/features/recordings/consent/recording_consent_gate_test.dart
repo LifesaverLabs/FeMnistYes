@@ -12,10 +12,7 @@ void main() {
   const declined = RecordingConsent(accepted: false, termsVersion: 'v1');
 
   test('permitted when both partners consent — no presence required', () {
-    final e = gate.evaluate(
-      localConsent: granted(),
-      partnerConsent: granted(),
-    );
+    final e = gate.evaluate(localConsent: granted(), partnerConsent: granted());
     expect(e.allowed, isTrue);
     expect(e.blockedBy, isNull);
   });
@@ -26,7 +23,9 @@ void main() {
       RecordingBlockReason.localConsentMissing,
     );
     expect(
-      gate.evaluate(localConsent: declined, partnerConsent: granted()).blockedBy,
+      gate
+          .evaluate(localConsent: declined, partnerConsent: granted())
+          .blockedBy,
       RecordingBlockReason.localConsentMissing,
     );
   });
@@ -61,14 +60,22 @@ void main() {
     });
 
     test('opt-out resolves to disabled ONLY when both agree', () {
-      RecordingLinkAgreement r({required final bool a, required final bool b}) =>
-          RecordingLinkAgreement.resolve(
-            localAgreesToDisable: a,
-            partnerAgreesToDisable: b,
-          );
+      RecordingLinkAgreement r({
+        required final bool a,
+        required final bool b,
+      }) => RecordingLinkAgreement.resolve(
+        localAgreesToDisable: a,
+        partnerAgreesToDisable: b,
+      );
       expect(r(a: true, b: true).recordingEnabled, isFalse); // both → disabled
-      expect(r(a: true, b: false).recordingEnabled, isTrue); // one alone → stays on
-      expect(r(a: false, b: true).recordingEnabled, isTrue); // one alone → stays on
+      expect(
+        r(a: true, b: false).recordingEnabled,
+        isTrue,
+      ); // one alone → stays on
+      expect(
+        r(a: false, b: true).recordingEnabled,
+        isTrue,
+      ); // one alone → stays on
       expect(r(a: false, b: false).recordingEnabled, isTrue); // default on
     });
   });
@@ -77,14 +84,20 @@ void main() {
     final now = DateTime(2026, 7, 3);
     const interval = Duration(days: 30);
 
-    test('due when never reaffirmed and acceptance is older than the interval', () {
-      final consent = RecordingConsent(
-        accepted: true,
-        termsVersion: 'v1',
-        acceptedAt: now.subtract(const Duration(days: 31)),
-      );
-      expect(consent.isReaffirmationDue(interval: interval, now: now), isTrue);
-    });
+    test(
+      'due when never reaffirmed and acceptance is older than the interval',
+      () {
+        final consent = RecordingConsent(
+          accepted: true,
+          termsVersion: 'v1',
+          acceptedAt: now.subtract(const Duration(days: 31)),
+        );
+        expect(
+          consent.isReaffirmationDue(interval: interval, now: now),
+          isTrue,
+        );
+      },
+    );
 
     test('not due when reaffirmed within the interval', () {
       final consent = RecordingConsent(

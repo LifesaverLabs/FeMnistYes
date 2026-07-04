@@ -16,10 +16,6 @@ const String kLinkMenuStatusWaiting = 'Waiting to pair';
 
 // ── Confirm partner (06 §1.4) ───────────────────────────────────────────
 
-
-
-
-
 const String kMatchBlockedButton = 'Can’t link — outside legal range';
 
 // ── Unlink & done (06 §1.7–§1.8, 07 §4.20) ──────────────────────────────

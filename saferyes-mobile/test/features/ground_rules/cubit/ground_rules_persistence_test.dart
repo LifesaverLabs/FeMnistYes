@@ -22,29 +22,35 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('rules and stamp persist across cubit instances via the store', () async {
-    final first = GroundRulesCubit(store: store);
-    await _settle();
-    first
-      ..newRuleChanged('No phones in the room')
-      ..addRule() // appends a rule
-      ..deleteRule(0) // drops the first default
-      ..partnerConfirm(); // stamps "today"
-    await _settle();
-    final expectedRules = List<String>.of(first.state.rules);
-    await first.close();
+  test(
+    'rules and stamp persist across cubit instances via the store',
+    () async {
+      final first = GroundRulesCubit(store: store);
+      await _settle();
+      first
+        ..newRuleChanged('No phones in the room')
+        ..addRule() // appends a rule
+        ..deleteRule(0) // drops the first default
+        ..partnerConfirm(); // stamps "today"
+      await _settle();
+      final expectedRules = List<String>.of(first.state.rules);
+      await first.close();
 
-    // Persisted to the store.
-    expect(await store.getString('groundRules.rules'), isNotNull);
-    expect(await store.getString('groundRules.confirmStamp'), groundRulesStampToday);
+      // Persisted to the store.
+      expect(await store.getString('groundRules.rules'), isNotNull);
+      expect(
+        await store.getString('groundRules.confirmStamp'),
+        groundRulesStampToday,
+      );
 
-    // A fresh cubit hydrates the durable rule set from the store.
-    final second = GroundRulesCubit(store: store);
-    await _settle();
-    expect(second.state.rules, expectedRules);
-    expect(second.state.confirmStamp, groundRulesStampToday);
-    await second.close();
-  });
+      // A fresh cubit hydrates the durable rule set from the store.
+      final second = GroundRulesCubit(store: store);
+      await _settle();
+      expect(second.state.rules, expectedRules);
+      expect(second.state.confirmStamp, groundRulesStampToday);
+      await second.close();
+    },
+  );
 
   test('applyRemoteRules persists the synced rule set', () async {
     final first = GroundRulesCubit(store: store);

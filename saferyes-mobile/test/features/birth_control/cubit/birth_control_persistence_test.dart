@@ -22,32 +22,38 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('the saved plan persists across cubit instances via the store', () async {
-    final first = BirthControlCubit(store: store);
-    await _settle();
-    first
-      ..modeTap(BirthControlMode.prevent)
-      ..methodTap('implant') // hormonal
-      ..methodTap('condom') // barrier
-      ..save();
-    await _settle();
-    await first.close();
+  test(
+    'the saved plan persists across cubit instances via the store',
+    () async {
+      final first = BirthControlCubit(store: store);
+      await _settle();
+      first
+        ..modeTap(BirthControlMode.prevent)
+        ..methodTap('implant') // hormonal
+        ..methodTap('condom') // barrier
+        ..save();
+      await _settle();
+      await first.close();
 
-    // Persisted to the store.
-    expect(await store.getBool('birthControl.done'), isTrue);
-    expect(await store.getString('birthControl.mode'), 'prevent');
-    expect(await store.getString('birthControl.selectedIds'), 'implant,condom');
+      // Persisted to the store.
+      expect(await store.getBool('birthControl.done'), isTrue);
+      expect(await store.getString('birthControl.mode'), 'prevent');
+      expect(
+        await store.getString('birthControl.selectedIds'),
+        'implant,condom',
+      );
 
-    // A fresh cubit hydrates from the store.
-    final second = BirthControlCubit(store: store);
-    await _settle();
-    expect(second.state.done, isTrue);
-    expect(second.state.mode, BirthControlMode.prevent);
-    expect(second.state.selectedIds, ['implant', 'condom']);
-    // Transient sheet state is never restored.
-    expect(second.state.detailOpen, isFalse);
-    await second.close();
-  });
+      // A fresh cubit hydrates from the store.
+      final second = BirthControlCubit(store: store);
+      await _settle();
+      expect(second.state.done, isTrue);
+      expect(second.state.mode, BirthControlMode.prevent);
+      expect(second.state.selectedIds, ['implant', 'condom']);
+      // Transient sheet state is never restored.
+      expect(second.state.detailOpen, isFalse);
+      await second.close();
+    },
+  );
 
   test('without a store the cubit stays on its in-memory defaults', () async {
     final cubit = BirthControlCubit();

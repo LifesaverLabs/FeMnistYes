@@ -25,8 +25,7 @@ class ConsumerHealthConsent {
   final String? version;
   final DateTime? at;
 
-  bool get isCurrent =>
-      granted && version == kConsumerHealthConsentVersion;
+  bool get isCurrent => granted && version == kConsumerHealthConsentVersion;
 }
 
 /// Records the two **distinct** MHMDA consents — one to **collect** consumer

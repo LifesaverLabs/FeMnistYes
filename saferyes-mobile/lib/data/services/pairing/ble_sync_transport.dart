@@ -35,8 +35,7 @@ class PairingChannelSyncTransport implements DisposableSyncTransport {
   final PairingChannel _channel;
   final StreamController<Uint8List> _inbound =
       StreamController<Uint8List>.broadcast();
-  final StreamController<bool> _connection =
-      StreamController<bool>.broadcast();
+  final StreamController<bool> _connection = StreamController<bool>.broadcast();
   StreamSubscription<Uint8List>? _messagesSub;
   bool _connected = false;
 
@@ -50,7 +49,8 @@ class PairingChannelSyncTransport implements DisposableSyncTransport {
   bool get isConnected => _connected;
 
   @override
-  Future<void> send(final SealedMessage message) => _channel.send(message.bytes);
+  Future<void> send(final SealedMessage message) =>
+      _channel.send(message.bytes);
 
   void _onDisconnect() {
     if (!_connected) {
@@ -81,17 +81,14 @@ class PeripheralSyncTransport implements DisposableSyncTransport {
       onError: _inbound.addError,
     );
     _eventsSub = _transport.events.listen((final event) {
-      _setConnected(
-        connected: event == PeripheralEvent.centralSubscribed,
-      );
+      _setConnected(connected: event == PeripheralEvent.centralSubscribed);
     });
   }
 
   final PeripheralPairingTransport _transport;
   final StreamController<Uint8List> _inbound =
       StreamController<Uint8List>.broadcast();
-  final StreamController<bool> _connection =
-      StreamController<bool>.broadcast();
+  final StreamController<bool> _connection = StreamController<bool>.broadcast();
   StreamSubscription<Uint8List>? _messagesSub;
   StreamSubscription<PeripheralEvent>? _eventsSub;
   bool _connected = false;

@@ -4,14 +4,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:provider/provider.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
+import 'package:saferyes/data/repositories/settings_store.dart'
+    show SettingsStore;
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_state.dart';
-import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
-import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
 import 'package:saferyes/features/onboarding/screens/account_step.dart';
 import 'package:saferyes/features/onboarding/screens/legal_viewer.dart';
 import 'package:saferyes/features/onboarding/screens/onboarding_widgets.dart';
@@ -19,6 +17,8 @@ import 'package:saferyes/features/onboarding/screens/pair_step.dart';
 import 'package:saferyes/features/onboarding/screens/setup_steps.dart';
 import 'package:saferyes/features/onboarding/screens/trial_step.dart';
 import 'package:saferyes/features/onboarding/screens/welcome_step.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
+import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
 
 /// The setup steps the progress bar spans (spec 06 §3.0, account…trial).
 const List<OnboardingStep> _progressSteps = <OnboardingStep>[
@@ -76,27 +76,25 @@ Future<void> showOnboarding(final BuildContext context) {
 /// (opening the QR/bump sub-screen the user picked) and, when that flow closes,
 /// resumes onboarding at the trial or done step per the couple's plan.
 class OnboardingGate extends StatelessWidget {
-  const OnboardingGate({super.key, required this.child});
+  const OnboardingGate({required this.child, super.key});
 
   /// The app shell shown once onboarding is complete (or in demo / tests).
   final Widget child;
 
   @override
-  Widget build(final BuildContext context) =>
-      BlocListener<OnboardingCubit, OnboardingState>(
-        listenWhen: (final prev, final curr) =>
-            !prev.resumeAfterPairing && curr.resumeAfterPairing,
-        listener: _resumeAfterPairing,
-        child: BlocBuilder<OnboardingCubit, OnboardingState>(
-          buildWhen: (final prev, final curr) =>
-              prev.hydrated != curr.hydrated ||
-              prev.completed != curr.completed,
-          builder: (final context, final state) =>
-              state.hydrated && !state.completed
-              ? const OnboardingHost()
-              : child,
-        ),
-      );
+  Widget build(
+    final BuildContext context,
+  ) => BlocListener<OnboardingCubit, OnboardingState>(
+    listenWhen: (final prev, final curr) =>
+        !prev.resumeAfterPairing && curr.resumeAfterPairing,
+    listener: _resumeAfterPairing,
+    child: BlocBuilder<OnboardingCubit, OnboardingState>(
+      buildWhen: (final prev, final curr) =>
+          prev.hydrated != curr.hydrated || prev.completed != curr.completed,
+      builder: (final context, final state) =>
+          state.hydrated && !state.completed ? const OnboardingHost() : child,
+    ),
+  );
 
   /// Launches the real pairing flow the onboarding pair step requested, then
   /// re-enters onboarding when it closes.
@@ -239,7 +237,9 @@ class _ProgressBar extends StatelessWidget {
             width: 22,
             height: 4,
             decoration: BoxDecoration(
-              color: current.index >= step.index ? SyColors.sage : ObPalette.dotIdle,
+              color: current.index >= step.index
+                  ? SyColors.sage
+                  : ObPalette.dotIdle,
               borderRadius: BorderRadius.circular(2),
             ),
           ),

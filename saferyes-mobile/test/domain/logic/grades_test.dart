@@ -148,10 +148,7 @@ void main() {
 
   group('morningAfterGrade', () {
     test('an override always wins', () {
-      expect(
-        morningAfterGrade(overrideGrade: 'B+', rating: 'Wonderful'),
-        'B+',
-      );
+      expect(morningAfterGrade(overrideGrade: 'B+', rating: 'Wonderful'), 'B+');
       expect(morningAfterGrade(overrideGrade: 'C', rating: 'Good'), 'C');
     });
 

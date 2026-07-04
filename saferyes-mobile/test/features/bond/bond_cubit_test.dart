@@ -293,7 +293,11 @@ void main() {
       final BondCubit cubit = BondCubit(initialGreens: 5)..markDrillComplete();
       addTearDown(cubit.close);
       final BondRequirements r = cubit.computeRequirements(
-        const BondInputs(birthControlAutoOrDone: false, stiDone: true, doneCount: 5),
+        const BondInputs(
+          birthControlAutoOrDone: false,
+          stiDone: true,
+          doneCount: 5,
+        ),
       );
       expect(r.topicsMet, isFalse);
       expect(r.topicsCount, '5 of 6');
@@ -305,7 +309,11 @@ void main() {
       final BondCubit cubit = BondCubit();
       addTearDown(cubit.close);
       final BondRequirements r = cubit.computeRequirements(
-        const BondInputs(birthControlAutoOrDone: true, stiDone: false, doneCount: 5),
+        const BondInputs(
+          birthControlAutoOrDone: true,
+          stiDone: false,
+          doneCount: 5,
+        ),
       );
       expect(r.topicsMet, isFalse);
     });

@@ -19,7 +19,8 @@ class _FakeFlic implements FlicButtonService {
       StreamController<FlicButtonRef>.broadcast();
   int scans = 0;
 
-  void discover(final String uuid) => _discovered.add(FlicButtonRef(uuid: uuid));
+  void discover(final String uuid) =>
+      _discovered.add(FlicButtonRef(uuid: uuid));
 
   @override
   Stream<FlicAction> get actions => const Stream<FlicAction>.empty();
@@ -361,29 +362,32 @@ void main() {
       );
     });
 
-    test('real scan: intro → scanning → (button found) → found with its id', () async {
-      final _FakeFlic flic = _FakeFlic();
-      final ProfileCubit c = ProfileCubit(flicButton: flic)..bystanderOpen();
+    test(
+      'real scan: intro → scanning → (button found) → found with its id',
+      () async {
+        final _FakeFlic flic = _FakeFlic();
+        final ProfileCubit c = ProfileCubit(flicButton: flic)..bystanderOpen();
 
-      c.bystanderScan();
-      expect(c.state.bystanderStep, BystanderStep.scanning);
-      await Future<void>.delayed(Duration.zero);
-      expect(flic.scans, 1);
+        c.bystanderScan();
+        expect(c.state.bystanderStep, BystanderStep.scanning);
+        await Future<void>.delayed(Duration.zero);
+        expect(flic.scans, 1);
 
-      flic.discover('AA:BB:CC:DD:12:A4F2');
-      await Future<void>.delayed(Duration.zero);
-      expect(c.state.bystanderStep, BystanderStep.found);
-      expect(c.state.bystanderButtonId, '#A4F2');
+        flic.discover('AA:BB:CC:DD:12:A4F2');
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.bystanderStep, BystanderStep.found);
+        expect(c.state.bystanderButtonId, '#A4F2');
 
-      c.bystanderConnect();
-      expect(c.state.bystanderStep, BystanderStep.done);
-      expect(c.state.bystanderPaired, isTrue);
+        c.bystanderConnect();
+        expect(c.state.bystanderStep, BystanderStep.done);
+        expect(c.state.bystanderPaired, isTrue);
 
-      c.bystanderClose();
-      expect(c.state.bystanderButtonId, isNull);
-      await c.close();
-      await flic.dispose();
-    });
+        c.bystanderClose();
+        expect(c.state.bystanderButtonId, isNull);
+        await c.close();
+        await flic.dispose();
+      },
+    );
 
     test('real scan that fails to start falls back to intro', () async {
       final _FakeFlic flic = _FakeFlic(scanThrows: true);
@@ -398,18 +402,21 @@ void main() {
       await flic.dispose();
     });
 
-    test('a discovery is ignored when the pairing flow is not on screen', () async {
-      final _FakeFlic flic = _FakeFlic();
-      final ProfileCubit c = ProfileCubit(flicButton: flic);
+    test(
+      'a discovery is ignored when the pairing flow is not on screen',
+      () async {
+        final _FakeFlic flic = _FakeFlic();
+        final ProfileCubit c = ProfileCubit(flicButton: flic);
 
-      flic.discover('AA:BB:CC:DD:12:9999');
-      await Future<void>.delayed(Duration.zero);
-      expect(c.state.bystanderStep, BystanderStep.none);
-      expect(c.state.bystanderButtonId, isNull);
+        flic.discover('AA:BB:CC:DD:12:9999');
+        await Future<void>.delayed(Duration.zero);
+        expect(c.state.bystanderStep, BystanderStep.none);
+        expect(c.state.bystanderButtonId, isNull);
 
-      await c.close();
-      await flic.dispose();
-    });
+        await c.close();
+        await flic.dispose();
+      },
+    );
   });
 
   group('voice check', () {

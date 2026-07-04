@@ -39,8 +39,18 @@ class DocumentStiParser {
     caseSensitive: false,
   );
   static const Map<String, int> _months = <String, int>{
-    'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
-    'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+    'jan': 1,
+    'feb': 2,
+    'mar': 3,
+    'apr': 4,
+    'may': 5,
+    'jun': 6,
+    'jul': 7,
+    'aug': 8,
+    'sep': 9,
+    'oct': 10,
+    'nov': 11,
+    'dec': 12,
   };
 
   /// The earliest date **by position** in [s] across all recognised formats
@@ -50,8 +60,11 @@ class DocumentStiParser {
 
     final RegExpMatch? iso = _iso.firstMatch(s);
     if (iso != null) {
-      final DateTime? d =
-          _utc(int.parse(iso[1]!), int.parse(iso[2]!), int.parse(iso[3]!));
+      final DateTime? d = _utc(
+        int.parse(iso[1]!),
+        int.parse(iso[2]!),
+        int.parse(iso[3]!),
+      );
       if (d != null) {
         found.add(MapEntry<int, DateTime>(iso.start, d));
       }
@@ -72,8 +85,11 @@ class DocumentStiParser {
       if (year < 100) {
         year += 2000;
       }
-      final DateTime? d =
-          _utc(year, int.parse(slash[1]!), int.parse(slash[2]!));
+      final DateTime? d = _utc(
+        year,
+        int.parse(slash[1]!),
+        int.parse(slash[2]!),
+      );
       if (d != null) {
         found.add(MapEntry<int, DateTime>(slash.start, d));
       }

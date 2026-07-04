@@ -19,10 +19,12 @@ Cholesterol, total ........... 180 mg/dL
 ''';
     final Map<StiPanel, DateTime> found = parser.parse(ocr);
 
-    expect(
-      found.keys.toSet(),
-      <StiPanel>{StiPanel.hiv, StiPanel.ct, StiPanel.gc, StiPanel.syph},
-    );
+    expect(found.keys.toSet(), <StiPanel>{
+      StiPanel.hiv,
+      StiPanel.ct,
+      StiPanel.gc,
+      StiPanel.syph,
+    });
     expect(found.containsKey(StiPanel.hepb), isFalse); // not in the document
     // Inline date wins for CT/GC…
     expect(found[StiPanel.ct], DateTime.utc(2026, 3, 10));
@@ -48,7 +50,7 @@ Cholesterol, total ........... 180 mg/dL
     );
     expect(
       parser.parse('Hepatitis C Ab  2025-12-01')[StiPanel.hepc],
-      DateTime.utc(2025, 12, 1),
+      DateTime.utc(2025, 12),
     );
     expect(
       parser.parse('Herpes simplex virus IgG  1/2/26')[StiPanel.hsv],

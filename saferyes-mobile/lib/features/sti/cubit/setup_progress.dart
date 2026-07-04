@@ -19,8 +19,7 @@ class SetupProgress extends Equatable {
 
   static const int _total = 6;
 
-  int get doneCount =>
-      4 + (birthControlCounts ? 1 : 0) + (stiDone ? 1 : 0);
+  int get doneCount => 4 + (birthControlCounts ? 1 : 0) + (stiDone ? 1 : 0);
 
   /// Progress text, e.g. "4 of 6 done".
   String get text => '$doneCount of $_total done';

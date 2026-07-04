@@ -461,7 +461,11 @@ void main() {
         expect(c.state.safetyTimerPhase, isNull);
         expect(c.state.safetyTimerEndAt, isNull);
         expect(c.state.safetyTimerGraceAt, isNull);
-        expect(c.state.safetyTimerEnabled, isTrue, reason: 'the arming toggle stays');
+        expect(
+          c.state.safetyTimerEnabled,
+          isTrue,
+          reason: 'the arming toggle stays',
+        );
       },
     );
 
@@ -554,13 +558,15 @@ void main() {
         clock.advance(const Duration(minutes: 2));
         c.tick(); // → alerted
       },
-      verify: (final c) => expect(c.state.safetyTimerPhase, SafetyTimerPhase.alerted),
+      verify: (final c) =>
+          expect(c.state.safetyTimerPhase, SafetyTimerPhase.alerted),
     );
 
     blocTest<SessionCubit, SessionState>(
       'tick is a no-op once alerted',
       build: build,
-      seed: () => running().copyWith(safetyTimerPhase: SafetyTimerPhase.alerted),
+      seed: () =>
+          running().copyWith(safetyTimerPhase: SafetyTimerPhase.alerted),
       act: (final c) {
         clock.advance(const Duration(minutes: 1));
         c.tick();
@@ -584,7 +590,8 @@ void main() {
       build: build,
       seed: () => running().copyWith(safetyTimerPhase: SafetyTimerPhase.grace),
       act: (final c) => c.imSafe(),
-      verify: (final c) => expect(c.state.safetyTimerPhase, SafetyTimerPhase.safe),
+      verify: (final c) =>
+          expect(c.state.safetyTimerPhase, SafetyTimerPhase.safe),
     );
 
     blocTest<SessionCubit, SessionState>(

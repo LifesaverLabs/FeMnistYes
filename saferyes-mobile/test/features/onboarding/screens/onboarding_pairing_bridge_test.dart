@@ -72,7 +72,7 @@ void main() {
   }
 
   testWidgets('closing pairing without linking returns to the pair step', (
-    tester,
+    final tester,
   ) async {
     final (onboarding, partnership) = await pumpToPairing(tester);
 
@@ -88,7 +88,9 @@ void main() {
     await partnership.close();
   });
 
-  testWidgets('linking a partner continues to the trial gate', (tester) async {
+  testWidgets('linking a partner continues to the trial gate', (
+    final tester,
+  ) async {
     final (onboarding, partnership) = await pumpToPairing(tester);
 
     // Confirm a match (paired), then close the flow.

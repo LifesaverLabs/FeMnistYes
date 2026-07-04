@@ -12,38 +12,37 @@ Future<T?> showSySheet<T>({
   final bool isDismissible = true,
   final bool enableDrag = true,
 }) => showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    isDismissible: isDismissible,
-    enableDrag: enableDrag,
-    backgroundColor: SyColors.sheetCanvas,
-    barrierColor: SyColors.scrim,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-    ),
-    builder: (final ctx) => SafeArea(
-      top: false,
-      child: Padding(
-        padding:
-            EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              margin: const EdgeInsets.only(top: 10),
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD5D9CF),
-                borderRadius: BorderRadius.circular(2),
-              ),
+  context: context,
+  isScrollControlled: true,
+  isDismissible: isDismissible,
+  enableDrag: enableDrag,
+  backgroundColor: SyColors.sheetCanvas,
+  barrierColor: SyColors.scrim,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+  ),
+  builder: (final ctx) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 10),
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: const Color(0xFFD5D9CF),
+              borderRadius: BorderRadius.circular(2),
             ),
-            Flexible(child: builder(ctx)),
-          ],
-        ),
+          ),
+          Flexible(child: builder(ctx)),
+        ],
       ),
     ),
-  );
+  ),
+);
 
 /// Custom pill toggle matching the prototype's `tg(on)` helper:
 /// track sage when on / #D5D9CF when off, 20px knob travel.
@@ -55,35 +54,37 @@ class SyToggle extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onChanged,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        width: 42,
-        height: 24,
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: on ? SyColors.sage : const Color(0xFFD5D9CF),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          width: 20,
-          height: 20,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-          ),
+    onTap: onChanged,
+    behavior: HitTestBehavior.opaque,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      width: 42,
+      height: 24,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: on ? SyColors.sage : const Color(0xFFD5D9CF),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        width: 20,
+        height: 20,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
         ),
       ),
-    );
+    ),
+  );
 }
 
 /// Selectable chip / segmented option (radius 13–14; selected = sage fill +
 /// white text; unselected = white + muted text + #E4E8DE border).
 class SyChip extends StatelessWidget {
   const SyChip({
-    required this.label, required this.selected, super.key,
+    required this.label,
+    required this.selected,
+    super.key,
     this.onTap,
     this.selectedBackground = SyColors.sage,
     this.selectedForeground = Colors.white,

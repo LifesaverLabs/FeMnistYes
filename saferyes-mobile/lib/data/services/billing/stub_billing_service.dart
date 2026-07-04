@@ -2,6 +2,8 @@
 
 import 'package:saferyes/data/services/billing/billing_service.dart';
 import 'package:saferyes/domain/common.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart'
+    show PartnershipCubit;
 
 /// Local, no-store [BillingService]. It grants entitlement in-memory the
 /// instant [purchase] is called, so the full plan/trial/billing flow stays

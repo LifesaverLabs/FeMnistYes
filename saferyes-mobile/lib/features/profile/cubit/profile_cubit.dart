@@ -21,10 +21,12 @@ import 'package:saferyes/features/profile/cubit/profile_state.dart';
 /// sheets, editors, delete flags, feedback, flows) are never stored. With no
 /// store the cubit runs purely in-memory.
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit({final SettingsStore? store, final FlicButtonService? flicButton})
-    : _store = store,
-      _flic = flicButton,
-      super(const ProfileState()) {
+  ProfileCubit({
+    final SettingsStore? store,
+    final FlicButtonService? flicButton,
+  }) : _store = store,
+       _flic = flicButton,
+       super(const ProfileState()) {
     if (store != null) {
       _hydrate(store);
     }
@@ -190,16 +192,15 @@ class ProfileCubit extends Cubit<ProfileState> {
   String get prefMorningAfterTimeValue =>
       kPrefMorningAfterTime[state.prefMorningAfterTime];
   String get prefDrillValue => kPrefDrill[state.prefDrill];
-  String get prefNotificationsValue => kPrefNotifications[state.prefNotifications];
+  String get prefNotificationsValue =>
+      kPrefNotifications[state.prefNotifications];
 
   // ── Account edits ──────────────────────────────────────────────────────
 
   /// First char of the trimmed name, uppercased; fallback `'J'`.
   String get accountInitial {
     final String trimmed = state.accountName.trim();
-    return trimmed.isEmpty
-        ? kAccountInitialFallback
-        : trimmed[0].toUpperCase();
+    return trimmed.isEmpty ? kAccountInitialFallback : trimmed[0].toUpperCase();
   }
 
   /// Avatar background color for the current index.
@@ -272,8 +273,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   // ── Practice safewords ─────────────────────────────────────────────────
 
-  void practiceOpen() =>
-      emit(state.copyWith(practiceStep: PracticeStep.red));
+  void practiceOpen() => emit(state.copyWith(practiceStep: PracticeStep.red));
 
   void practiceHeardRed() =>
       emit(state.copyWith(practiceStep: PracticeStep.yellow));
@@ -281,8 +281,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   void practiceHeardYellow() =>
       emit(state.copyWith(practiceStep: PracticeStep.done));
 
-  void practiceClose() =>
-      emit(state.copyWith(practiceStep: PracticeStep.none));
+  void practiceClose() => emit(state.copyWith(practiceStep: PracticeStep.none));
 
   // ── Change safewords ───────────────────────────────────────────────────
 

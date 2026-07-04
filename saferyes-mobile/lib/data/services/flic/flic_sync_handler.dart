@@ -32,9 +32,11 @@ class FlicSyncHandler implements FeatureSyncHandler {
     if (buttons.isEmpty) {
       return;
     }
-    unawaited(_service?.enqueue(type, <String, Object?>{
-      'buttons': <Object?>[for (final FlicButtonRef b in buttons) b.toJson()],
-    }));
+    unawaited(
+      _service?.enqueue(type, <String, Object?>{
+        'buttons': <Object?>[for (final FlicButtonRef b in buttons) b.toJson()],
+      }),
+    );
   }
 
   @override

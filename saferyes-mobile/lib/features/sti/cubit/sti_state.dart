@@ -62,8 +62,7 @@ class StiState extends Equatable {
   bool get satBothAnswered =>
       satYou != SatAnswer.none && satPartner != SatAnswer.none;
 
-  bool get satBothYes =>
-      satYou == SatAnswer.yes && satPartner == SatAnswer.yes;
+  bool get satBothYes => satYou == SatAnswer.yes && satPartner == SatAnswer.yes;
 
   bool get satNeedsMore =>
       satYou == SatAnswer.more || satPartner == SatAnswer.more;

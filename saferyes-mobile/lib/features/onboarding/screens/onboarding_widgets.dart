@@ -94,7 +94,12 @@ class ObStepBody extends StatelessWidget {
 
 /// Lora step title (26–31px w500 ink).
 class ObTitle extends StatelessWidget {
-  const ObTitle(this.text, {super.key, this.size = 26, this.align = TextAlign.start});
+  const ObTitle(
+    this.text, {
+    super.key,
+    this.size = 26,
+    this.align = TextAlign.start,
+  });
 
   final String text;
   final double size;

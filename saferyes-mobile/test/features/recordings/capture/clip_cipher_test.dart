@@ -33,19 +33,22 @@ void main() {
       expect(recovered, equals(plaintext));
     });
 
-    test('two encrypts of the same plaintext differ but both decrypt', () async {
-      final cipher = ClipCipher(key);
-      final plaintext = Uint8List.fromList([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    test(
+      'two encrypts of the same plaintext differ but both decrypt',
+      () async {
+        final cipher = ClipCipher(key);
+        final plaintext = Uint8List.fromList([9, 8, 7, 6, 5, 4, 3, 2, 1]);
 
-      final sealedA = await cipher.encrypt(plaintext);
-      final sealedB = await cipher.encrypt(plaintext);
+        final sealedA = await cipher.encrypt(plaintext);
+        final sealedB = await cipher.encrypt(plaintext);
 
-      // Fresh random nonce per call ⇒ different sealed bytes.
-      expect(sealedA, isNot(equals(sealedB)));
+        // Fresh random nonce per call ⇒ different sealed bytes.
+        expect(sealedA, isNot(equals(sealedB)));
 
-      expect(await cipher.decrypt(sealedA), equals(plaintext));
-      expect(await cipher.decrypt(sealedB), equals(plaintext));
-    });
+        expect(await cipher.decrypt(sealedA), equals(plaintext));
+        expect(await cipher.decrypt(sealedB), equals(plaintext));
+      },
+    );
 
     test('a different key fails to decrypt', () async {
       final cipher = ClipCipher(key);

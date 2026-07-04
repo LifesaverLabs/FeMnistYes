@@ -59,7 +59,8 @@ void main() {
         ..rateTap(MorningAfterRating.wonderful)
         ..pressureTap(MorningAfterPressure.some)
         ..submit(),
-      verify: (final cubit) => expect(cubit.state.view, MorningAfterView.support),
+      verify: (final cubit) =>
+          expect(cubit.state.view, MorningAfterView.support),
     );
 
     blocTest<MorningAfterCubit, MorningAfterState>(
@@ -92,7 +93,10 @@ void main() {
     // The done-view title/sub copy now resolves in the screen from the rating;
     // its rendered text is covered by the morning-after screen widget tests.
     test('grade map and tones', () {
-      expect(const MorningAfterState(rate: MorningAfterRating.wonderful).grade, 'A+');
+      expect(
+        const MorningAfterState(rate: MorningAfterRating.wonderful).grade,
+        'A+',
+      );
       expect(
         const MorningAfterState(rate: MorningAfterRating.wonderful).gradeTone,
         MorningAfterGradeTone.best,
@@ -102,7 +106,10 @@ void main() {
         const MorningAfterState(rate: MorningAfterRating.good).gradeTone,
         MorningAfterGradeTone.good,
       );
-      expect(const MorningAfterState(rate: MorningAfterRating.notRight).grade, 'B−');
+      expect(
+        const MorningAfterState(rate: MorningAfterRating.notRight).grade,
+        'B−',
+      );
       expect(
         const MorningAfterState(rate: MorningAfterRating.notRight).gradeTone,
         MorningAfterGradeTone.caution,
@@ -142,7 +149,8 @@ void main() {
       build: MorningAfterCubit.new,
       seed: () => const MorningAfterState(rate: MorningAfterRating.notRight),
       act: (final cubit) => cubit.overrideSelect('A+'),
-      verify: (final cubit) => expect(cubit.state.gradeTone, MorningAfterGradeTone.best),
+      verify: (final cubit) =>
+          expect(cubit.state.gradeTone, MorningAfterGradeTone.best),
     );
   });
 
@@ -154,7 +162,8 @@ void main() {
         ..supportGo(MorningAfterSupport.counselor)
         ..supportBack()
         ..supportGo(MorningAfterSupport.survivor),
-      verify: (final cubit) => expect(cubit.state.support, MorningAfterSupport.survivor),
+      verify: (final cubit) =>
+          expect(cubit.state.support, MorningAfterSupport.survivor),
     );
 
     blocTest<MorningAfterCubit, MorningAfterState>(

@@ -49,8 +49,10 @@ void main() {
 
     // Launch resets to intro.
     await h.tap(tester, 'open');
-    expect(find.text('When a safeword lands,\nwhat do you actually do?'),
-        findsOneWidget);
+    expect(
+      find.text('When a safeword lands,\nwhat do you actually do?'),
+      findsOneWidget,
+    );
     expect(h.training.state.mode, TrainingMode.intro);
 
     // Intro → walk step 1.
@@ -85,8 +87,10 @@ void main() {
       await h.tap(tester, _breath(i));
     }
     expect(h.training.state.breaths, 5);
-    expect(find.text('Five slow breaths — done — tap on each exhale'),
-        findsOneWidget);
+    expect(
+      find.text('Five slow breaths — done — tap on each exhale'),
+      findsOneWidget,
+    );
 
     // Now the gate opens.
     await h.tap(tester, 'Done — next'); // → 4

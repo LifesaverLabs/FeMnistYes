@@ -106,9 +106,21 @@ class _JournalNoteScreenState extends State<JournalNoteScreen> {
                     behavior: HitTestBehavior.opaque,
                     child: const Row(
                       children: [
-                        Icon(Symbols.arrow_back_ios_new, size: 18, color: SyColors.ink),
+                        Icon(
+                          Symbols.arrow_back_ios_new,
+                          size: 18,
+                          color: SyColors.ink,
+                        ),
                         SizedBox(width: 6),
-                        Text('Cancel', style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.ink)),
+                        Text(
+                          'Cancel',
+                          style: TextStyle(
+                            fontFamily: SyType.sans,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: SyColors.ink,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -116,18 +128,34 @@ class _JournalNoteScreenState extends State<JournalNoteScreen> {
                     onTap: state.canSaveNote ? save : null,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
-                        color: state.canSaveNote ? SyColors.sage : _saveDisabledBg,
+                        color: state.canSaveNote
+                            ? SyColors.sage
+                            : _saveDisabledBg,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text('Save', style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                      child: const Text(
+                        'Save',
+                        style: TextStyle(
+                          fontFamily: SyType.sans,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              Text(l10n.journalNoteTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+              Text(
+                l10n.journalNoteTitle,
+                style: SyType.screenTitle.copyWith(fontSize: 24),
+              ),
               const SizedBox(height: 14),
               // Privacy banner.
               _Banner(
@@ -165,13 +193,22 @@ class _JournalNoteScreenState extends State<JournalNoteScreen> {
                     onChanged: cubit.changeNoteDraft,
                     expands: true,
                     maxLines: null,
-                    minLines: null,
                     textAlignVertical: TextAlignVertical.top,
                     keyboardType: TextInputType.multiline,
-                    style: const TextStyle(fontFamily: SyType.sans, fontSize: 14.5, height: 1.6, color: SyColors.ink),
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 14.5,
+                      height: 1.6,
+                      color: SyColors.ink,
+                    ),
                     decoration: InputDecoration.collapsed(
                       hintText: l10n.journalNotePlaceholder,
-                      hintStyle: const TextStyle(fontFamily: SyType.sans, fontSize: 14.5, height: 1.6, color: SyColors.mutedLight),
+                      hintStyle: const TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 14.5,
+                        height: 1.6,
+                        color: SyColors.mutedLight,
+                      ),
                     ),
                   ),
                 ),
@@ -187,7 +224,12 @@ class _JournalNoteScreenState extends State<JournalNoteScreen> {
                     child: Text(
                       l10n.journalNoteDeleteLink,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.red),
+                      style: const TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: SyColors.red,
+                      ),
                     ),
                   ),
                 ),
@@ -225,14 +267,29 @@ class JournalNoteHistoryScreen extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 child: const Row(
                   children: [
-                    Icon(Symbols.arrow_back_ios_new, size: 18, color: SyColors.ink),
+                    Icon(
+                      Symbols.arrow_back_ios_new,
+                      size: 18,
+                      color: SyColors.ink,
+                    ),
                     SizedBox(width: 6),
-                    Text('Back', style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.ink)),
+                    Text(
+                      'Back',
+                      style: TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: SyColors.ink,
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
-              Text(l10n.journalNoteHistoryTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+              Text(
+                l10n.journalNoteHistoryTitle,
+                style: SyType.screenTitle.copyWith(fontSize: 24),
+              ),
               const SizedBox(height: 13),
               _Banner(
                 bg: SyColors.goldTint,
@@ -265,13 +322,25 @@ class _RevisionCard extends StatelessWidget {
   Widget build(final BuildContext context) {
     // Tag palette (spec 03 §6): Current green / Deleted red / Earlier muted.
     final (Color tagColor, Color tagBg, Color textColor) = switch (item.tag) {
-      journalNoteTagCurrent => (SyColors.sageSuccess, SyColors.sageTint, SyColors.ink),
-      journalNoteTagDeleted => (SyColors.red, SyColors.redTint, SyColors.goldText),
+      journalNoteTagCurrent => (
+        SyColors.sageSuccess,
+        SyColors.sageTint,
+        SyColors.ink,
+      ),
+      journalNoteTagDeleted => (
+        SyColors.red,
+        SyColors.redTint,
+        SyColors.goldText,
+      ),
       _ => (SyColors.muted, const Color(0xFFEDEFE8), SyColors.ink2Alt),
     };
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(16), boxShadow: const [SyColors.cardShadow]),
+      decoration: BoxDecoration(
+        color: SyColors.card,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [SyColors.cardShadow],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -280,14 +349,41 @@ class _RevisionCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(color: tagBg, borderRadius: BorderRadius.circular(8)),
-                child: Text(item.tag.toUpperCase(), style: TextStyle(fontFamily: SyType.sans, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.4, color: tagColor)),
+                decoration: BoxDecoration(
+                  color: tagBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  item.tag.toUpperCase(),
+                  style: TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                    color: tagColor,
+                  ),
+                ),
               ),
-              Text(item.at, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11, color: SyColors.mutedLight)),
+              Text(
+                item.at,
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 11,
+                  color: SyColors.mutedLight,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 7),
-          Text(item.text, style: TextStyle(fontFamily: SyType.sans, fontSize: 13, height: 1.55, color: textColor)),
+          Text(
+            item.text,
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13,
+              height: 1.55,
+              color: textColor,
+            ),
+          ),
         ],
       ),
     );
@@ -317,9 +413,14 @@ class _Banner extends StatelessWidget {
   @override
   Widget build(final BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(13, 9, 13, 9),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(12),
+    ),
     child: Row(
-      crossAxisAlignment: alignTop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      crossAxisAlignment: alignTop
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         Padding(
           padding: EdgeInsets.only(top: alignTop ? 1 : 0),
@@ -327,7 +428,15 @@ class _Banner extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Expanded(
-          child: Text(text, style: TextStyle(fontFamily: SyType.sans, fontSize: fontSize, height: 1.45, color: textColor)),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: fontSize,
+              height: 1.45,
+              color: textColor,
+            ),
+          ),
         ),
       ],
     ),

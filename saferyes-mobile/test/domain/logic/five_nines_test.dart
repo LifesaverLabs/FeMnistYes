@@ -162,7 +162,10 @@ void main() {
     test('counts leading nines of reliability', () {
       expect(nines(twelveYearFailureProbability(0.13)), 0); // condoms only
       expect(nines(twelveYearFailureProbability(0.001)), 1); // implant
-      expect(nines(twelveYearFailureProbability(1.3e-4)), 2); // implant + condoms
+      expect(
+        nines(twelveYearFailureProbability(1.3e-4)),
+        2,
+      ); // implant + condoms
       expect(
         nines(twelveYearFailureProbability(0.000008)),
         4,

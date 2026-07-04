@@ -29,8 +29,9 @@ class GroundRulesSyncHandler extends StateSyncHandler<GroundRulesState> {
 
   @override
   void apply(final Map<String, Object?> payload) {
-    final List<String>? rules =
-        (payload['rules'] as List<Object?>?)?.whereType<String>().toList();
+    final List<String>? rules = (payload['rules'] as List<Object?>?)
+        ?.whereType<String>()
+        .toList();
     if (rules == null) {
       return;
     }

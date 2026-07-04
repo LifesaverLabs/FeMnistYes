@@ -36,7 +36,10 @@ class PairStep extends StatelessWidget {
     );
   }
 
-  List<Widget> _ask(final OnboardingCubit cubit, final AppLocalizations l10n) => [
+  List<Widget> _ask(
+    final OnboardingCubit cubit,
+    final AppLocalizations l10n,
+  ) => [
     const ObBody(
       'Safer Yes only works once both phones are paired and listening together. '
       'Is your partner set up?',
@@ -117,7 +120,10 @@ class PairStep extends StatelessWidget {
     _BackLink(onTap: cubit.pairBack, color: SyColors.sage),
   ];
 
-  List<Widget> _needs(final OnboardingCubit cubit, final AppLocalizations l10n) => [
+  List<Widget> _needs(
+    final OnboardingCubit cubit,
+    final AppLocalizations l10n,
+  ) => [
     const ObBody(
       'Have your partner point their camera at this code to install Safer Yes — '
       'then they run setup up to this same step, and you’ll finish pairing '
@@ -136,17 +142,17 @@ class PairStep extends StatelessWidget {
         children: [
           QrImageView(data: kInviteUrl, size: 188),
           const SizedBox(height: 12),
-          Row(
+          const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Symbols.smartphone, size: 18, color: SyColors.sage),
-              const SizedBox(width: 7),
+              Icon(Symbols.smartphone, size: 18, color: SyColors.sage),
+              SizedBox(width: 7),
               Flexible(
                 child: Text(
                   'Opens the App Store on iPhone, Google Play on Android — '
                   'automatically',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: SyType.sans,
                     fontSize: 12,
                     color: ObPalette.body,
@@ -167,7 +173,7 @@ class PairStep extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Text(
             'Not in the same room?',
-            style: SyType.overline(color: ObPalette.faint, size: 12),
+            style: SyType.overline(color: ObPalette.faint),
           ),
         ),
         const Expanded(child: Divider(color: Color(0xFFE1E5DB), thickness: 1)),
@@ -332,7 +338,11 @@ class _PairCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Symbols.chevron_right, size: 20, color: SyColors.mutedLight),
+          const Icon(
+            Symbols.chevron_right,
+            size: 20,
+            color: SyColors.mutedLight,
+          ),
         ],
       ),
     ),
@@ -395,7 +405,11 @@ class _MethodRow extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Symbols.chevron_right, size: 20, color: SyColors.mutedLight),
+          const Icon(
+            Symbols.chevron_right,
+            size: 20,
+            color: SyColors.mutedLight,
+          ),
         ],
       ),
     ),

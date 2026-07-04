@@ -52,10 +52,8 @@ Future<void> _pushProfileScreen(
   final ProfileCubit cubit = context.read<ProfileCubit>();
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (final BuildContext _) => BlocProvider<ProfileCubit>.value(
-        value: cubit,
-        child: screen,
-      ),
+      builder: (final BuildContext _) =>
+          BlocProvider<ProfileCubit>.value(value: cubit, child: screen),
     ),
   );
 }

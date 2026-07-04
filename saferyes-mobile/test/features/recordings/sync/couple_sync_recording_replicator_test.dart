@@ -75,8 +75,14 @@ void main() {
     bobT = FakeSyncTransport();
     aliceT.peer = bobT;
     bobT.peer = aliceT;
-    aliceS = CoupleSyncService(transport: aliceT, cipher: SessionCipher(sessionKey));
-    bobS = CoupleSyncService(transport: bobT, cipher: SessionCipher(sessionKey));
+    aliceS = CoupleSyncService(
+      transport: aliceT,
+      cipher: SessionCipher(sessionKey),
+    );
+    bobS = CoupleSyncService(
+      transport: bobT,
+      cipher: SessionCipher(sessionKey),
+    );
     alice = CoupleSyncRecordingReplicator(aliceS, chunkSize: chunkSize);
     bob = CoupleSyncRecordingReplicator(bobS, chunkSize: chunkSize);
     bobGot = [];
@@ -94,23 +100,30 @@ void main() {
     await bobT.dispose();
   });
 
-  test('replicates a clip to the partner, verified, and completes on ack', () async {
-    wire();
-    final bytes = Uint8List.fromList(List<int>.generate(200, (final i) => i % 256));
+  test(
+    'replicates a clip to the partner, verified, and completes on ack',
+    () async {
+      wire();
+      final bytes = Uint8List.fromList(
+        List<int>.generate(200, (final i) => i % 256),
+      );
 
-    final done = alice.replicate(rec('r1'), bytes);
-    await pump();
-    await done; // completes only when Bob acked a verified copy
+      final done = alice.replicate(rec('r1'), bytes);
+      await pump();
+      await done; // completes only when Bob acked a verified copy
 
-    expect(bobGot, hasLength(1));
-    expect(bobGot.single.metadata, rec('r1'));
-    expect(bobGot.single.encryptedBytes, bytes);
-  });
+      expect(bobGot, hasLength(1));
+      expect(bobGot.single.metadata, rec('r1'));
+      expect(bobGot.single.encryptedBytes, bytes);
+    },
+  );
 
   test('reassembles a payload spanning many chunks in order', () async {
     wire(chunkSize: 4);
     // 39 bytes over 4-byte chunks = 10 chunks.
-    final bytes = Uint8List.fromList(List<int>.generate(39, (final i) => (i * 5) % 256));
+    final bytes = Uint8List.fromList(
+      List<int>.generate(39, (final i) => (i * 5) % 256),
+    );
 
     final done = alice.replicate(rec('big'), bytes);
     await pump(20);

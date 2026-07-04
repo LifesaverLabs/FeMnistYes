@@ -54,13 +54,23 @@ class BirthControlScreen extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 child: const Align(
                   alignment: Alignment.centerLeft,
-                  child: Icon(Symbols.arrow_back, size: 24, color: SyColors.ink),
+                  child: Icon(
+                    Symbols.arrow_back,
+                    size: 24,
+                    color: SyColors.ink,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              Text(l10n.birthControlTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
+              Text(
+                l10n.birthControlTitle,
+                style: SyType.screenTitle.copyWith(fontSize: 26),
+              ),
               const SizedBox(height: 8),
-              Text(l10n.birthControlSubtitle, style: SyType.body.copyWith(height: 1.5)),
+              Text(
+                l10n.birthControlSubtitle,
+                style: SyType.body.copyWith(height: 1.5),
+              ),
               const SizedBox(height: 16),
               _ModeSegments(
                 modes: modes,
@@ -69,7 +79,10 @@ class BirthControlScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               switch (state.mode) {
-                BirthControlMode.prevent => _Prevent(cubit: cubit, state: state),
+                BirthControlMode.prevent => _Prevent(
+                  cubit: cubit,
+                  state: state,
+                ),
                 BirthControlMode.tryingToConceive => _Info(
                   title: l10n.birthControlTryingToConceiveTitle,
                   body: l10n.birthControlTryingToConceiveBody,
@@ -98,7 +111,11 @@ class BirthControlScreen extends StatelessWidget {
 }
 
 class _ModeSegments extends StatelessWidget {
-  const _ModeSegments({required this.modes, required this.selected, required this.onTap});
+  const _ModeSegments({
+    required this.modes,
+    required this.selected,
+    required this.onTap,
+  });
 
   final List<(BirthControlMode, String)> modes;
   final BirthControlMode selected;
@@ -106,37 +123,40 @@ class _ModeSegments extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: SyColors.sageTint2, borderRadius: BorderRadius.circular(14)),
-      child: Row(
-        children: [
-          for (final (mode, label) in modes)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => onTap(mode),
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected == mode ? SyColors.card : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: SyType.sans,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: selected == mode ? SyColors.ink : SyColors.muted,
-                    ),
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: SyColors.sageTint2,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      children: [
+        for (final (mode, label) in modes)
+          Expanded(
+            child: GestureDetector(
+              onTap: () => onTap(mode),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected == mode ? SyColors.card : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: selected == mode ? SyColors.ink : SyColors.muted,
                   ),
                 ),
               ),
             ),
-        ],
-      ),
-    );
+          ),
+      ],
+    ),
+  );
 }
 
 class _Prevent extends StatelessWidget {
@@ -166,14 +186,21 @@ class _Prevent extends StatelessWidget {
         const SizedBox(height: 18),
         _StatsCard(fiveNines: state.fiveNines),
         const SizedBox(height: 12),
-        Text(l10n.birthControlRatesFootnote, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.5)),
+        Text(
+          l10n.birthControlRatesFootnote,
+          style: SyType.caption.copyWith(fontSize: 11.5, height: 1.5),
+        ),
       ],
     );
   }
 }
 
 class _MethodChip extends StatelessWidget {
-  const _MethodChip({required this.label, required this.selected, required this.onTap});
+  const _MethodChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -181,26 +208,29 @@ class _MethodChip extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? SyColors.sage : SyColors.card,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? SyColors.sage : SyColors.divider, width: 1.5),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: SyType.sans,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : SyColors.ink,
-          ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: selected ? SyColors.sage : SyColors.card,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: selected ? SyColors.sage : SyColors.divider,
+          width: 1.5,
         ),
       ),
-    );
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          color: selected ? Colors.white : SyColors.ink,
+        ),
+      ),
+    ),
+  );
 }
 
 class _StatsCard extends StatelessWidget {
@@ -219,8 +249,8 @@ class _StatsCard extends StatelessWidget {
     final String verdict = !fiveNines.hasSelection
         ? l10n.birthControlVerdictNoLayers
         : five
-            ? l10n.birthControlVerdictFiveNines
-            : l10n.birthControlVerdictLayers;
+        ? l10n.birthControlVerdictFiveNines
+        : l10n.birthControlVerdictLayers;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -238,14 +268,23 @@ class _StatsCard extends StatelessWidget {
             children: [
               Text(
                 fiveNines.reliability,
-                style: TextStyle(fontFamily: SyType.serif, fontSize: 34, color: accent),
+                style: TextStyle(
+                  fontFamily: SyType.serif,
+                  fontSize: 34,
+                  color: accent,
+                ),
               ),
               const SizedBox(width: 10),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
                   ninesLabel,
-                  style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w700, color: accent),
+                  style: TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: accent,
+                  ),
                 ),
               ),
             ],
@@ -261,7 +300,10 @@ class _StatsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(verdict, style: SyType.body.copyWith(fontSize: 13, height: 1.45)),
+          Text(
+            verdict,
+            style: SyType.body.copyWith(fontSize: 13, height: 1.45),
+          ),
         ],
       ),
     );
@@ -276,15 +318,18 @@ class _Info extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(18)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: SyType.heading.copyWith(fontSize: 18)),
-          const SizedBox(height: 8),
-          Text(body, style: SyType.body.copyWith(height: 1.5)),
-        ],
-      ),
-    );
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: SyColors.sageTint,
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: SyType.heading.copyWith(fontSize: 18)),
+        const SizedBox(height: 8),
+        Text(body, style: SyType.body.copyWith(height: 1.5)),
+      ],
+    ),
+  );
 }

@@ -65,10 +65,7 @@ void main() {
     expect(find.text('PRECISE'), findsWidgets);
     expect(find.text('CAPTURE NEEDED'), findsOneWidget);
 
-    expect(
-      find.textContaining('encrypted on your device'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('encrypted on your device'), findsOneWidget);
   });
 
   testWidgets('tapping a row radio dot sets that place active', (
@@ -82,10 +79,7 @@ void main() {
 
     // The dot is the first GestureDetector inside the lake-cabin (p2) row.
     final Finder cabinRow = find
-        .ancestor(
-          of: find.text('The lake cabin'),
-          matching: find.byType(Row),
-        )
+        .ancestor(of: find.text('The lake cabin'), matching: find.byType(Row))
         .first;
     final Finder dot = find
         .descendant(of: cabinRow, matching: find.byType(GestureDetector))
@@ -153,49 +147,53 @@ void main() {
     expect(find.text('Hotel room'), findsOneWidget);
   });
 
-  testWidgets('capture sharpens the fix: prompt + chip advance through samples', (
-    final tester,
-  ) async {
-    // A single fresh, uncaptured own place.
-    final h = _Harness(
-      places: const [
-        Place(
-          id: 'p1',
-          mine: true,
-          label: 'Loft',
-          icon: 'place',
-          address: '9 Elm St',
-          floor: '2',
-        ),
-      ],
-    );
-    await h.open(tester);
-    await tester.tap(find.text('Loft'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'capture sharpens the fix: prompt + chip advance through samples',
+    (final tester) async {
+      // A single fresh, uncaptured own place.
+      final h = _Harness(
+        places: const [
+          Place(
+            id: 'p1',
+            mine: true,
+            label: 'Loft',
+            icon: 'place',
+            address: '9 Elm St',
+            floor: '2',
+          ),
+        ],
+      );
+      await h.open(tester);
+      await tester.tap(find.text('Loft'));
+      await tester.pumpAndSettle();
 
-    expect(find.text("I'm here now — capture location"), findsOneWidget);
-    expect(find.text('CAPTURE NEEDED'), findsOneWidget);
+      expect(find.text("I'm here now — capture location"), findsOneWidget);
+      expect(find.text('CAPTURE NEEDED'), findsOneWidget);
 
-    // First capture → 11 m, one sample, prompt flips.
-    await tester.tap(find.text("I'm here now — capture location"));
-    await tester.pumpAndSettle();
-    expect(h.cubit.state.draft?.gpsSamples, 1);
-    expect(h.cubit.state.draft?.gpsAccuracyMeters, 11);
-    expect(find.text('Capture again to sharpen it'), findsOneWidget);
-    expect(find.text('CAPTURED'), findsOneWidget);
-    // Floor was set, so the Wi-Fi confirmation line appears.
-    expect(h.cubit.state.draft?.floorFingerprintConfirmed, isTrue);
-    expect(find.textContaining('confirmed from nearby Wi-Fi'), findsOneWidget);
+      // First capture → 11 m, one sample, prompt flips.
+      await tester.tap(find.text("I'm here now — capture location"));
+      await tester.pumpAndSettle();
+      expect(h.cubit.state.draft?.gpsSamples, 1);
+      expect(h.cubit.state.draft?.gpsAccuracyMeters, 11);
+      expect(find.text('Capture again to sharpen it'), findsOneWidget);
+      expect(find.text('CAPTURED'), findsOneWidget);
+      // Floor was set, so the Wi-Fi confirmation line appears.
+      expect(h.cubit.state.draft?.floorFingerprintConfirmed, isTrue);
+      expect(
+        find.textContaining('confirmed from nearby Wi-Fi'),
+        findsOneWidget,
+      );
 
-    // Three captures at ≤ 8 m → "Precise".
-    await tester.tap(find.text('Capture again to sharpen it'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Capture again to sharpen it'));
-    await tester.pumpAndSettle();
-    expect(h.cubit.state.draft?.gpsSamples, 3);
-    expect(h.cubit.state.draft?.gpsAccuracyMeters, 5);
-    expect(find.text('PRECISE'), findsOneWidget);
-  });
+      // Three captures at ≤ 8 m → "Precise".
+      await tester.tap(find.text('Capture again to sharpen it'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Capture again to sharpen it'));
+      await tester.pumpAndSettle();
+      expect(h.cubit.state.draft?.gpsSamples, 3);
+      expect(h.cubit.state.draft?.gpsAccuracyMeters, 5);
+      expect(find.text('PRECISE'), findsOneWidget);
+    },
+  );
 
   testWidgets('editing an existing own place shows delete and removes it', (
     final tester,

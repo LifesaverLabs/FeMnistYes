@@ -99,7 +99,10 @@ class _Unlocked extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(l10n.journalTitle, style: SyType.screenTitle.copyWith(fontSize: 28)),
+              Text(
+                l10n.journalTitle,
+                style: SyType.screenTitle.copyWith(fontSize: 28),
+              ),
               Row(
                 children: [
                   const Icon(Symbols.lock, size: 15, color: SyColors.muted),
@@ -114,14 +117,33 @@ class _Unlocked extends StatelessWidget {
             children: [
               if (state.syncChipShown) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                  decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(20)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: SyColors.sageTint,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Symbols.cloud_done, size: 15, color: SyColors.sageSuccess, fill: 1),
+                      const Icon(
+                        Symbols.cloud_done,
+                        size: 15,
+                        color: SyColors.sageSuccess,
+                        fill: 1,
+                      ),
                       const SizedBox(width: 6),
-                      Text(l10n.journalSyncChipLabel, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w600, color: SyColors.sageSuccess)),
+                      Text(
+                        l10n.journalSyncChipLabel,
+                        style: const TextStyle(
+                          fontFamily: SyType.sans,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: SyColors.sageSuccess,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -133,7 +155,15 @@ class _Unlocked extends StatelessWidget {
                 children: [
                   const Icon(Symbols.tune, size: 16, color: SyColors.sage),
                   const SizedBox(width: 5),
-                  Text(l10n.journalManageEntriesLabel, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: SyColors.sage)),
+                  Text(
+                    l10n.journalManageEntriesLabel,
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: SyColors.sage,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -156,15 +186,35 @@ class _Unlocked extends StatelessWidget {
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-            decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(
+              color: SyColors.sageTint,
+              borderRadius: BorderRadius.circular(18),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.journalReflectionHeader, style: SyType.overline(color: SyColors.sage)),
+                Text(
+                  l10n.journalReflectionHeader,
+                  style: SyType.overline(color: SyColors.sage),
+                ),
                 const SizedBox(height: 4),
-                Text(l10n.journalReflectionBody, style: SyType.body.copyWith(color: SyColors.ink2, height: 1.5)),
+                Text(
+                  l10n.journalReflectionBody,
+                  style: SyType.body.copyWith(
+                    color: SyColors.ink2,
+                    height: 1.5,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text(l10n.journalReflectionCta, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage)),
+                Text(
+                  l10n.journalReflectionCta,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: SyColors.sage,
+                  ),
+                ),
               ],
             ),
           ),
@@ -189,7 +239,11 @@ class _TrendCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 13),
-      decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(20), boxShadow: const [SyColors.cardShadow]),
+      decoration: BoxDecoration(
+        color: SyColors.card,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [SyColors.cardShadow],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -197,8 +251,18 @@ class _TrendCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(l10n.journalTrendHeader, style: SyType.overline())),
-              Text(state.trendLast, style: const TextStyle(fontFamily: SyType.serif, fontSize: 23, color: SyColors.sageSuccess, height: 1)),
+              Expanded(
+                child: Text(l10n.journalTrendHeader, style: SyType.overline()),
+              ),
+              Text(
+                state.trendLast,
+                style: const TextStyle(
+                  fontFamily: SyType.serif,
+                  fontSize: 23,
+                  color: SyColors.sageSuccess,
+                  height: 1,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 3),
@@ -206,7 +270,9 @@ class _TrendCard extends StatelessWidget {
             children: [
               Icon(icon, size: 15, color: color),
               const SizedBox(width: 5),
-              Expanded(child: Text(state.trendSummaryText, style: SyType.caption)),
+              Expanded(
+                child: Text(state.trendSummaryText, style: SyType.caption),
+              ),
             ],
           ),
           const SizedBox(height: 11),
@@ -259,14 +325,19 @@ class _TrendPainter extends CustomPainter {
     final last = at(points.last);
     canvas
       ..drawCircle(last, 4.5, Paint()..color = SyColors.sageSuccess)
-      ..drawCircle(last, 4.5, Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2);
+      ..drawCircle(
+        last,
+        4.5,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
   }
 
   @override
-  bool shouldRepaint(final _TrendPainter oldDelegate) => oldDelegate.points != points;
+  bool shouldRepaint(final _TrendPainter oldDelegate) =>
+      oldDelegate.points != points;
 }
 
 class _EntryCard extends StatelessWidget {
@@ -280,18 +351,43 @@ class _EntryCard extends StatelessWidget {
     behavior: HitTestBehavior.opaque,
     child: Container(
       padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
-      decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(20), boxShadow: const [SyColors.cardShadow]),
+      decoration: BoxDecoration(
+        color: SyColors.card,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [SyColors.cardShadow],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: Text(entry.title, style: const TextStyle(fontFamily: SyType.sans, fontSize: 14.5, fontWeight: FontWeight.w600, color: SyColors.ink))),
+              Expanded(
+                child: Text(
+                  entry.title,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: SyColors.ink,
+                  ),
+                ),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(color: Color(entry.kindBg), borderRadius: BorderRadius.circular(10)),
-                child: Text(entry.kind, style: TextStyle(fontFamily: SyType.sans, fontSize: 11, fontWeight: FontWeight.w700, color: Color(entry.kindColor))),
+                decoration: BoxDecoration(
+                  color: Color(entry.kindBg),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  entry.kind,
+                  style: TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(entry.kindColor),
+                  ),
+                ),
               ),
             ],
           ),
@@ -299,11 +395,26 @@ class _EntryCard extends StatelessWidget {
           Row(
             children: [
               for (final dot in entry.dots) ...[
-                Container(width: 9, height: 9, decoration: BoxDecoration(color: Color(dot), shape: BoxShape.circle)),
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: Color(dot),
+                    shape: BoxShape.circle,
+                  ),
+                ),
                 const SizedBox(width: 4),
               ],
               const SizedBox(width: 3),
-              Text(entry.statusText, style: TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(entry.statusColor))),
+              Text(
+                entry.statusText,
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(entry.statusColor),
+                ),
+              ),
               const SizedBox(width: 5),
               Expanded(child: Text(entry.statusNote, style: SyType.caption)),
             ],

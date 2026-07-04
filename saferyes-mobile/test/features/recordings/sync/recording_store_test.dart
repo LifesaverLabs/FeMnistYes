@@ -30,29 +30,35 @@ void main() {
     return store;
   }
 
-  test('unilateral single delete removes only that clip and its blob', () async {
-    final store = await seeded();
-    await store.delete(id: '1', cipherRef: 'blob-1');
+  test(
+    'unilateral single delete removes only that clip and its blob',
+    () async {
+      final store = await seeded();
+      await store.delete(id: '1', cipherRef: 'blob-1');
 
-    expect(await store.getMetadata('1'), isNull);
-    expect(await store.getBlob('blob-1'), isNull);
-    // Siblings untouched.
-    expect(await store.getMetadata('2'), isNotNull);
-    expect(await store.getBlob('blob-3'), isNotNull);
-  });
+      expect(await store.getMetadata('1'), isNull);
+      expect(await store.getBlob('blob-1'), isNull);
+      // Siblings untouched.
+      expect(await store.getMetadata('2'), isNotNull);
+      expect(await store.getBlob('blob-3'), isNotNull);
+    },
+  );
 
-  test('deleteAllForLink wipes the whole relationship history for that link', () async {
-    final store = await seeded();
-    await store.deleteAllForLink('A');
+  test(
+    'deleteAllForLink wipes the whole relationship history for that link',
+    () async {
+      final store = await seeded();
+      await store.deleteAllForLink('A');
 
-    // Every clip for link A (and its audio) is gone.
-    expect(await store.getMetadata('1'), isNull);
-    expect(await store.getMetadata('2'), isNull);
-    expect(await store.getBlob('blob-1'), isNull);
-    expect(await store.getBlob('blob-2'), isNull);
-    // The other link's clip is untouched — this is a local, scoped delete.
-    final remaining = await store.list();
-    expect(remaining.map((final r) => r.id), ['3']);
-    expect(await store.getBlob('blob-3'), isNotNull);
-  });
+      // Every clip for link A (and its audio) is gone.
+      expect(await store.getMetadata('1'), isNull);
+      expect(await store.getMetadata('2'), isNull);
+      expect(await store.getBlob('blob-1'), isNull);
+      expect(await store.getBlob('blob-2'), isNull);
+      // The other link's clip is untouched — this is a local, scoped delete.
+      final remaining = await store.list();
+      expect(remaining.map((final r) => r.id), ['3']);
+      expect(await store.getBlob('blob-3'), isNotNull);
+    },
+  );
 }

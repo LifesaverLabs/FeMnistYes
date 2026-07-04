@@ -92,17 +92,21 @@ void main() {
       expect(c.matchPartnerInitial, 'R');
     });
 
-    test('match legality runs against the scanned DOB, not the demo partner', () {
-      // Scanned partner is ~16 as of the pinned now — illegal for a CA adult,
-      // whereas the demo partner (born 1998) would read as legal.
-      final PartnershipCubit c = build(myAge: () => 26.5, myStateCode: () => 'CA')
-        ..receiveScannedPairing(
-          name: 'Kid',
-          dateOfBirthIso: '2010-01-01',
-          partnerId: 'x',
-        );
-      expect(c.matchLegal, isFalse);
-    });
+    test(
+      'match legality runs against the scanned DOB, not the demo partner',
+      () {
+        // Scanned partner is ~16 as of the pinned now — illegal for a CA adult,
+        // whereas the demo partner (born 1998) would read as legal.
+        final PartnershipCubit c =
+            build(myAge: () => 26.5, myStateCode: () => 'CA')
+              ..receiveScannedPairing(
+                name: 'Kid',
+                dateOfBirthIso: '2010-01-01',
+                partnerId: 'x',
+              );
+        expect(c.matchLegal, isFalse);
+      },
+    );
 
     test('falls back to the demo partner name when nothing was scanned', () {
       final PartnershipCubit c = build()..showReceivedCard();
@@ -275,10 +279,7 @@ void main() {
 
     test('resuming with a plan → resumeDone', () {
       final PartnershipCubit c = build()..confirmLicense();
-      expect(
-        c.closePairedDone(obResume: true),
-        PairingCloseOutcome.resumeDone,
-      );
+      expect(c.closePairedDone(obResume: true), PairingCloseOutcome.resumeDone);
       expect(c.state.pairingScreen, PairingScreen.none);
     });
 
@@ -463,26 +464,25 @@ void main() {
       expect(partner.termsVersion, kRecordingTermsVersion);
     });
 
-    test('the linkId is stable across confirmMatch (reuses the scanned one)',
-        () async {
-      final PartnershipCubit c = build(scenario: Scenario.newUser)
-        ..receiveScannedPairing(
-          name: 'Robin',
-          dateOfBirthIso: '1995-05-20',
-          partnerId: 'partner-device-1',
-        );
-      final String? established = c.state.linkId;
-      expect(established, 'link_partner-device-1');
+    test(
+      'the linkId is stable across confirmMatch (reuses the scanned one)',
+      () async {
+        final PartnershipCubit c = build(scenario: Scenario.newUser)
+          ..receiveScannedPairing(
+            name: 'Robin',
+            dateOfBirthIso: '1995-05-20',
+            partnerId: 'partner-device-1',
+          );
+        final String? established = c.state.linkId;
+        expect(established, 'link_partner-device-1');
 
-      c.confirmMatch(obResume: true);
-      expect(c.state.paired, isTrue);
-      expect(c.state.linkId, established, reason: 'linkId is stable');
-      await pump();
-      expect(
-        (await repo.partnerConsent(established!))?.accepted,
-        isTrue,
-      );
-    });
+        c.confirmMatch(obResume: true);
+        expect(c.state.paired, isTrue);
+        expect(c.state.linkId, established, reason: 'linkId is stable');
+        await pump();
+        expect((await repo.partnerConsent(established!))?.accepted, isTrue);
+      },
+    );
 
     test('confirmMatch on the demo path (no scan) still mints + persists a '
         'stable linkId and captures consent', () async {
@@ -500,18 +500,19 @@ void main() {
 
     test('an illegal pairing is a blocked no-op (never pairs)', () async {
       // Adult in CA scanning a ~16-year-old partner → illegal.
-      final PartnershipCubit illegal = PartnershipCubit(
-        scenario: Scenario.newUser,
-        clock: FixedClock(now),
-        store: store,
-        recordingAuthorization: auth,
-        myAge: () => 26.5,
-        myStateCode: () => 'CA',
-      )..receiveScannedPairing(
-          name: 'Kid',
-          dateOfBirthIso: '2010-01-01',
-          partnerId: 'kid-device',
-        );
+      final PartnershipCubit illegal =
+          PartnershipCubit(
+            scenario: Scenario.newUser,
+            clock: FixedClock(now),
+            store: store,
+            recordingAuthorization: auth,
+            myAge: () => 26.5,
+            myStateCode: () => 'CA',
+          )..receiveScannedPairing(
+            name: 'Kid',
+            dateOfBirthIso: '2010-01-01',
+            partnerId: 'kid-device',
+          );
       final MatchConfirmOutcome out = illegal.confirmMatch(obResume: true);
       expect(out, MatchConfirmOutcome.blockedIllegal);
       expect(illegal.state.paired, isFalse);
@@ -519,48 +520,49 @@ void main() {
       await pump();
     });
 
-    test('no injected RecordingAuthorization → still sets linkId, no throw',
-        () async {
-      final PartnershipCubit c = PartnershipCubit(
-        clock: FixedClock(now),
-      )..receiveScannedPairing(
-          name: 'Robin',
-          dateOfBirthIso: '1995-05-20',
-          partnerId: 'p1',
-        );
-      expect(c.state.linkId, 'link_p1');
-    });
+    test(
+      'no injected RecordingAuthorization → still sets linkId, no throw',
+      () async {
+        final PartnershipCubit c = PartnershipCubit(clock: FixedClock(now))
+          ..receiveScannedPairing(
+            name: 'Robin',
+            dateOfBirthIso: '1995-05-20',
+            partnerId: 'p1',
+          );
+        expect(c.state.linkId, 'link_p1');
+      },
+    );
 
     test('with myDeviceId, the linkId is SYMMETRIC (sorted device-id pair) so '
         'both phones agree on one id', () {
       // This phone sees itself as "bbb" and the partner as "aaa".
-      final PartnershipCubit mine = PartnershipCubit(
-        clock: FixedClock(now),
-        myDeviceId: 'bbb',
-      )..receiveScannedPairing(
-          name: 'Robin',
-          dateOfBirthIso: '1995-05-20',
-          partnerId: 'aaa',
-        );
+      final PartnershipCubit mine =
+          PartnershipCubit(clock: FixedClock(now), myDeviceId: 'bbb')
+            ..receiveScannedPairing(
+              name: 'Robin',
+              dateOfBirthIso: '1995-05-20',
+              partnerId: 'aaa',
+            );
       // The partner phone: its own id is "aaa", it scans "bbb".
-      final PartnershipCubit theirs = PartnershipCubit(
-        clock: FixedClock(now),
-        myDeviceId: 'aaa',
-      )..receiveScannedPairing(
-          name: 'Me',
-          dateOfBirthIso: '1994-01-01',
-          partnerId: 'bbb',
-        );
+      final PartnershipCubit theirs =
+          PartnershipCubit(clock: FixedClock(now), myDeviceId: 'aaa')
+            ..receiveScannedPairing(
+              name: 'Me',
+              dateOfBirthIso: '1994-01-01',
+              partnerId: 'bbb',
+            );
       expect(mine.state.linkId, 'link_aaa_bbb');
       expect(theirs.state.linkId, 'link_aaa_bbb');
-      expect(mine.state.linkId, theirs.state.linkId,
-          reason: 'both ends derive the identical scoping linkId');
+      expect(
+        mine.state.linkId,
+        theirs.state.linkId,
+        reason: 'both ends derive the identical scoping linkId',
+      );
     });
 
     test('without myDeviceId, linkId keeps the legacy partner-only form', () {
-      final PartnershipCubit c = PartnershipCubit(
-        clock: FixedClock(now),
-      )..receiveScannedPairing(
+      final PartnershipCubit c = PartnershipCubit(clock: FixedClock(now))
+        ..receiveScannedPairing(
           name: 'Robin',
           dateOfBirthIso: '1995-05-20',
           partnerId: 'aaa',
@@ -578,17 +580,17 @@ void main() {
         sharedSecretRef: 'saferyes_session_key_partner-device-1',
         pairedAt: now,
       );
-      build()
-        ..receiveScannedPairing(
-          name: 'Robin',
-          dateOfBirthIso: '1995-05-20',
-          partnerId: 'partner-device-1',
-          durablePartner: durable,
-        );
+      build().receiveScannedPairing(
+        name: 'Robin',
+        dateOfBirthIso: '1995-05-20',
+        partnerId: 'partner-device-1',
+        durablePartner: durable,
+      );
       await pump();
 
-      final DurablePairedPartner? stored =
-          await PairedPartnerRepository(store).load();
+      final DurablePairedPartner? stored = await PairedPartnerRepository(
+        store,
+      ).load();
       expect(stored, isNotNull);
       expect(stored!.partnerId, 'partner-device-1');
       expect(stored.signingPublicKeyBase64, 'signing-pub');

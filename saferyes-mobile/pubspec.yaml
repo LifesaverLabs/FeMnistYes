@@ -24,9 +24,11 @@ dependencies:
   drift: ^2.26.1
   drift_sqflite: ^2.0.1
   equatable: ^2.0.7
+  file_picker: ^10.1.9
   firebase_auth: ^6.5.2
   firebase_core: ^4.10.0
   fl_chart: ^1.0.0
+  flic_button: ^1.2.11
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -35,8 +37,6 @@ dependencies:
     sdk: flutter
   flutter_secure_storage: ^10.0.0
   flutter_svg: ^2.1.0
-  file_picker: ^10.1.9
-  flic_button: ^1.2.11
   geolocator: ^13.0.1
   google_mlkit_text_recognition: ^0.15.0
   google_sign_in: ^7.2.0
@@ -73,9 +73,11 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  in_app_purchase_platform_interface: ^1.4.1
   integration_test:
     sdk: flutter
   mockito: ^5.4.6
+  plugin_platform_interface: ^2.1.8
 
 # App launcher icons (run: dart run flutter_launcher_icons). iOS + legacy Android
 # use the full square; the Android adaptive icon uses a padded foreground on white

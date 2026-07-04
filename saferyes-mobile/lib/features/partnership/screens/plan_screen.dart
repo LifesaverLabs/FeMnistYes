@@ -19,9 +19,9 @@ import 'package:saferyes/features/partnership/screens/plan_card_labels.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Pushes the Plan & billing screen (spec 04 §9).
-Future<void> showPlan(final BuildContext context) => Navigator.of(context).push(
-  MaterialPageRoute<void>(builder: (final _) => const PlanScreen()),
-);
+Future<void> showPlan(final BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (final _) => const PlanScreen()));
 
 // White overlays used on the sage status card (not general design tokens).
 const Color _onSage85 = Color(0xD9FFFFFF);
@@ -57,7 +57,10 @@ class PlanScreen extends StatelessWidget {
                 child: SyBackRow(label: 'Profile'),
               ),
               const SizedBox(height: 13),
-              Text('Plan & billing', style: SyType.screenTitle.copyWith(fontSize: 26)),
+              Text(
+                'Plan & billing',
+                style: SyType.screenTitle.copyWith(fontSize: 26),
+              ),
               const SizedBox(height: 14),
               _StatusCard(
                 title: planCardTitle(state, l10n),
@@ -119,75 +122,83 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      decoration: BoxDecoration(
-        color: SyColors.sage,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              const Icon(Symbols.verified_user, size: 22, color: Colors.white, fill: 1),
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+    decoration: BoxDecoration(
+      color: SyColors.sage,
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            const Icon(
+              Symbols.verified_user,
+              size: 22,
+              color: Colors.white,
+              fill: 1,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            if (showCyclePill) ...<Widget>[
               const SizedBox(width: 9),
-              Expanded(
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: _onSagePill,
+                  borderRadius: BorderRadius.circular(20),
+                ),
                 child: Text(
-                  title,
+                  cycleLabel,
                   style: const TextStyle(
                     fontFamily: SyType.sans,
-                    fontSize: 16,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
                 ),
               ),
-              if (showCyclePill) ...<Widget>[
-                const SizedBox(width: 9),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _onSagePill,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    cycleLabel,
-                    style: const TextStyle(
-                      fontFamily: SyType.sans,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
             ],
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          role,
+          style: const TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 13,
+            color: _onSage85,
+            height: 1.5,
           ),
-          const SizedBox(height: 6),
-          Text(
-            role,
-            style: const TextStyle(
-              fontFamily: SyType.sans,
-              fontSize: 13,
-              color: _onSage85,
-              height: 1.5,
-            ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 13),
+          child: Divider(height: 1, thickness: 1, color: _onSageDivider),
+        ),
+        Text(
+          priceLine,
+          style: const TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 13,
+            color: _onSage92,
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 13),
-            child: Divider(height: 1, thickness: 1, color: _onSageDivider),
-          ),
-          Text(
-            priceLine,
-            style: const TextStyle(
-              fontFamily: SyType.sans,
-              fontSize: 13,
-              color: _onSage92,
-            ),
-          ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }
 
 // ── Billing cadence switch (spec 04 §9.2) ──────────────────────────────────
@@ -207,54 +218,54 @@ class _BillingSwitch extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8, left: 2),
-          child: SyOverline('Billing'),
-        ),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _CadenceCard(
-                selected: annual,
-                title: 'Annual Plan',
-                price: r'$18',
-                priceSuffix: ' / year',
-                sub: r'Just $1.50 a month',
-                subColor: SyColors.sage,
-                badge: 'SAVE 50%',
-                onTap: onAnnual,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _CadenceCard(
-                selected: !annual,
-                title: 'Monthly',
-                price: r'$3',
-                priceSuffix: ' / month',
-                sub: 'Billed every month',
-                subColor: SyColors.muted,
-                onTap: onMonthly,
-              ),
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 9, 2, 0),
-          child: Text(
-            note,
-            style: const TextStyle(
-              fontFamily: SyType.sans,
-              fontSize: 11.5,
-              color: SyColors.muted,
-              height: 1.5,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      const Padding(
+        padding: EdgeInsets.only(bottom: 8, left: 2),
+        child: SyOverline('Billing'),
+      ),
+      Row(
+        children: <Widget>[
+          Expanded(
+            child: _CadenceCard(
+              selected: annual,
+              title: 'Annual Plan',
+              price: r'$18',
+              priceSuffix: ' / year',
+              sub: r'Just $1.50 a month',
+              subColor: SyColors.sage,
+              badge: 'SAVE 50%',
+              onTap: onAnnual,
             ),
           ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _CadenceCard(
+              selected: !annual,
+              title: 'Monthly',
+              price: r'$3',
+              priceSuffix: ' / month',
+              sub: 'Billed every month',
+              subColor: SyColors.muted,
+              onTap: onMonthly,
+            ),
+          ),
+        ],
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 9, 2, 0),
+        child: Text(
+          note,
+          style: const TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 11.5,
+            color: SyColors.muted,
+            height: 1.5,
+          ),
         ),
-      ],
-    );
+      ),
+    ],
+  );
 }
 
 class _CadenceCard extends StatelessWidget {
@@ -280,104 +291,106 @@ class _CadenceCard extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(
-          color: selected ? _billSelectedBg : SyColors.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? SyColors.sage : SyColors.divider,
-            width: selected ? 2 : 1.5,
-          ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      decoration: BoxDecoration(
+        color: selected ? _billSelectedBg : SyColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: selected ? SyColors.sage : SyColors.divider,
+          width: selected ? 2 : 1.5,
         ),
-        child: Stack(
-          children: <Widget>[
-            if (badge != null)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: SyColors.sage,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    badge!,
-                    style: const TextStyle(
-                      fontFamily: SyType.sans,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
-                      color: Colors.white,
-                    ),
+      ),
+      child: Stack(
+        children: <Widget>[
+          if (badge != null)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: SyColors.sage,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  badge!,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
+                    color: Colors.white,
                   ),
                 ),
               ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(
-                  selected ? Symbols.radio_button_checked : Symbols.radio_button_unchecked,
-                  size: 21,
-                  color: selected ? SyColors.sage : SyColors.mutedLight,
-                  fill: 1,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: SyType.sans,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: SyColors.ink,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text.rich(
-                    TextSpan(
-                      children: <TextSpan>[
-                        TextSpan(
-                          text: price,
-                          style: const TextStyle(
-                            fontFamily: SyType.serif,
-                            fontSize: 20,
-                            color: SyColors.ink,
-                          ),
-                        ),
-                        TextSpan(
-                          text: priceSuffix,
-                          style: const TextStyle(
-                            fontFamily: SyType.sans,
-                            fontSize: 12,
-                            color: SyColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    sub,
-                    style: TextStyle(
-                      fontFamily: SyType.sans,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: subColor,
-                    ),
-                  ),
-                ),
-              ],
             ),
-          ],
-        ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(
+                selected
+                    ? Symbols.radio_button_checked
+                    : Symbols.radio_button_unchecked,
+                size: 21,
+                color: selected ? SyColors.sage : SyColors.mutedLight,
+                fill: 1,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: SyColors.ink,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text.rich(
+                  TextSpan(
+                    children: <TextSpan>[
+                      TextSpan(
+                        text: price,
+                        style: const TextStyle(
+                          fontFamily: SyType.serif,
+                          fontSize: 20,
+                          color: SyColors.ink,
+                        ),
+                      ),
+                      TextSpan(
+                        text: priceSuffix,
+                        style: const TextStyle(
+                          fontFamily: SyType.sans,
+                          fontSize: 12,
+                          color: SyColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  sub,
+                  style: TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: subColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }
 
 // ── Partner coverage (spec 04 §9.3) ────────────────────────────────────────
@@ -397,79 +410,84 @@ class _CoverageSection extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8, left: 2),
-          child: SyOverline('Who’s covered'),
-        ),
-        SyCard(
-          radius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: <Widget>[
-              SyAvatar(
-                initial: letter,
-                color: linked ? SyColors.gold : SyColors.mutedLight2,
-                fontSize: 17,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      name,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      const Padding(
+        padding: EdgeInsets.only(bottom: 8, left: 2),
+        child: SyOverline('Who’s covered'),
+      ),
+      SyCard(
+        radius: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: <Widget>[
+            SyAvatar(
+              initial: letter,
+              color: linked ? SyColors.gold : SyColors.mutedLight2,
+              fontSize: 17,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    name,
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: SyColors.ink,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(
+                      sub,
                       style: const TextStyle(
                         fontFamily: SyType.sans,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: SyColors.ink,
+                        fontSize: 12,
+                        color: SyColors.muted,
+                        height: 1.45,
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Text(
-                        sub,
-                        style: const TextStyle(
-                          fontFamily: SyType.sans,
-                          fontSize: 12,
-                          color: SyColors.muted,
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              if (linked) ...<Widget>[
-                const SizedBox(width: 10),
-                const Icon(Symbols.check_circle, size: 22, color: SyColors.sageDeep, fill: 1),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-          decoration: BoxDecoration(
-            color: SyColors.goldTint2,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            'One subscription protects both partners. If you separate, $name keeps '
-            'Safer Yes free for 30 days, then can start their own plan — no one is '
-            'ever locked out of their own safety.',
-            style: const TextStyle(
-              fontFamily: SyType.sans,
-              fontSize: 12,
-              color: SyColors.goldTextMuted,
-              height: 1.55,
             ),
+            if (linked) ...<Widget>[
+              const SizedBox(width: 10),
+              const Icon(
+                Symbols.check_circle,
+                size: 22,
+                color: SyColors.sageDeep,
+                fill: 1,
+              ),
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+        decoration: BoxDecoration(
+          color: SyColors.goldTint2,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          'One subscription protects both partners. If you separate, $name keeps '
+          'Safer Yes free for 30 days, then can start their own plan — no one is '
+          'ever locked out of their own safety.',
+          style: const TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 12,
+            color: SyColors.goldTextMuted,
+            height: 1.55,
           ),
         ),
-      ],
-    );
+      ),
+    ],
+  );
 }
 
 // ── Secondary view (spec 04 §9.4) ──────────────────────────────────────────
@@ -481,46 +499,51 @@ class _SecondaryView extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: SyColors.sageTint,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(Symbols.favorite, size: 21, color: SyColors.sage, fill: 1),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: SyColors.sageTint,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.only(top: 1),
+              child: Icon(
+                Symbols.favorite,
+                size: 21,
+                color: SyColors.sage,
+                fill: 1,
               ),
-              SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  'You’re covered free under your partner’s Couples plan. If you ever '
-                  'separate, you can start your own subscription to keep protecting '
-                  'yourself with a next partner.',
-                  style: TextStyle(
-                    fontFamily: SyType.sans,
-                    fontSize: 13,
-                    color: SyColors.ink2,
-                    height: 1.55,
-                  ),
+            ),
+            SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                'You’re covered free under your partner’s Couples plan. If you ever '
+                'separate, you can start your own subscription to keep protecting '
+                'yourself with a next partner.',
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 13,
+                  color: SyColors.ink2,
+                  height: 1.55,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 14),
-        SySecondaryButton(
-          label: 'Start my own plan instead',
-          background: SyColors.card,
-          onTap: onStartOwn,
-        ),
-      ],
-    );
+      ),
+      const SizedBox(height: 14),
+      SySecondaryButton(
+        label: 'Start my own plan instead',
+        background: SyColors.card,
+        onTap: onStartOwn,
+      ),
+    ],
+  );
 }
 
 // ── Lapsed view (spec 04 §9.5) ─────────────────────────────────────────────
@@ -532,46 +555,46 @@ class _LapsedView extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: _lapsedCardBg,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(Symbols.schedule, size: 21, color: SyColors.red),
-              ),
-              SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  'Your free coverage from your last relationship has ended. Start '
-                  'your own Couples plan to keep using Safer Yes — and to enfold a '
-                  'future partner.',
-                  style: TextStyle(
-                    fontFamily: SyType.sans,
-                    fontSize: 13,
-                    color: _lapsedCardText,
-                    height: 1.55,
-                  ),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: _lapsedCardBg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.only(top: 1),
+              child: Icon(Symbols.schedule, size: 21, color: SyColors.red),
+            ),
+            SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                'Your free coverage from your last relationship has ended. Start '
+                'your own Couples plan to keep using Safer Yes — and to enfold a '
+                'future partner.',
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 13,
+                  color: _lapsedCardText,
+                  height: 1.55,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 14),
-        SyPrimaryButton(
-          label: r'Start my subscription — $18/yr',
-          radius: 16,
-          onTap: onStartOwn,
-        ),
-      ],
-    );
+      ),
+      const SizedBox(height: 14),
+      SyPrimaryButton(
+        label: r'Start my subscription — $18/yr',
+        radius: 16,
+        onTap: onStartOwn,
+      ),
+    ],
+  );
 }
 
 // ── Billing links (spec 04 §9.6, all plan states) ──────────────────────────
@@ -581,37 +604,37 @@ class _BillingLinks extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => SyCard(
-      clip: true,
-      radius: 18,
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: <Widget>[
-          const SyListRow(
-            title: 'Payment method',
-            titleSize: 14,
-            chevron: false,
-            trailing: Text(
-              '•••• 4821',
-              style: TextStyle(
-                fontFamily: SyType.sans,
-                fontSize: 13,
-                color: SyColors.muted,
-              ),
+    clip: true,
+    radius: 18,
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: <Widget>[
+        const SyListRow(
+          title: 'Payment method',
+          titleSize: 14,
+          chevron: false,
+          trailing: Text(
+            '•••• 4821',
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13,
+              color: SyColors.muted,
             ),
           ),
-          const SyRowDivider(insetLeft: 18),
-          SyListRow(
-            title: 'Billing history',
-            titleSize: 14,
-            onTap: () => showBillingHistory(context),
-          ),
-          const SyRowDivider(insetLeft: 18),
-          SyListRow(
-            title: 'Redeem a partner-app bundle',
-            titleSize: 14,
-            onTap: () => showBundle(context),
-          ),
-        ],
-      ),
-    );
+        ),
+        const SyRowDivider(insetLeft: 18),
+        SyListRow(
+          title: 'Billing history',
+          titleSize: 14,
+          onTap: () => showBillingHistory(context),
+        ),
+        const SyRowDivider(insetLeft: 18),
+        SyListRow(
+          title: 'Redeem a partner-app bundle',
+          titleSize: 14,
+          onTap: () => showBundle(context),
+        ),
+      ],
+    ),
+  );
 }

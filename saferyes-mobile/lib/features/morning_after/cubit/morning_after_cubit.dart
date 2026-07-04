@@ -9,7 +9,8 @@ class MorningAfterCubit extends Cubit<MorningAfterState> {
   MorningAfterCubit() : super(const MorningAfterState());
 
   /// Opens the check-in on the form view.
-  void open() => emit(state.copyWith(isOpen: true, view: MorningAfterView.form));
+  void open() =>
+      emit(state.copyWith(isOpen: true, view: MorningAfterView.form));
 
   /// Closes and resets the form fields (support flags persist).
   void done() => emit(
@@ -24,7 +25,8 @@ class MorningAfterCubit extends Cubit<MorningAfterState> {
   );
 
   /// Selects a rating chip.
-  void rateTap(final MorningAfterRating value) => emit(state.copyWith(rate: value));
+  void rateTap(final MorningAfterRating value) =>
+      emit(state.copyWith(rate: value));
 
   /// Selects a pressure chip.
   void pressureTap(final MorningAfterPressure value) =>
@@ -37,7 +39,9 @@ class MorningAfterCubit extends Cubit<MorningAfterState> {
     }
     emit(
       state.copyWith(
-        view: state.pressure == MorningAfterPressure.some ? MorningAfterView.support : MorningAfterView.done,
+        view: state.pressure == MorningAfterPressure.some
+            ? MorningAfterView.support
+            : MorningAfterView.done,
       ),
     );
   }
@@ -58,8 +62,9 @@ class MorningAfterCubit extends Cubit<MorningAfterState> {
   void supportBack() => emit(state.copyWith(support: MorningAfterSupport.none));
 
   /// Seals the record and returns to the support hub.
-  void recordSave() =>
-      emit(state.copyWith(recordSaved: true, support: MorningAfterSupport.none));
+  void recordSave() => emit(
+    state.copyWith(recordSaved: true, support: MorningAfterSupport.none),
+  );
 
   /// Requests the precomposed 911 police text.
   void policeRequest() => emit(state.copyWith(policeRequested: true));

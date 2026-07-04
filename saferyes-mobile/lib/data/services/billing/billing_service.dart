@@ -1,8 +1,12 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:meta/meta.dart';
+import 'package:saferyes/data/services/billing/stub_billing_service.dart'
+    show StubBillingService;
 
 import 'package:saferyes/domain/common.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart'
+    show PartnershipCubit;
 
 /// The App Store / Play subscription product ids for Safer Yes Plus (spec 07
 /// §4.21, MANDATORY_INTEGRATION_SETUP §5). A couple needs exactly one active
@@ -12,6 +16,9 @@ import 'package:saferyes/domain/common.dart';
 /// product ids configured in App Store Connect / Google Play Console. A real
 /// [BillingService] resolves them to `ProductDetails` and derives the displayed
 /// price from the store's product metadata (never hard-codes it).
+// A deliberate namespace for the product-id constants + their lookup helpers
+// (same idiom as SyColors).
+// ignore: avoid_classes_with_only_static_members
 abstract final class BillingProductIds {
   /// Annual Safer Yes Plus subscription ($18 / year today).
   static const String plusAnnual = 'saferyes_plus_annual';
@@ -43,14 +50,13 @@ abstract final class BillingProductIds {
 /// describe which subscription is granting it (null when [active] is false).
 @immutable
 class BillingEntitlement {
-  const BillingEntitlement({
-    required this.active,
-    this.productId,
-    this.cycle,
-  });
+  const BillingEntitlement({required this.active, this.productId, this.cycle});
 
   /// No entitlement — the default before any purchase / after a cancel.
-  const BillingEntitlement.none() : active = false, productId = null, cycle = null;
+  const BillingEntitlement.none()
+    : active = false,
+      productId = null,
+      cycle = null;
 
   /// Whether a Safer Yes Plus subscription is currently active.
   final bool active;
@@ -90,8 +96,9 @@ enum BillingPurchaseStatus {
 
 /// The outcome of a [BillingService.purchase] / [BillingService.restore] call.
 ///
-/// The caller must only apply plan changes when [isSuccess] — a [cancelled] or
-/// [error] result carries a [BillingEntitlement.none] so a dropped/failed
+/// The caller must only apply plan changes when [isSuccess] — a
+/// [BillingPurchase.cancelled] or [BillingPurchase.error] result carries a
+/// [BillingEntitlement.none] so a dropped/failed
 /// purchase never flips the plan.
 @immutable
 class BillingPurchase {
@@ -117,7 +124,8 @@ class BillingPurchase {
 
   final BillingPurchaseStatus status;
 
-  /// The entitlement granted by a [success]; [BillingEntitlement.none] otherwise.
+  /// The entitlement granted by a [BillingPurchase.success];
+  /// [BillingEntitlement.none] otherwise.
   final BillingEntitlement entitlement;
 
   /// Optional human-readable note for logs/ledger.

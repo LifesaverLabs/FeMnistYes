@@ -2,10 +2,10 @@
 
 import 'dart:async';
 
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/live_couple_sync.dart';
-import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';

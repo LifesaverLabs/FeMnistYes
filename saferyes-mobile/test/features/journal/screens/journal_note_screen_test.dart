@@ -10,27 +10,30 @@ import 'package:saferyes/features/journal/screens/journal_note_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
-  final JournalCubit cubit = JournalCubit(clock: FixedClock(DateTime(2026, 7, 2, 9)));
+  final JournalCubit cubit = JournalCubit(
+    clock: FixedClock(DateTime(2026, 7, 2, 9)),
+  );
 
-  Widget build({required final String kind, final bool history = false}) => BlocProvider.value(
-    value: cubit,
-    child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Builder(
-        builder: (final context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () => history
-                  ? showJournalNoteHistory(context, kind: kind)
-                  : showJournalNote(context, kind: kind),
-              child: const Text('open'),
+  Widget build({required final String kind, final bool history = false}) =>
+      BlocProvider.value(
+        value: cubit,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (final context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => history
+                      ? showJournalNoteHistory(context, kind: kind)
+                      : showJournalNote(context, kind: kind),
+                  child: const Text('open'),
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 void main() {
@@ -45,7 +48,10 @@ void main() {
     // Seeded note text is loaded into the draft (spec 03 §5.1).
     expect(h.cubit.state.noteKind, 'yellow');
     expect(find.text('A private note'), findsOneWidget);
-    expect(find.textContaining('Talked it all the way through'), findsOneWidget);
+    expect(
+      find.textContaining('Talked it all the way through'),
+      findsOneWidget,
+    );
     // Delete link shows because a saved note exists.
     expect(find.text('Delete this note'), findsOneWidget);
 
@@ -74,7 +80,10 @@ void main() {
     expect(find.text('Delete this note'), findsNothing);
     expect(h.cubit.state.canSaveNote, isFalse);
 
-    await tester.enterText(find.byType(TextField), 'First note about this night');
+    await tester.enterText(
+      find.byType(TextField),
+      'First note about this night',
+    );
     await tester.pumpAndSettle();
     expect(h.cubit.state.canSaveNote, isTrue);
 
@@ -83,7 +92,9 @@ void main() {
     expect(h.cubit.state.notes['clear']?.text, 'First note about this night');
   });
 
-  testWidgets('Cancel closes the composer without saving', (final tester) async {
+  testWidgets('Cancel closes the composer without saving', (
+    final tester,
+  ) async {
     final h = _Harness();
     await tester.pumpWidget(h.build(kind: 'yellow'));
     await tester.tap(find.text('open'));
@@ -95,7 +106,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(h.cubit.state.noteEditorOpen, isFalse);
-    expect(h.cubit.state.notes['yellow']!.text, contains('Talked it all the way through'));
+    expect(
+      h.cubit.state.notes['yellow']!.text,
+      contains('Talked it all the way through'),
+    );
   });
 
   testWidgets('delete keeps the record: clears text but retains revisions', (
@@ -128,6 +142,9 @@ void main() {
     expect(find.text('Note history'), findsOneWidget);
     expect(find.text('CURRENT'), findsOneWidget);
     expect(find.text('EARLIER'), findsNWidgets(2));
-    expect(find.textContaining('Talked it all the way through'), findsOneWidget);
+    expect(
+      find.textContaining('Talked it all the way through'),
+      findsOneWidget,
+    );
   });
 }

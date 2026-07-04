@@ -25,7 +25,13 @@ void main() {
     // Floating SOS pill on every tab (spec 01 §8).
     expect(find.text('SOS'), findsOneWidget);
     // All five tab labels present (spec 01 §9).
-    for (final String label in ['Home', 'Partner', 'Safety', 'Journal', 'Profile']) {
+    for (final String label in [
+      'Home',
+      'Partner',
+      'Safety',
+      'Journal',
+      'Profile',
+    ]) {
       expect(find.text(label), findsWidgets);
     }
   });

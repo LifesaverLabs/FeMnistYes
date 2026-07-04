@@ -91,6 +91,7 @@ class SessionCubit extends Cubit<SessionState> {
       ),
     );
   }
+
   StreamSubscription<SafewordDetection>? _detectionSub;
 
   /// Broadcasts locally-originated safewords (spoken on THIS phone) so the
@@ -340,7 +341,9 @@ class SessionCubit extends Cubit<SessionState> {
   void cycleConnectivity() {
     final int nextIndex =
         (state.connectivityState.index + 1) % ConnectivityState.values.length;
-    emit(state.copyWith(connectivityState: ConnectivityState.values[nextIndex]));
+    emit(
+      state.copyWith(connectivityState: ConnectivityState.values[nextIndex]),
+    );
   }
 
   /// `battCycle` — ok → low → critical → ok.
@@ -399,14 +402,17 @@ class SessionCubit extends Cubit<SessionState> {
     } else if (phase == SafetyTimerPhase.grace &&
         graceAt != null &&
         !now.isBefore(graceAt)) {
-      emit(state.copyWith(now: now, safetyTimerPhase: SafetyTimerPhase.alerted));
+      emit(
+        state.copyWith(now: now, safetyTimerPhase: SafetyTimerPhase.alerted),
+      );
     } else {
       emit(state.copyWith(now: now));
     }
   }
 
   /// `stImSafe` — clears the check-in (reached only via the biometric gate).
-  void imSafe() => emit(state.copyWith(safetyTimerPhase: SafetyTimerPhase.safe));
+  void imSafe() =>
+      emit(state.copyWith(safetyTimerPhase: SafetyTimerPhase.safe));
 
   /// `stExtend` — +30 minutes. From grace the run restarts from now; from run
   /// the existing end time is pushed out (spec 07 §4.22).

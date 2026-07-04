@@ -8,7 +8,8 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// shadow 0 1px 4px rgba(44,50,41,.05)).
 class SyCard extends StatelessWidget {
   const SyCard({
-    required this.child, super.key,
+    required this.child,
+    super.key,
     this.radius = 20,
     this.padding = const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
     this.color = SyColors.card,
@@ -52,7 +53,8 @@ class SyCard extends StatelessWidget {
 /// 44×44 tinted icon well (rounded square, radius 12) used in list rows.
 class SyIconWell extends StatelessWidget {
   const SyIconWell({
-    required this.icon, super.key,
+    required this.icon,
+    super.key,
     this.size = 44,
     this.radius = 12,
     this.background = SyColors.sageTint,
@@ -73,27 +75,24 @@ class SyIconWell extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: background,
-        shape: circle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: circle ? null : BorderRadius.circular(radius),
-      ),
-      alignment: Alignment.center,
-      child: Icon(
-        icon,
-        size: iconSize,
-        color: iconColor,
-        fill: fill ? 1 : 0,
-      ),
-    );
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: background,
+      shape: circle ? BoxShape.circle : BoxShape.rectangle,
+      borderRadius: circle ? null : BorderRadius.circular(radius),
+    ),
+    alignment: Alignment.center,
+    child: Icon(icon, size: iconSize, color: iconColor, fill: fill ? 1 : 0),
+  );
 }
 
 /// Colored circle avatar with a single initial (no raster images by design).
 class SyAvatar extends StatelessWidget {
   const SyAvatar({
-    required this.initial, required this.color, super.key,
+    required this.initial,
+    required this.color,
+    super.key,
     this.size = 44,
     this.fontSize,
     this.border,
@@ -107,19 +106,22 @@ class SyAvatar extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      width: size,
-      height: size,
-      decoration:
-          BoxDecoration(color: color, shape: BoxShape.circle, border: border),
-      alignment: Alignment.center,
-      child: Text(
-        initial,
-        style: TextStyle(
-          fontFamily: 'Albert Sans',
-          fontSize: fontSize ?? size * 0.4,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      border: border,
+    ),
+    alignment: Alignment.center,
+    child: Text(
+      initial,
+      style: TextStyle(
+        fontFamily: 'Albert Sans',
+        fontSize: fontSize ?? size * 0.4,
+        fontWeight: FontWeight.w600,
+        color: Colors.white,
       ),
-    );
+    ),
+  );
 }

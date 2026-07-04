@@ -9,22 +9,32 @@ import 'package:saferyes/domain/common.dart';
 void main() {
   group('BillingProductIds', () {
     test('maps product ids to cycles and back', () {
-      expect(BillingProductIds.cycleOf(BillingProductIds.plusAnnual),
-          BillCycle.annual);
-      expect(BillingProductIds.cycleOf(BillingProductIds.plusMonthly),
-          BillCycle.monthly);
+      expect(
+        BillingProductIds.cycleOf(BillingProductIds.plusAnnual),
+        BillCycle.annual,
+      );
+      expect(
+        BillingProductIds.cycleOf(BillingProductIds.plusMonthly),
+        BillCycle.monthly,
+      );
       expect(BillingProductIds.cycleOf('nope'), isNull);
-      expect(BillingProductIds.forCycle(BillCycle.annual),
-          BillingProductIds.plusAnnual);
-      expect(BillingProductIds.forCycle(BillCycle.monthly),
-          BillingProductIds.plusMonthly);
+      expect(
+        BillingProductIds.forCycle(BillCycle.annual),
+        BillingProductIds.plusAnnual,
+      );
+      expect(
+        BillingProductIds.forCycle(BillCycle.monthly),
+        BillingProductIds.plusMonthly,
+      );
     });
   });
 
   group('StubBillingService', () {
     test('purchase grants an active entitlement for a known product', () async {
       final StubBillingService svc = StubBillingService();
-      final BillingPurchase p = await svc.purchase(BillingProductIds.plusAnnual);
+      final BillingPurchase p = await svc.purchase(
+        BillingProductIds.plusAnnual,
+      );
       expect(p.isSuccess, isTrue);
       expect(p.entitlement.active, isTrue);
       expect(p.entitlement.cycle, BillCycle.annual);
@@ -40,15 +50,17 @@ void main() {
       expect((await svc.currentEntitlement()).active, isFalse);
     });
 
-    test('restore replays the last purchase, null when nothing bought',
-        () async {
-      final StubBillingService svc = StubBillingService();
-      expect(await svc.restore(), isNull);
-      await svc.purchase(BillingProductIds.plusMonthly);
-      final BillingPurchase? r = await svc.restore();
-      expect(r, isNotNull);
-      expect(r!.entitlement.cycle, BillCycle.monthly);
-    });
+    test(
+      'restore replays the last purchase, null when nothing bought',
+      () async {
+        final StubBillingService svc = StubBillingService();
+        expect(await svc.restore(), isNull);
+        await svc.purchase(BillingProductIds.plusMonthly);
+        final BillingPurchase? r = await svc.restore();
+        expect(r, isNotNull);
+        expect(r!.entitlement.cycle, BillCycle.monthly);
+      },
+    );
 
     test('cancel clears the entitlement', () async {
       final StubBillingService svc = StubBillingService();

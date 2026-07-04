@@ -141,7 +141,8 @@ class FhirStiParser {
     for (final Map<String, Object?> coding in _codings(code)) {
       final Object? system = coding['system'];
       final Object? value = coding['code'];
-      final bool isLoinc = system is String &&
+      final bool isLoinc =
+          system is String &&
           (system.toLowerCase().contains('loinc') || system == _loincOid);
       // Accept a LOINC-shaped code even when the system is absent.
       if (value is String && (isLoinc || system == null)) {
@@ -169,9 +170,9 @@ class FhirStiParser {
   Iterable<Map<String, Object?>> _codings(final Map<String, Object?> code) {
     final Object? coding = code['coding'];
     if (coding is List) {
-      return coding
-          .whereType<Map<Object?, Object?>>()
-          .map((final Map<Object?, Object?> m) => m.cast<String, Object?>());
+      return coding.whereType<Map<Object?, Object?>>().map(
+        (final Map<Object?, Object?> m) => m.cast<String, Object?>(),
+      );
     }
     return const <Map<String, Object?>>[];
   }
@@ -219,12 +220,15 @@ class FhirStiParser {
     final List<Map<String, Object?>> interpConcepts = <Map<String, Object?>>[
       if (interp is Map) interp.cast<String, Object?>(),
       if (interp is List)
-        ...interp.whereType<Map<Object?, Object?>>().map((final Map<Object?, Object?> m) => m.cast<String, Object?>()),
+        ...interp.whereType<Map<Object?, Object?>>().map(
+          (final Map<Object?, Object?> m) => m.cast<String, Object?>(),
+        ),
     ];
     for (final Map<String, Object?> concept in interpConcepts) {
       for (final Map<String, Object?> coding in _codings(concept)) {
-        final StiResultInterpretation? c =
-            _fromInterpretationCode(coding['code']);
+        final StiResultInterpretation? c = _fromInterpretationCode(
+          coding['code'],
+        );
         if (c != null) {
           return c;
         }

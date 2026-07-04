@@ -29,7 +29,9 @@ Future<void> showJournalDetail(
   final BuildContext context,
   final JournalEntry entry,
 ) => Navigator.of(context).push(
-  MaterialPageRoute<void>(builder: (final _) => JournalDetailScreen(entry: entry)),
+  MaterialPageRoute<void>(
+    builder: (final _) => JournalDetailScreen(entry: entry),
+  ),
 );
 
 /// Journal entry detail (`jdOpen2`, spec 03 §4). Hosts the private-note
@@ -60,9 +62,21 @@ class JournalDetailScreen extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 child: const Row(
                   children: [
-                    Icon(Symbols.arrow_back_ios_new, size: 18, color: SyColors.ink),
+                    Icon(
+                      Symbols.arrow_back_ios_new,
+                      size: 18,
+                      color: SyColors.ink,
+                    ),
                     SizedBox(width: 6),
-                    Text('Journal', style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.ink)),
+                    Text(
+                      'Journal',
+                      style: TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: SyColors.ink,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -79,9 +93,23 @@ class JournalDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(color: Color(entry.kindBg), borderRadius: BorderRadius.circular(10)),
-                    child: Text(entry.kind, style: TextStyle(fontFamily: SyType.sans, fontSize: 11, fontWeight: FontWeight.w700, color: Color(entry.kindColor))),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Color(entry.kindBg),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      entry.kind,
+                      style: TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(entry.kindColor),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -90,13 +118,30 @@ class JournalDetailScreen extends StatelessWidget {
               Row(
                 children: [
                   for (final dot in entry.dots) ...[
-                    Container(width: 9, height: 9, decoration: BoxDecoration(color: Color(dot), shape: BoxShape.circle)),
+                    Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: Color(dot),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     const SizedBox(width: 4),
                   ],
                   const SizedBox(width: 3),
-                  Text(entry.statusText, style: TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(entry.statusColor))),
+                  Text(
+                    entry.statusText,
+                    style: TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(entry.statusColor),
+                    ),
+                  ),
                   const SizedBox(width: 5),
-                  Expanded(child: Text(entry.statusNote, style: SyType.caption)),
+                  Expanded(
+                    child: Text(entry.statusNote, style: SyType.caption),
+                  ),
                 ],
               ),
               if (isYellow) ...[
@@ -109,7 +154,12 @@ class JournalDetailScreen extends StatelessWidget {
               Text(
                 l10n.journalEntryFooter,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontFamily: SyType.sans, fontSize: 10.5, height: 1.5, color: SyColors.mutedLight),
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 10.5,
+                  height: 1.5,
+                  color: SyColors.mutedLight,
+                ),
               ),
             ],
           ),
@@ -132,7 +182,10 @@ class _ClipCard extends StatelessWidget {
     behavior: HitTestBehavior.opaque,
     child: Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(color: SyColors.goldTint, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(
+        color: SyColors.goldTint,
+        borderRadius: BorderRadius.circular(18),
+      ),
       child: Row(
         children: [
           const Icon(Symbols.mic, size: 20, color: _clipMetaGold, fill: 1),
@@ -141,9 +194,24 @@ class _ClipCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.clipCardTitle, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w700, color: _clipTitleInk)),
+                Text(
+                  l10n.clipCardTitle,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: _clipTitleInk,
+                  ),
+                ),
                 const SizedBox(height: 1),
-                Text(l10n.clipCardSub, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11.5, color: _clipMetaGold)),
+                Text(
+                  l10n.clipCardSub,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 11.5,
+                    color: _clipMetaGold,
+                  ),
+                ),
               ],
             ),
           ),
@@ -158,7 +226,11 @@ class _ClipCard extends StatelessWidget {
 /// the version-history row (when revisions exist), and the always-present
 /// add/edit row. Composer + history are keyed by the entry's [kind].
 class _NoteSection extends StatelessWidget {
-  const _NoteSection({required this.state, required this.kind, required this.l10n});
+  const _NoteSection({
+    required this.state,
+    required this.kind,
+    required this.l10n,
+  });
 
   final JournalState state;
   final String kind;
@@ -177,24 +249,58 @@ class _NoteSection extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(18), boxShadow: const [SyColors.cardShadow]),
+              decoration: BoxDecoration(
+                color: SyColors.card,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const [SyColors.cardShadow],
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(l10n.journalNoteHeader, style: SyType.overline())),
-                      const Icon(Symbols.edit, size: 17, color: SyColors.mutedLight),
+                      Expanded(
+                        child: Text(
+                          l10n.journalNoteHeader,
+                          style: SyType.overline(),
+                        ),
+                      ),
+                      const Icon(
+                        Symbols.edit,
+                        size: 17,
+                        color: SyColors.mutedLight,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(state.noteText(kind), style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, height: 1.55, color: _noteBodyInk)),
+                  Text(
+                    state.noteText(kind),
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 13.5,
+                      height: 1.55,
+                      color: _noteBodyInk,
+                    ),
+                  ),
                   const SizedBox(height: 9),
                   Row(
                     children: [
-                      const Icon(Symbols.schedule, size: 13, color: SyColors.mutedLight),
+                      const Icon(
+                        Symbols.schedule,
+                        size: 13,
+                        color: SyColors.mutedLight,
+                      ),
                       const SizedBox(width: 5),
-                      Expanded(child: Text(state.noteMeta(kind), style: const TextStyle(fontFamily: SyType.sans, fontSize: 10.5, color: SyColors.mutedLight))),
+                      Expanded(
+                        child: Text(
+                          state.noteMeta(kind),
+                          style: const TextStyle(
+                            fontFamily: SyType.sans,
+                            fontSize: 10.5,
+                            color: SyColors.mutedLight,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -210,13 +316,31 @@ class _NoteSection extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
-              decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(14), boxShadow: const [SyColors.cardShadow]),
+              decoration: BoxDecoration(
+                color: SyColors.card,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: const [SyColors.cardShadow],
+              ),
               child: Row(
                 children: [
                   const Icon(Symbols.history, size: 18, color: _clipMetaGold),
                   const SizedBox(width: 9),
-                  Expanded(child: Text(state.noteRevLabel(kind), style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: _noteRowLabel))),
-                  const Icon(Symbols.chevron_right, size: 18, color: _chevronGold),
+                  Expanded(
+                    child: Text(
+                      state.noteRevLabel(kind),
+                      style: const TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: _noteRowLabel,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Symbols.chevron_right,
+                    size: 18,
+                    color: _chevronGold,
+                  ),
                 ],
               ),
             ),
@@ -229,12 +353,25 @@ class _NoteSection extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
-            decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(
+              color: SyColors.sageTint,
+              borderRadius: BorderRadius.circular(18),
+            ),
             child: Row(
               children: [
                 const Icon(Symbols.edit_note, size: 20, color: SyColors.sage),
                 const SizedBox(width: 10),
-                Expanded(child: Text(state.noteRowLabel(kind), style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage))),
+                Expanded(
+                  child: Text(
+                    state.noteRowLabel(kind),
+                    style: const TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: SyColors.sage,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

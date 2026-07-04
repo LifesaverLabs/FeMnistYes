@@ -22,7 +22,9 @@ class _Harness {
 
   final StubDispatchService dispatch = StubDispatchService();
   late final SafetyCubit safety = SafetyCubit(dispatch: dispatch);
-  final PlacesCubit places = PlacesCubit(clock: FixedClock(DateTime(2026, 7, 2)));
+  final PlacesCubit places = PlacesCubit(
+    clock: FixedClock(DateTime(2026, 7, 2)),
+  );
   final BiometricGateCubit gate = BiometricGateCubit(
     timerFactory: (final _, final cb) {
       cb();
@@ -39,13 +41,15 @@ class _Harness {
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (final ctx, final child) => Stack(
-        children: [?child, const BiometricGateOverlay()],
-      ),
+      builder: (final ctx, final child) =>
+          Stack(children: [?child, const BiometricGateOverlay()]),
       home: Builder(
         builder: (final ctx) => Scaffold(
           body: Center(
-            child: ElevatedButton(onPressed: () => showSos(ctx), child: const Text('open')),
+            child: ElevatedButton(
+              onPressed: () => showSos(ctx),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),
@@ -60,7 +64,9 @@ class _Harness {
 }
 
 void main() {
-  testWidgets('SOS full flow: alert → send text → tips → stand-down', (final tester) async {
+  testWidgets('SOS full flow: alert → send text → tips → stand-down', (
+    final tester,
+  ) async {
     final h = _Harness();
     await tester.pumpWidget(h.build());
     await h.tap(tester, 'open');
@@ -76,7 +82,10 @@ void main() {
     await h.tap(tester, 'Send the 911 text now');
     expect(find.text('911 text sent'), findsOneWidget);
     expect(find.text('Put distance between you'), findsOneWidget);
-    expect(h.dispatch.calls.any((final c) => c.method == 'sendText911'), isTrue);
+    expect(
+      h.dispatch.calls.any((final c) => c.method == 'sendText911'),
+      isTrue,
+    );
 
     // Tips → "I'm safe now — close" → stand-down confirm (stage 4).
     await h.tap(tester, 'I’m safe now — close');
@@ -94,14 +103,17 @@ void main() {
     expect(h.dispatch.calls.any((final c) => c.method == 'standDown'), isTrue);
   });
 
-  testWidgets('Call 911 dispatches an overt (non-quiet) raise, not the quiet path', (final tester) async {
-    final h = _Harness();
-    await tester.pumpWidget(h.build());
-    await h.tap(tester, 'open');
+  testWidgets(
+    'Call 911 dispatches an overt (non-quiet) raise, not the quiet path',
+    (final tester) async {
+      final h = _Harness();
+      await tester.pumpWidget(h.build());
+      await h.tap(tester, 'open');
 
-    await h.tap(tester, 'Call 911');
-    expect(find.text('Neighbor 911 alerted'), findsOneWidget);
-    expect(h.dispatch.calls.single.method, 'raiseAlert');
-    expect(h.dispatch.calls.single.quiet, isFalse);
-  });
+      await h.tap(tester, 'Call 911');
+      expect(find.text('Neighbor 911 alerted'), findsOneWidget);
+      expect(h.dispatch.calls.single.method, 'raiseAlert');
+      expect(h.dispatch.calls.single.quiet, isFalse);
+    },
+  );
 }

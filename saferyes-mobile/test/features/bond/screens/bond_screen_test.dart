@@ -12,7 +12,9 @@ import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 
 class _Harness {
   _Harness({required this.allMet}) {
-    bond = allMet ? (BondCubit(initialGreens: 5)..markDrillComplete()) : BondCubit();
+    bond = allMet
+        ? (BondCubit(initialGreens: 5)..markDrillComplete())
+        : BondCubit();
     if (allMet) {
       birthControl
         ..modeTap(BirthControlMode.notApplicable)

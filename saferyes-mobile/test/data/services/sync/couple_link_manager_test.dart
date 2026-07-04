@@ -33,7 +33,8 @@ class _FakeTransport implements DisposableSyncTransport {
   @override
   bool get isConnected => _connected;
   @override
-  Future<void> send(final SealedMessage message) async => sent.add(message.bytes);
+  Future<void> send(final SealedMessage message) async =>
+      sent.add(message.bytes);
 
   void drop() {
     _connected = false;

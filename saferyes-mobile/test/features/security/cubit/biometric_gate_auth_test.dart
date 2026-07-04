@@ -21,14 +21,15 @@ class _FakeAuth implements BiometricAuthenticator {
   }
 }
 
-BiometricGateCubit _gate(final BiometricAuthenticator auth) => BiometricGateCubit(
-  authenticator: auth,
-  // Collapse the 560 ms success hold.
-  timerFactory: (final _, final cb) {
-    cb();
-    return Timer(Duration.zero, () {})..cancel();
-  },
-);
+BiometricGateCubit _gate(final BiometricAuthenticator auth) =>
+    BiometricGateCubit(
+      authenticator: auth,
+      // Collapse the 560 ms success hold.
+      timerFactory: (final _, final cb) {
+        cb();
+        return Timer(Duration.zero, () {})..cancel();
+      },
+    );
 
 void main() {
   test('a real successful authentication runs the armed action', () async {
@@ -46,17 +47,20 @@ void main() {
     expect(gate.state.isOpen, isFalse);
   });
 
-  test('a failed authentication returns to the prompt without running', () async {
-    final gate = _gate(_FakeAuth(result: false));
-    addTearDown(gate.close);
-    var ran = false;
-    gate.arm(BiometricAction.end, () => ran = true);
+  test(
+    'a failed authentication returns to the prompt without running',
+    () async {
+      final gate = _gate(_FakeAuth(result: false));
+      addTearDown(gate.close);
+      var ran = false;
+      gate.arm(BiometricAction.end, () => ran = true);
 
-    gate.scan();
-    await Future<void>.delayed(Duration.zero);
+      gate.scan();
+      await Future<void>.delayed(Duration.zero);
 
-    expect(ran, isFalse);
-    expect(gate.state.phase, BiometricPhase.prompt);
-    expect(gate.state.isOpen, isTrue);
-  });
+      expect(ran, isFalse);
+      expect(gate.state.phase, BiometricPhase.prompt);
+      expect(gate.state.isOpen, isTrue);
+    },
+  );
 }

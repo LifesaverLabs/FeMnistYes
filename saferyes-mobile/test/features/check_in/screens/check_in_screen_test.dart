@@ -45,7 +45,10 @@ void main() {
 
     // Gate: the sign button is disabled until both attest sobriety.
     FilledButton signButton() => tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Sign for both — Face ID / fingerprint'),
+      find.widgetWithText(
+        FilledButton,
+        'Sign for both — Face ID / fingerprint',
+      ),
     );
     expect(signButton().onPressed, isNull);
 
@@ -87,8 +90,9 @@ void main() {
 
     // Step 2 feeling gate.
     expect(find.text('How are you feeling?'), findsOneWidget);
-    FilledButton continueButton() =>
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+    FilledButton continueButton() => tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Continue'),
+    );
     expect(continueButton().onPressed, isNull);
 
     await tester.tap(find.text('Comfortable'));
@@ -96,7 +100,9 @@ void main() {
     expect(continueButton().onPressed, isNotNull);
   });
 
-  testWidgets('save for later returns prepped consent to Home', (final tester) async {
+  testWidgets('save for later returns prepped consent to Home', (
+    final tester,
+  ) async {
     final h = _Harness()..checkIn.startStandard();
     await tester.pumpWidget(h.build(CheckInKind.standard));
 

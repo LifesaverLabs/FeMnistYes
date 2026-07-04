@@ -9,7 +9,8 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// (chevron by default).
 class SyListRow extends StatelessWidget {
   const SyListRow({
-    required this.title, super.key,
+    required this.title,
+    super.key,
     this.leading,
     this.subtitle,
     this.subtitleWidget,
@@ -34,59 +35,59 @@ class SyListRow extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: padding,
-        child: Row(
-          children: [
-            if (leading != null) ...[leading!, SizedBox(width: gap)],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: 'Albert Sans',
-                      fontSize: titleSize,
-                      fontWeight: FontWeight.w600,
-                      color: SyColors.ink,
-                    ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Padding(
+      padding: padding,
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, SizedBox(width: gap)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: 'Albert Sans',
+                    fontSize: titleSize,
+                    fontWeight: FontWeight.w600,
+                    color: SyColors.ink,
                   ),
-                  if (subtitleWidget != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: subtitleWidget,
-                    )
-                  else if (subtitle != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Text(
-                        subtitle!,
-                        style: const TextStyle(
-                          fontFamily: 'Albert Sans',
-                          fontSize: 12,
-                          color: SyColors.muted,
-                          height: 1.4,
-                        ),
+                ),
+                if (subtitleWidget != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: subtitleWidget,
+                  )
+                else if (subtitle != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(
+                      subtitle!,
+                      style: const TextStyle(
+                        fontFamily: 'Albert Sans',
+                        fontSize: 12,
+                        color: SyColors.muted,
+                        height: 1.4,
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-            if (trailing != null)
-              trailing!
-            else if (chevron)
-              const Icon(
-                Symbols.chevron_right,
-                size: 20,
-                color: SyColors.mutedLight,
-              ),
-          ],
-        ),
+          ),
+          if (trailing != null)
+            trailing!
+          else if (chevron)
+            const Icon(
+              Symbols.chevron_right,
+              size: 20,
+              color: SyColors.mutedLight,
+            ),
+        ],
       ),
-    );
+    ),
+  );
 }
 
 /// Overlay header back row: `arrow_back_ios_new` 18px + label, sage, w600.
@@ -98,25 +99,25 @@ class SyBackRow extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap ?? () => Navigator.of(context).maybePop(),
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Symbols.arrow_back_ios_new, size: 18, color: SyColors.sage),
-          const SizedBox(width: 7),
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Albert Sans',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: SyColors.sage,
-            ),
+    onTap: onTap ?? () => Navigator.of(context).maybePop(),
+    behavior: HitTestBehavior.opaque,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Symbols.arrow_back_ios_new, size: 18, color: SyColors.sage),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Albert Sans',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: SyColors.sage,
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }
 
 /// Uppercase overline/eyebrow label (11–13px, w700, letter-spacing .06em).
@@ -134,15 +135,15 @@ class SyOverline extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontFamily: 'Albert Sans',
-        fontSize: size,
-        fontWeight: FontWeight.w700,
-        letterSpacing: size * 0.06,
-        color: color,
-      ),
-    );
+    text.toUpperCase(),
+    style: TextStyle(
+      fontFamily: 'Albert Sans',
+      fontSize: size,
+      fontWeight: FontWeight.w700,
+      letterSpacing: size * 0.06,
+      color: color,
+    ),
+  );
 }
 
 /// Thin divider used between card rows (1px #EEF0E9, optional left inset).
@@ -153,8 +154,8 @@ class SyRowDivider extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      margin: EdgeInsets.only(left: insetLeft),
-      height: 1,
-      color: SyColors.sageTint2,
-    );
+    margin: EdgeInsets.only(left: insetLeft),
+    height: 1,
+    color: SyColors.sageTint2,
+  );
 }

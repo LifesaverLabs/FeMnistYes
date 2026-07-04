@@ -3,6 +3,8 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:saferyes/data/ledger/secure_ledger_signer.dart'
+    show SecureLedgerSigner;
 
 /// Pure-Dart NIST P-256 (secp256r1) ECDSA-SHA256 signature verification for the
 /// audit ledger.
@@ -61,8 +63,12 @@ class LedgerSignatureVerifier {
     ),
   );
 
-  static bool _verify(final BigInt e, final BigInt r, final BigInt s,
-      final _Point q) {
+  static bool _verify(
+    final BigInt e,
+    final BigInt r,
+    final BigInt s,
+    final _Point q,
+  ) {
     if (r < BigInt.one || r >= _n || s < BigInt.one || s >= _n) {
       return false;
     }
@@ -101,8 +107,9 @@ class LedgerSignatureVerifier {
       return null;
     }
     final BigInt slope =
-        ((BigInt.from(3) * p.x * p.x + _a) * (BigInt.two * p.y).modInverse(_p)) %
-            _p;
+        ((BigInt.from(3) * p.x * p.x + _a) *
+            (BigInt.two * p.y).modInverse(_p)) %
+        _p;
     final BigInt x3 = (slope * slope - BigInt.two * p.x) % _p;
     final BigInt y3 = (slope * (p.x - x3) - p.y) % _p;
     return _Point(x3, y3);

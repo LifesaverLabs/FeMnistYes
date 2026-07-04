@@ -16,6 +16,9 @@ import 'package:saferyes/features/sti/cubit/sti_models.dart';
 /// forcing a fresh opt-in (Washington My Health My Data Act — see COMPLIANCE.md).
 /// There is nothing to remember to bump by hand, and the version can't drift out
 /// of sync with what the consumer is actually shown.
+// A deliberate namespace for the consent disclosure/categories + derived
+// version (same idiom as SyColors).
+// ignore: avoid_classes_with_only_static_members
 abstract final class ConsumerHealthConsentTerms {
   /// The disclosed data categories — derived from the panels the app reads, so
   /// adding or removing a panel changes [version].
@@ -25,7 +28,7 @@ abstract final class ConsumerHealthConsentTerms {
   /// The material consent disclosure shown at the consent step. This text is
   /// what's hashed into [version] — editing it forces re-consent.
   ///
-  /// TODO(legal): counsel owns the final wording (categories, purposes, sources,
+  // TODO(legal): counsel owns the final wording (categories, purposes, sources,
   /// recipients, rights, and that it is separate from the Terms).
   static const String disclosure =
       'With your consent, Safer Yes reads only your STI/STD test results — the '
@@ -40,8 +43,10 @@ abstract final class ConsumerHealthConsentTerms {
       'categories': categories,
       'disclosure': disclosure,
     });
-    final String digest =
-        sha256.convert(utf8.encode(canonical)).toString().substring(0, 16);
+    final String digest = sha256
+        .convert(utf8.encode(canonical))
+        .toString()
+        .substring(0, 16);
     return 'chc-$digest';
   }
 }

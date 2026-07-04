@@ -15,16 +15,19 @@ void main() {
   IdentityCubit build() => IdentityCubit(clock: FixedClock(now));
 
   group('IdentityState defaults', () {
-    test('mySex female, partnerSex male, orientation straight, solo gate clean', () {
-      final IdentityCubit cubit = build();
-      expect(cubit.state.mySex, 'female');
-      expect(cubit.state.partnerSex, 'male');
-      expect(cubit.state.orientation, 'straight');
-      expect(cubit.state.dob, isNull);
-      expect(cubit.state.myState, '');
-      expect(cubit.state.soloAttested, isFalse);
-      expect(cubit.state.soloGatePassed, isFalse);
-    });
+    test(
+      'mySex female, partnerSex male, orientation straight, solo gate clean',
+      () {
+        final IdentityCubit cubit = build();
+        expect(cubit.state.mySex, 'female');
+        expect(cubit.state.partnerSex, 'male');
+        expect(cubit.state.orientation, 'straight');
+        expect(cubit.state.dob, isNull);
+        expect(cubit.state.myState, '');
+        expect(cubit.state.soloAttested, isFalse);
+        expect(cubit.state.soloGatePassed, isFalse);
+      },
+    );
   });
 
   group('field setters', () {

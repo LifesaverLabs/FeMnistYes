@@ -6,16 +6,15 @@ library;
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 
 /// Action banner labels.
-const Map<BiometricAction, String> kBiometricLabels =
-    <BiometricAction, String>{
-      BiometricAction.imSafe: 'Clear the safety check-in',
-      BiometricAction.end: 'End this session',
-      BiometricAction.standDown: 'Call off the alarm',
-      BiometricAction.unlink: 'Unlink this partner',
-      BiometricAction.signout: 'Sign out of Safer Yes',
-      BiometricAction.deleteAccount: 'Delete your account',
-      BiometricAction.journalDeleteAll: 'Delete all shared records',
-    };
+const Map<BiometricAction, String> kBiometricLabels = <BiometricAction, String>{
+  BiometricAction.imSafe: 'Clear the safety check-in',
+  BiometricAction.end: 'End this session',
+  BiometricAction.standDown: 'Call off the alarm',
+  BiometricAction.unlink: 'Unlink this partner',
+  BiometricAction.signout: 'Sign out of Safer Yes',
+  BiometricAction.deleteAccount: 'Delete your account',
+  BiometricAction.journalDeleteAll: 'Delete all shared records',
+};
 
 /// Per-action explanations.
 const Map<BiometricAction, String> kBiometricSubs = <BiometricAction, String>{

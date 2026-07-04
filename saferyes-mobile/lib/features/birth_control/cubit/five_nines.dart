@@ -21,7 +21,13 @@ bool pregnancyRisk(final Sex firstSex, final Sex secondSex) =>
     (firstSex == Sex.male && secondSex == Sex.female);
 
 /// Method groups (spec 07 §4.4).
-enum BirthControlGroup { hormonal, iud, barrier, fertilityAwareness, supplemental }
+enum BirthControlGroup {
+  hormonal,
+  iud,
+  barrier,
+  fertilityAwareness,
+  supplemental,
+}
 
 /// One contraception method: `annualFailuresPer10k` = annual failures per
 /// 10,000 couples.

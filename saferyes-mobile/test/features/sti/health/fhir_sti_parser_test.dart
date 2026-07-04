@@ -21,38 +21,38 @@ void main() {
     final String? valueText,
     final String? performer,
   }) => <String, Object?>{
-        'resourceType': 'Observation',
-        'status': 'final',
-        'code': <String, Object?>{
+    'resourceType': 'Observation',
+    'status': 'final',
+    'code': <String, Object?>{
+      'coding': <Object?>[
+        <String, Object?>{
+          'system': 'http://loinc.org',
+          'code': loinc,
+          'display': display,
+        },
+      ],
+      'text': display,
+    },
+    'effectiveDateTime': date,
+    if (interpretationCode != null)
+      'interpretation': <Object?>[
+        <String, Object?>{
           'coding': <Object?>[
             <String, Object?>{
-              'system': 'http://loinc.org',
-              'code': loinc,
-              'display': display,
+              'system':
+                  'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation',
+              'code': interpretationCode,
             },
           ],
-          'text': display,
         },
-        'effectiveDateTime': date,
-        if (interpretationCode != null)
-          'interpretation': <Object?>[
-            <String, Object?>{
-              'coding': <Object?>[
-                <String, Object?>{
-                  'system':
-                      'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation',
-                  'code': interpretationCode,
-                },
-              ],
-            },
-          ],
-        if (valueText != null)
-          'valueCodeableConcept': <String, Object?>{'text': valueText},
-        if (performer != null)
-          'performer': <Object?>[
-            <String, Object?>{'display': performer},
-          ],
-      };
+      ],
+    if (valueText != null)
+      'valueCodeableConcept': <String, Object?>{'text': valueText},
+    if (performer != null)
+      'performer': <Object?>[
+        <String, Object?>{'display': performer},
+      ],
+  };
 
   group('identifies the tracked STD panels by LOINC', () {
     test('HIV / Chlamydia / Gonorrhea / Syphilis + Hep/HSV/Trich', () {
@@ -113,8 +113,10 @@ void main() {
         reason: 'all eight tracked panels identified',
       );
       expect(
-        results.every((final StiTestResult r) =>
-            r.interpretation == StiResultInterpretation.negative),
+        results.every(
+          (final StiTestResult r) =>
+              r.interpretation == StiResultInterpretation.negative,
+        ),
         isTrue,
       );
     });
@@ -162,42 +164,51 @@ void main() {
   group('classifies the result value', () {
     test('positive / reactive / detected', () {
       expect(
-        parser.parse(<Object?>[
-          observation(
-            loinc: '20507-0',
-            display: 'RPR',
-            date: '2026-01-01',
-            valueText: 'Reactive',
-          ),
-        ], defaultSource: 'x').single.interpretation,
+        parser
+            .parse(<Object?>[
+              observation(
+                loinc: '20507-0',
+                display: 'RPR',
+                date: '2026-01-01',
+                valueText: 'Reactive',
+              ),
+            ], defaultSource: 'x')
+            .single
+            .interpretation,
         StiResultInterpretation.positive,
       );
     });
 
     test('indeterminate / equivocal', () {
       expect(
-        parser.parse(<Object?>[
-          observation(
-            loinc: '41011-8',
-            display: 'HSV 2 IgG',
-            date: '2026-01-01',
-            valueText: 'Equivocal',
-          ),
-        ], defaultSource: 'x').single.interpretation,
+        parser
+            .parse(<Object?>[
+              observation(
+                loinc: '41011-8',
+                display: 'HSV 2 IgG',
+                date: '2026-01-01',
+                valueText: 'Equivocal',
+              ),
+            ], defaultSource: 'x')
+            .single
+            .interpretation,
         StiResultInterpretation.indeterminate,
       );
     });
 
     test('POS interpretation code', () {
       expect(
-        parser.parse(<Object?>[
-          observation(
-            loinc: '16128-1',
-            display: 'HCV Ab',
-            date: '2026-01-01',
-            interpretationCode: 'POS',
-          ),
-        ], defaultSource: 'x').single.interpretation,
+        parser
+            .parse(<Object?>[
+              observation(
+                loinc: '16128-1',
+                display: 'HCV Ab',
+                date: '2026-01-01',
+                interpretationCode: 'POS',
+              ),
+            ], defaultSource: 'x')
+            .single
+            .interpretation,
         StiResultInterpretation.positive,
       );
     });
@@ -243,25 +254,30 @@ void main() {
       ],
     };
 
-    final List<StiTestResult> all = parser.parse(<Object?>[bundle],
-        defaultSource: 'Apple Health');
+    final List<StiTestResult> all = parser.parse(<Object?>[
+      bundle,
+    ], defaultSource: 'Apple Health');
     expect(all, hasLength(2));
     final Map<StiPanel, StiTestResult> latest = parser.latestPerPanel(all);
-    expect(latest[StiPanel.hiv]!.effectiveDate, DateTime.utc(2026, 6, 1));
+    expect(latest[StiPanel.hiv]!.effectiveDate, DateTime.utc(2026, 6));
   });
 
   test('parseJson decodes strings and skips malformed entries', () {
     final List<String> raw = <String>[
-      jsonEncode(observation(
-        loinc: '56888-1',
-        display: 'HIV',
-        date: '2026-03-01',
-        interpretationCode: 'NEG',
-      )),
+      jsonEncode(
+        observation(
+          loinc: '56888-1',
+          display: 'HIV',
+          date: '2026-03-01',
+          interpretationCode: 'NEG',
+        ),
+      ),
       '{ not valid json',
     ];
-    final List<StiTestResult> results =
-        parser.parseJson(raw, defaultSource: 'Apple Health');
+    final List<StiTestResult> results = parser.parseJson(
+      raw,
+      defaultSource: 'Apple Health',
+    );
     expect(results, hasLength(1));
     expect(results.single.panel, StiPanel.hiv);
     expect(results.single.source, 'Apple Health');

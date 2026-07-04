@@ -40,7 +40,9 @@ void main() {
     ),
   );
 
-  testWidgets('first run shows onboarding, not the shell', (tester) async {
+  testWidgets('first run shows onboarding, not the shell', (
+    final tester,
+  ) async {
     final OnboardingCubit onboarding = OnboardingCubit(
       identity: IdentityCubit(clock: FixedClock(_now)),
       store: store,
@@ -54,7 +56,7 @@ void main() {
   });
 
   testWidgets('a completed install shows the shell, not onboarding', (
-    tester,
+    final tester,
   ) async {
     await store.setBool('onboarding.completed', value: true);
     final OnboardingCubit onboarding = OnboardingCubit(
@@ -69,7 +71,7 @@ void main() {
     await onboarding.close();
   });
 
-  testWidgets('no store (demo) shows the shell directly', (tester) async {
+  testWidgets('no store (demo) shows the shell directly', (final tester) async {
     final OnboardingCubit onboarding = OnboardingCubit(
       identity: IdentityCubit(clock: FixedClock(_now)),
     );

@@ -36,32 +36,32 @@ class SafetyScreen extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 64, 24, 120),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Safety', style: SyType.screenTitle.copyWith(fontSize: 28)),
-          const SizedBox(height: 16),
-          _SafewordsCard(
-            onPractice: () => _open(SafetyFlow.practiceSafewords),
-            onChange: () => _open(SafetyFlow.changeWords),
-          ),
-          const SizedBox(height: 16),
-          _SafePlacesCard(onManage: () => _open(SafetyFlow.places)),
-          const SizedBox(height: 16),
-          _EmergencyCard(
-            onEmergencyStyle: () => _open(SafetyFlow.emergencyStyle),
-            onTrustedContact: () => _open(SafetyFlow.trustedContact),
-            onTraining: () => _open(SafetyFlow.drill),
-            onBystander: () => _open(SafetyFlow.bystander),
-            onVoiceCheck: () => _open(SafetyFlow.voiceCheck),
-            onConsentPulse: () => _open(SafetyFlow.consentPulse),
-          ),
-          const SizedBox(height: 16),
-          _DrillPromo(onTap: () => _open(SafetyFlow.drill)),
-        ],
-      ),
-    );
+    padding: const EdgeInsets.fromLTRB(24, 64, 24, 120),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Safety', style: SyType.screenTitle.copyWith(fontSize: 28)),
+        const SizedBox(height: 16),
+        _SafewordsCard(
+          onPractice: () => _open(SafetyFlow.practiceSafewords),
+          onChange: () => _open(SafetyFlow.changeWords),
+        ),
+        const SizedBox(height: 16),
+        _SafePlacesCard(onManage: () => _open(SafetyFlow.places)),
+        const SizedBox(height: 16),
+        _EmergencyCard(
+          onEmergencyStyle: () => _open(SafetyFlow.emergencyStyle),
+          onTrustedContact: () => _open(SafetyFlow.trustedContact),
+          onTraining: () => _open(SafetyFlow.drill),
+          onBystander: () => _open(SafetyFlow.bystander),
+          onVoiceCheck: () => _open(SafetyFlow.voiceCheck),
+          onConsentPulse: () => _open(SafetyFlow.consentPulse),
+        ),
+        const SizedBox(height: 16),
+        _DrillPromo(onTap: () => _open(SafetyFlow.drill)),
+      ],
+    ),
+  );
 }
 
 // ── Shared ─────────────────────────────────────────────────────────────────
@@ -74,14 +74,14 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      clipBehavior: clip ? Clip.antiAlias : Clip.none,
-      decoration: BoxDecoration(
-        color: SyColors.card,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [SyColors.cardShadow],
-      ),
-      child: child,
-    );
+    clipBehavior: clip ? Clip.antiAlias : Clip.none,
+    decoration: BoxDecoration(
+      color: SyColors.card,
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: const [SyColors.cardShadow],
+    ),
+    child: child,
+  );
 }
 
 TextStyle _title(final double size) => TextStyle(
@@ -91,7 +91,11 @@ TextStyle _title(final double size) => TextStyle(
   color: SyColors.ink,
 );
 
-const Icon _chevron = Icon(Symbols.chevron_right, size: 20, color: SyColors.mutedLight);
+const Icon _chevron = Icon(
+  Symbols.chevron_right,
+  size: 20,
+  color: SyColors.mutedLight,
+);
 
 // ── Safewords (spec 01 §5.1) ───────────────────────────────────────────────
 
@@ -103,31 +107,50 @@ class _SafewordsCard extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => _Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('YOUR SAFEWORDS', style: SyType.overline(size: 13)),
-            const SizedBox(height: 10),
-            const _SafewordRow(color: SyColors.red, word: '“Red light”', sub: 'Stops everything, both phones alert'),
-            const _SafewordRow(color: SyColors.goldText3, word: '“Yellow”', sub: 'Slow down and check in'),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(child: _SecondaryButton(label: 'Practice saying them', onTap: onPractice)),
-                const SizedBox(width: 10),
-                Expanded(child: _SecondaryButton(label: 'Change words', onTap: onChange)),
-              ],
-            ),
-          ],
-        ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('YOUR SAFEWORDS', style: SyType.overline(size: 13)),
+          const SizedBox(height: 10),
+          const _SafewordRow(
+            color: SyColors.red,
+            word: '“Red light”',
+            sub: 'Stops everything, both phones alert',
+          ),
+          const _SafewordRow(
+            color: SyColors.goldText3,
+            word: '“Yellow”',
+            sub: 'Slow down and check in',
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _SecondaryButton(
+                  label: 'Practice saying them',
+                  onTap: onPractice,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SecondaryButton(label: 'Change words', onTap: onChange),
+              ),
+            ],
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }
 
 class _SafewordRow extends StatelessWidget {
-  const _SafewordRow({required this.color, required this.word, required this.sub});
+  const _SafewordRow({
+    required this.color,
+    required this.word,
+    required this.sub,
+  });
 
   final Color color;
   final String word;
@@ -135,23 +158,27 @@ class _SafewordRow extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(word, style: _title(15)),
-                Text(sub, style: SyType.caption),
-              ],
-            ),
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(word, style: _title(15)),
+              Text(sub, style: SyType.caption),
+            ],
           ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }
 
 class _SecondaryButton extends StatelessWidget {
@@ -162,18 +189,26 @@ class _SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(14)),
-        child: Text(
-          label,
-          style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w700, color: SyColors.sage),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: SyColors.sageTint,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: SyColors.sage,
         ),
       ),
-    );
+    ),
+  );
 }
 
 // ── Safe places (spec 01 §5.2) ─────────────────────────────────────────────
@@ -195,7 +230,9 @@ class _SafePlacesCard extends StatelessWidget {
     final places = context.watch<PlacesCubit>().state;
     final l10n = AppLocalizations.of(context);
     final active = places.activePlace;
-    final String sub = active == null ? 'Pick where tonight is happening' : formatPlace(active);
+    final String sub = active == null
+        ? 'Pick where tonight is happening'
+        : formatPlace(active);
     return _Card(
       clip: true,
       child: Column(
@@ -212,7 +249,10 @@ class _SafePlacesCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Safe places', style: _title(14.5)),
-                      const Text('Exact indoor directions for 911 — floor, unit, entry codes', style: SyType.caption),
+                      const Text(
+                        'Exact indoor directions for 911 — floor, unit, entry codes',
+                        style: SyType.caption,
+                      ),
                     ],
                   ),
                 ),
@@ -222,27 +262,51 @@ class _SafePlacesCard extends StatelessWidget {
           Container(
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 13),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: const Color(0xFFF4F7F1), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF4F7F1),
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(_placeIcon(active?.icon), size: 20, color: SyColors.sage, fill: 1),
+                Icon(
+                  _placeIcon(active?.icon),
+                  size: 20,
+                  color: SyColors.sage,
+                  fill: 1,
+                ),
                 const SizedBox(width: 11),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ACTIVE TONIGHT · AUTO-DETECTED', style: SyType.overline(size: 10, color: SyColors.sage)),
+                      Text(
+                        'ACTIVE TONIGHT · AUTO-DETECTED',
+                        style: SyType.overline(size: 10, color: SyColors.sage),
+                      ),
                       const SizedBox(height: 2),
-                      Text(activePlaceLabel(places, l10n), style: _title(14).copyWith(fontWeight: FontWeight.w700)),
-                      Text(sub, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: Color(0xFF6C7264))),
+                      Text(
+                        activePlaceLabel(places, l10n),
+                        style: _title(14).copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        sub,
+                        style: const TextStyle(
+                          fontFamily: SyType.sans,
+                          fontSize: 12,
+                          color: Color(0xFF6C7264),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          const Padding(padding: EdgeInsets.only(left: 50), child: Divider(height: 1)),
+          const Padding(
+            padding: EdgeInsets.only(left: 50),
+            child: Divider(height: 1),
+          ),
           _Row(
             icon: Symbols.tune,
             title: 'Manage safe places',
@@ -353,13 +417,28 @@ class _StatusDot extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 8, height: 8, decoration: const BoxDecoration(color: SyColors.sageDeep, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: SyColors.sageDeep)),
-      ],
-    );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 8,
+        height: 8,
+        decoration: const BoxDecoration(
+          color: SyColors.sageDeep,
+          shape: BoxShape.circle,
+        ),
+      ),
+      const SizedBox(width: 6),
+      Text(
+        label,
+        style: const TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: SyColors.sageDeep,
+        ),
+      ),
+    ],
+  );
 }
 
 // ── Drill promo (spec 01 §5.4) ─────────────────────────────────────────────
@@ -371,34 +450,60 @@ class _DrillPromo extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: SyColors.darkGreen2, borderRadius: BorderRadius.circular(20)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Run the 30-second drill', style: TextStyle(fontFamily: SyType.serif, fontSize: 17, color: Colors.white)),
-            const SizedBox(height: 4),
-            const Text(
-              "Stop, Separate, Settle, Talk — practiced in daylight so it's muscle "
-              'memory at midnight.',
-              style: TextStyle(fontFamily: SyType.sans, fontSize: 12.5, color: SyColors.mutedLight, height: 1.5),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: SyColors.darkGreen2,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Run the 30-second drill',
+            style: TextStyle(
+              fontFamily: SyType.serif,
+              fontSize: 17,
+              color: Colors.white,
             ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                child: const Text('Start drill', style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w700, color: SyColors.darkGreen2)),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            "Stop, Separate, Settle, Talk — practiced in daylight so it's muscle "
+            'memory at midnight.',
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 12.5,
+              color: SyColors.mutedLight,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Text(
+                'Start drill',
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: SyColors.darkGreen2,
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }
 
 // ── Grouped-row primitives ─────────────────────────────────────────────────
@@ -407,8 +512,10 @@ class _Divider extends StatelessWidget {
   const _Divider();
 
   @override
-  Widget build(final BuildContext context) =>
-      const Padding(padding: EdgeInsets.only(left: 50), child: Divider(height: 1));
+  Widget build(final BuildContext context) => const Padding(
+    padding: EdgeInsets.only(left: 50),
+    child: Divider(height: 1),
+  );
 }
 
 class _Row extends StatelessWidget {
@@ -430,26 +537,29 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, size: 21, color: SyColors.sage, fill: iconFill ? 1 : 0),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: _title(14.5)),
-                  Text(sub, style: SyType.caption.copyWith(color: SyColors.muted)),
-                ],
-              ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Row(
+        children: [
+          Icon(icon, size: 21, color: SyColors.sage, fill: iconFill ? 1 : 0),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: _title(14.5)),
+                Text(
+                  sub,
+                  style: SyType.caption.copyWith(color: SyColors.muted),
+                ),
+              ],
             ),
-            if (trailing != null) trailing! else if (onTap != null) _chevron,
-          ],
-        ),
+          ),
+          if (trailing != null) trailing! else if (onTap != null) _chevron,
+        ],
       ),
-    );
+    ),
+  );
 }

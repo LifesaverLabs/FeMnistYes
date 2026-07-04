@@ -7,7 +7,8 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 /// Full-width primary button: sage fill, white 700 text, radius 15–16.
 class SyPrimaryButton extends StatelessWidget {
   const SyPrimaryButton({
-    required this.label, super.key,
+    required this.label,
+    super.key,
     this.onTap,
     this.background = SyColors.sage,
     this.foreground = Colors.white,
@@ -61,7 +62,8 @@ class SyPrimaryButton extends StatelessWidget {
 /// Secondary button: sage text on sage tint.
 class SySecondaryButton extends StatelessWidget {
   const SySecondaryButton({
-    required this.label, super.key,
+    required this.label,
+    super.key,
     this.onTap,
     this.foreground = SyColors.sage,
     this.background = SyColors.sageTint,
@@ -78,33 +80,34 @@ class SySecondaryButton extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: double.infinity,
-        padding: padding,
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(radius),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Albert Sans',
-            fontSize: 14.5,
-            fontWeight: FontWeight.w700,
-            color: foreground,
-          ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Albert Sans',
+          fontSize: 14.5,
+          fontWeight: FontWeight.w700,
+          color: foreground,
         ),
       ),
-    );
+    ),
+  );
 }
 
 /// Small pill button ("Pair", "Continue", "Start" accessories).
 class SyPillButton extends StatelessWidget {
   const SyPillButton({
-    required this.label, super.key,
+    required this.label,
+    super.key,
     this.onTap,
     this.background = SyColors.sage,
     this.foreground = Colors.white,
@@ -117,31 +120,32 @@ class SyPillButton extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Albert Sans',
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: foreground,
-          ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Albert Sans',
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: foreground,
         ),
       ),
-    );
+    ),
+  );
 }
 
 /// Plain sage text link button.
 class SyTextButton extends StatelessWidget {
   const SyTextButton({
-    required this.label, super.key,
+    required this.label,
+    super.key,
     this.onTap,
     this.color = SyColors.sage,
     this.fontSize = 13,
@@ -156,21 +160,21 @@ class SyTextButton extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: double.infinity,
-        padding: padding,
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Albert Sans',
-            fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-            color: color,
-          ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      width: double.infinity,
+      padding: padding,
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Albert Sans',
+          fontSize: fontSize,
+          fontWeight: FontWeight.w600,
+          color: color,
         ),
       ),
-    );
+    ),
+  );
 }

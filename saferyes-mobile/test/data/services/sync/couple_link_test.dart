@@ -81,73 +81,78 @@ Future<void> pump([final int turns = 8]) async {
 }
 
 void main() {
-  test('a live link + a safeword seals a clip into the store (full wiring)', () async {
-    final now = DateTime.utc(2026, 7, 4);
-    final db = AppDatabase(NativeDatabase.memory());
-    final auth = RecordingAuthorization(
-      RecordingConsentRepository(SettingsStore(db)),
-    );
-    await auth.acceptTerms(termsVersion: 'v1', now: now);
-    await auth.recordPartnerConsent(
-      'link-1',
-      const RecordingConsent(accepted: true, termsVersion: 'v1'),
-    );
+  test(
+    'a live link + a safeword seals a clip into the store (full wiring)',
+    () async {
+      final now = DateTime.utc(2026, 7, 4);
+      final db = AppDatabase(NativeDatabase.memory());
+      final auth = RecordingAuthorization(
+        RecordingConsentRepository(SettingsStore(db)),
+      );
+      await auth.acceptTerms(termsVersion: 'v1', now: now);
+      await auth.recordPartnerConsent(
+        'link-1',
+        const RecordingConsent(accepted: true, termsVersion: 'v1'),
+      );
 
-    final store = InMemoryRecordingStore();
-    final groundRules = GroundRulesCubit();
-    final bond = BondCubit();
-    final session = SessionCubit(
-      clock: FixedClock(now),
-      tickerEnabled: false,
-      listening: SimulatedListeningService(),
-    );
-    var counter = 0;
+      final store = InMemoryRecordingStore();
+      final groundRules = GroundRulesCubit();
+      final bond = BondCubit();
+      final session = SessionCubit(
+        clock: FixedClock(now),
+        tickerEnabled: false,
+        listening: SimulatedListeningService(),
+      );
+      var counter = 0;
 
-    final link = CoupleLink(
-      openTransport: () async => _FakeTransport(),
-      sessionKey: () async => List<int>.generate(32, (final i) => i),
-      groundRules: groundRules,
-      bond: bond,
-      session: session,
-      buildBuffer: _FakeBuffer.new,
-      recordingStore: store,
-      authorization: auth,
-      clipKey: List<int>.generate(32, (final i) => i + 1),
-      linkId: 'link-1',
-      deviceId: 'device-A',
-      newId: () => 'clip${counter++}',
-      clock: FixedClock(now),
-    );
-    addTearDown(() async {
-      await link.disconnect();
-      await groundRules.close();
-      await bond.close();
-      await session.close();
-      await db.close();
-    });
+      final link = CoupleLink(
+        openTransport: () async => _FakeTransport(),
+        sessionKey: () async => List<int>.generate(32, (final i) => i),
+        groundRules: groundRules,
+        bond: bond,
+        session: session,
+        buildBuffer: _FakeBuffer.new,
+        recordingStore: store,
+        authorization: auth,
+        clipKey: List<int>.generate(32, (final i) => i + 1),
+        linkId: 'link-1',
+        deviceId: 'device-A',
+        newId: () => 'clip${counter++}',
+        clock: FixedClock(now),
+      );
+      addTearDown(() async {
+        await link.disconnect();
+        await groundRules.close();
+        await bond.close();
+        await session.close();
+        await db.close();
+      });
 
-    await link.connect();
-    expect(link.isConnected, isTrue);
+      await link.connect();
+      expect(link.isConnected, isTrue);
 
-    // A session + a red safeword seals a clip through the whole composition.
-    // (Start first so the async consent check resolves + the buffer starts,
-    // as it would in the seconds before a real safeword.)
-    session.startQuick();
-    await pump();
-    session.speakRed(Speaker.you);
-    await pump();
+      // A session + a red safeword seals a clip through the whole composition.
+      // (Start first so the async consent check resolves + the buffer starts,
+      // as it would in the seconds before a real safeword.)
+      session.startQuick();
+      await pump();
+      session.speakRed(Speaker.you);
+      await pump();
 
-    final clips = await store.list();
-    expect(clips, hasLength(1));
-    expect(clips.single.linkId, 'link-1');
-    expect(clips.single.trigger, RecordingTrigger.red);
-    // The stored blob is the encrypted PCM (decrypts back with the clip key).
-    final blob = await store.getBlob(clips.single.cipherRef);
-    expect(
-      await ClipCipher(List<int>.generate(32, (final i) => i + 1)).decrypt(blob!),
-      Uint8List.fromList(List<int>.generate(32, (final i) => i)),
-    );
-  });
+      final clips = await store.list();
+      expect(clips, hasLength(1));
+      expect(clips.single.linkId, 'link-1');
+      expect(clips.single.trigger, RecordingTrigger.red);
+      // The stored blob is the encrypted PCM (decrypts back with the clip key).
+      final blob = await store.getBlob(clips.single.cipherRef);
+      expect(
+        await ClipCipher(
+          List<int>.generate(32, (final i) => i + 1),
+        ).decrypt(blob!),
+        Uint8List.fromList(List<int>.generate(32, (final i) => i)),
+      );
+    },
+  );
 
   test('an inbound partner clip is persisted + ledgered on this phone '
       '(equal ownership)', () async {
@@ -230,8 +235,9 @@ void main() {
       cipherRef: 'clip_partner-clip-1',
       authorDeviceId: 'device-B',
     );
-    final encryptedBytes =
-        Uint8List.fromList(List<int>.generate(120, (final i) => (i * 3) % 256));
+    final encryptedBytes = Uint8List.fromList(
+      List<int>.generate(120, (final i) => (i * 3) % 256),
+    );
     await partnerReplicator.replicate(partnerClip, encryptedBytes);
     await pump();
 

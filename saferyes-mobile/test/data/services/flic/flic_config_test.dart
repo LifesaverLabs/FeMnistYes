@@ -24,20 +24,25 @@ void main() {
     await db.close();
   });
 
-  test('persists my + partner buttons; allButtons is the union by uuid', () async {
-    await repo.addMyButton(const FlicButtonRef(uuid: 'A', label: 'Our bed'));
-    await repo.addMyButton(const FlicButtonRef(uuid: 'A')); // dup ignored
-    await repo.setPartnerButtons(<FlicButtonRef>[
-      const FlicButtonRef(uuid: 'B', label: 'Cabin'),
-    ]);
+  test(
+    'persists my + partner buttons; allButtons is the union by uuid',
+    () async {
+      await repo.addMyButton(const FlicButtonRef(uuid: 'A', label: 'Our bed'));
+      await repo.addMyButton(const FlicButtonRef(uuid: 'A')); // dup ignored
+      await repo.setPartnerButtons(<FlicButtonRef>[
+        const FlicButtonRef(uuid: 'B', label: 'Cabin'),
+      ]);
 
-    expect((await repo.myButtons()).map((final b) => b.uuid), <String>['A']);
-    expect((await repo.partnerButtons()).map((final b) => b.uuid), <String>['B']);
-    expect(
-      (await repo.allButtons()).map((final b) => b.uuid).toSet(),
-      <String>{'A', 'B'},
-    );
-  });
+      expect((await repo.myButtons()).map((final b) => b.uuid), <String>['A']);
+      expect((await repo.partnerButtons()).map((final b) => b.uuid), <String>[
+        'B',
+      ]);
+      expect(
+        (await repo.allButtons()).map((final b) => b.uuid).toSet(),
+        <String>{'A', 'B'},
+      );
+    },
+  );
 
   test('survives a fresh repository instance (persisted)', () async {
     await repo.addMyButton(const FlicButtonRef(uuid: 'A', label: 'Our bed'));
@@ -46,7 +51,7 @@ void main() {
     await reopened.dispose();
   });
 
-  test('sync handler applies a partner\'s inbound buttons', () async {
+  test("sync handler applies a partner's inbound buttons", () async {
     final FlicSyncHandler handler = FlicSyncHandler(repo);
     handler.applyRemote(<String, Object?>{
       'buttons': <Object?>[

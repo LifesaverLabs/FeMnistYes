@@ -74,7 +74,8 @@ void main() {
     blocTest<StiCubit, StiState>(
       'mineNext is still blocked with only last-tested answered',
       build: build,
-      seed: () => const StiState(step: StiStep.mine, lastTested: LastTested.year),
+      seed: () =>
+          const StiState(step: StiStep.mine, lastTested: LastTested.year),
       act: (final cubit) => cubit.mineNext(),
       expect: () => const <StiState>[],
     );
@@ -414,30 +415,33 @@ void main() {
       expect(s.verifiedSummary, 'All 8 panels verified · Apr 18');
     });
 
-    test('panel rows carry the raw per-panel result (display resolved in UI)', () {
-      const entry = PanelEntry(
-        source: 'Apple Health',
-        date: 'Apr 18',
-        kind: PanelSourceKind.records,
-      );
-      const doc = PanelEntry(
-        source: 'IMG_4821_lab.jpg',
-        date: 'Apr 18',
-        kind: PanelSourceKind.document,
-      );
-      const s = StiState(panels: {StiPanel.hiv: entry, StiPanel.hepb: doc});
-      final rows = s.panelRows;
-      final hiv = rows.firstWhere((final r) => r.panel == StiPanel.hiv);
-      expect(hiv.ok, isTrue);
-      expect(hiv.entry, entry);
-      final hepb = rows.firstWhere((final r) => r.panel == StiPanel.hepb);
-      expect(hepb.ok, isTrue);
-      expect(hepb.entry, doc);
-      final hsv = rows.firstWhere((final r) => r.panel == StiPanel.hsv);
-      expect(hsv.ok, isFalse);
-      expect(hsv.entry, isNull);
-      expect(hsv.label, 'Herpes (HSV)');
-    });
+    test(
+      'panel rows carry the raw per-panel result (display resolved in UI)',
+      () {
+        const entry = PanelEntry(
+          source: 'Apple Health',
+          date: 'Apr 18',
+          kind: PanelSourceKind.records,
+        );
+        const doc = PanelEntry(
+          source: 'IMG_4821_lab.jpg',
+          date: 'Apr 18',
+          kind: PanelSourceKind.document,
+        );
+        const s = StiState(panels: {StiPanel.hiv: entry, StiPanel.hepb: doc});
+        final rows = s.panelRows;
+        final hiv = rows.firstWhere((final r) => r.panel == StiPanel.hiv);
+        expect(hiv.ok, isTrue);
+        expect(hiv.entry, entry);
+        final hepb = rows.firstWhere((final r) => r.panel == StiPanel.hepb);
+        expect(hepb.ok, isTrue);
+        expect(hepb.entry, doc);
+        final hsv = rows.firstWhere((final r) => r.panel == StiPanel.hsv);
+        expect(hsv.ok, isFalse);
+        expect(hsv.entry, isNull);
+        expect(hsv.label, 'Herpes (HSV)');
+      },
+    );
 
     blocTest<StiCubit, StiState>(
       'usePanel and selfReport return to the mine step',

@@ -3,11 +3,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
-
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// Real [SessionForegroundService] for device builds.
 ///
@@ -30,8 +29,9 @@ class PlatformSessionForegroundService implements SessionForegroundService {
   }) : _notifications = notifications ?? FlutterLocalNotificationsPlugin(),
        _binding = binding ?? WidgetsBinding.instance;
 
-  static const MethodChannel _channel =
-      MethodChannel('app.saferyes/session_service');
+  static const MethodChannel _channel = MethodChannel(
+    'app.saferyes/session_service',
+  );
   static const String _androidChannelId = 'saferyes_safeword_alerts';
   static const int _alertNotificationId = 7001;
 
@@ -41,7 +41,7 @@ class PlatformSessionForegroundService implements SessionForegroundService {
 
   @override
   Future<void> start() async {
-    await _guard(() => WakelockPlus.enable());
+    await _guard(WakelockPlus.enable);
     final AppLocalizations l10n = await _localizations();
     // The Android foreground-service notification is localised by passing the
     // resolved strings down to the native service (a background service has no
@@ -57,7 +57,7 @@ class PlatformSessionForegroundService implements SessionForegroundService {
   @override
   Future<void> stop() async {
     await _invoke('stop');
-    await _guard(() => WakelockPlus.disable());
+    await _guard(WakelockPlus.disable);
   }
 
   @override
@@ -78,7 +78,7 @@ class PlatformSessionForegroundService implements SessionForegroundService {
         id: _alertNotificationId,
         title: red ? l10n.sessionAlertRedTitle : l10n.sessionAlertYellowTitle,
         body: l10n.sessionAlertBody,
-        notificationDetails: NotificationDetails(
+        notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             _androidChannelId,
             'Safeword alerts',
@@ -88,9 +88,8 @@ class PlatformSessionForegroundService implements SessionForegroundService {
             priority: Priority.max,
             category: AndroidNotificationCategory.alarm,
             fullScreenIntent: true,
-            autoCancel: true,
           ),
-          iOS: const DarwinNotificationDetails(
+          iOS: DarwinNotificationDetails(
             presentAlert: true,
             presentSound: true,
             presentBanner: true,
@@ -109,10 +108,7 @@ class PlatformSessionForegroundService implements SessionForegroundService {
       () => _notifications.initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: true,
-            requestSoundPermission: true,
-          ),
+          iOS: DarwinInitializationSettings(),
         ),
       ),
     );

@@ -55,7 +55,10 @@ void main() {
     await tester.pumpWidget(h.build());
 
     await h.tapEvent(tester, 'Yellow'); // You (first row)
-    expect(find.text('Yellow heard — slowing down, checking in'), findsOneWidget);
+    expect(
+      find.text('Yellow heard — slowing down, checking in'),
+      findsOneWidget,
+    );
     expect(h.session.state.cautionActive, isTrue);
     expect(h.session.state.gradeIndex, 0); // A(2) → B(0), yellow costs 2
 

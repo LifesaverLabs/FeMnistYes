@@ -37,27 +37,30 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('durable settings persist across cubit instances via the store', () async {
-    final SessionCubit first = newCubit(store: store);
-    await _settle();
-    first
-      ..togglePractice() // false → true
-      ..toggleSafetyTimer() // false → true
-      ..pickDuration(180); // 120 → 180
-    await _settle();
+  test(
+    'durable settings persist across cubit instances via the store',
+    () async {
+      final SessionCubit first = newCubit(store: store);
+      await _settle();
+      first
+        ..togglePractice() // false → true
+        ..toggleSafetyTimer() // false → true
+        ..pickDuration(180); // 120 → 180
+      await _settle();
 
-    // Persisted to the store.
-    expect(await store.getBool('session.practice'), isTrue);
-    expect(await store.getBool('session.safetyTimerEnabled'), isTrue);
-    expect(await store.getInt('session.safetyTimerDurationMinutes'), 180);
+      // Persisted to the store.
+      expect(await store.getBool('session.practice'), isTrue);
+      expect(await store.getBool('session.safetyTimerEnabled'), isTrue);
+      expect(await store.getInt('session.safetyTimerDurationMinutes'), 180);
 
-    // A fresh cubit hydrates from the store.
-    final SessionCubit second = newCubit(store: store);
-    await _settle();
-    expect(second.state.practice, isTrue);
-    expect(second.state.safetyTimerEnabled, isTrue);
-    expect(second.state.safetyTimerDurationMinutes, 180);
-  });
+      // A fresh cubit hydrates from the store.
+      final SessionCubit second = newCubit(store: store);
+      await _settle();
+      expect(second.state.practice, isTrue);
+      expect(second.state.safetyTimerEnabled, isTrue);
+      expect(second.state.safetyTimerDurationMinutes, 180);
+    },
+  );
 
   test('transient/in-session state is never persisted', () async {
     final SessionCubit first = newCubit(store: store);

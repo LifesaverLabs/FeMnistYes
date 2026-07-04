@@ -145,24 +145,21 @@ void main() {
   });
 
   group('manage entries / partner-scoped delete (spec 03 §10)', () {
-    test(
-      'partner rows: current partner current, previous partner past, '
-      'with verbatim subs',
-      () {
-        final rows = build().state.partnerRows;
-        expect(rows, hasLength(2));
-        expect(rows[0].name, kDemoPartnerName);
-        expect(rows[0].current, isTrue);
-        expect(rows[0].deletable, isFalse);
-        expect(rows[0].tag, 'CURRENT');
-        expect(rows[0].sub, '2 entries · linked now');
-        expect(rows[1].name, kDemoPreviousPartnerName);
-        expect(rows[1].current, isFalse);
-        expect(rows[1].deletable, isTrue);
-        expect(rows[1].tag, 'PAST');
-        expect(rows[1].sub, '3 entries · no longer linked');
-      },
-    );
+    test('partner rows: current partner current, previous partner past, '
+        'with verbatim subs', () {
+      final rows = build().state.partnerRows;
+      expect(rows, hasLength(2));
+      expect(rows[0].name, kDemoPartnerName);
+      expect(rows[0].current, isTrue);
+      expect(rows[0].deletable, isFalse);
+      expect(rows[0].tag, 'CURRENT');
+      expect(rows[0].sub, '2 entries · linked now');
+      expect(rows[1].name, kDemoPreviousPartnerName);
+      expect(rows[1].current, isFalse);
+      expect(rows[1].deletable, isTrue);
+      expect(rows[1].tag, 'PAST');
+      expect(rows[1].sub, '3 entries · no longer linked');
+    });
 
     blocTest<JournalCubit, JournalState>(
       'requestDelete opens the confirm sheet with acknowledgement reset',

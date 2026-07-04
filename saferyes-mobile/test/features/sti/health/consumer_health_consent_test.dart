@@ -43,25 +43,34 @@ void main() {
   tearDown(() => db.close());
 
   group('consent version is derived from the disclosed material', () {
-    test('version = SHA-256 of the categories + disclosure (no hardcoded bump)', () {
-      final String canonical = jsonEncode(<String, Object?>{
-        'categories': ConsumerHealthConsentTerms.categories,
-        'disclosure': ConsumerHealthConsentTerms.disclosure,
-      });
-      final String expected =
-          'chc-${sha256.convert(utf8.encode(canonical)).toString().substring(0, 16)}';
-      expect(ConsumerHealthConsentTerms.version, expected);
-      expect(kConsumerHealthConsentVersion, expected);
-      // Deterministic + stable across calls.
-      expect(ConsumerHealthConsentTerms.version, ConsumerHealthConsentTerms.version);
-    });
+    test(
+      'version = SHA-256 of the categories + disclosure (no hardcoded bump)',
+      () {
+        final String canonical = jsonEncode(<String, Object?>{
+          'categories': ConsumerHealthConsentTerms.categories,
+          'disclosure': ConsumerHealthConsentTerms.disclosure,
+        });
+        final String expected =
+            'chc-${sha256.convert(utf8.encode(canonical)).toString().substring(0, 16)}';
+        expect(ConsumerHealthConsentTerms.version, expected);
+        expect(kConsumerHealthConsentVersion, expected);
+        // Deterministic + stable across calls.
+        expect(
+          ConsumerHealthConsentTerms.version,
+          ConsumerHealthConsentTerms.version,
+        );
+      },
+    );
 
-    test('categories track the panel model (adding a panel would re-version)', () {
-      expect(
-        ConsumerHealthConsentTerms.categories,
-        StiPanel.values.map((final StiPanel p) => p.label).toList(),
-      );
-    });
+    test(
+      'categories track the panel model (adding a panel would re-version)',
+      () {
+        expect(
+          ConsumerHealthConsentTerms.categories,
+          StiPanel.values.map((final StiPanel p) => p.label).toList(),
+        );
+      },
+    );
   });
 
   group('ConsumerHealthConsentRepository', () {
@@ -75,18 +84,21 @@ void main() {
       expect(c.isCurrent, isTrue);
     });
 
-    test('collect and share consent are separate and distinct (MHMDA)', () async {
-      await repo.grantCollect();
-      expect((await repo.collectConsent()).isCurrent, isTrue);
-      // Granting collect does NOT grant share.
-      expect((await repo.shareConsent()).isCurrent, isFalse);
-      await repo.grantShare();
-      expect((await repo.shareConsent()).isCurrent, isTrue);
-      // Withdrawing share leaves collect intact.
-      await repo.withdrawShare();
-      expect((await repo.shareConsent()).granted, isFalse);
-      expect((await repo.collectConsent()).isCurrent, isTrue);
-    });
+    test(
+      'collect and share consent are separate and distinct (MHMDA)',
+      () async {
+        await repo.grantCollect();
+        expect((await repo.collectConsent()).isCurrent, isTrue);
+        // Granting collect does NOT grant share.
+        expect((await repo.shareConsent()).isCurrent, isFalse);
+        await repo.grantShare();
+        expect((await repo.shareConsent()).isCurrent, isTrue);
+        // Withdrawing share leaves collect intact.
+        await repo.withdrawShare();
+        expect((await repo.shareConsent()).granted, isFalse);
+        expect((await repo.collectConsent()).isCurrent, isTrue);
+      },
+    );
 
     test('withdraw revokes consent', () async {
       await repo.grantCollect();
@@ -95,12 +107,15 @@ void main() {
       expect((await repo.collectConsent()).isCurrent, isFalse);
     });
 
-    test('a stale/older consent version is not current (forces re-consent)', () async {
-      await store.setBool('health.consent.collect.granted', value: true);
-      await store.setString('health.consent.collect.version', '2020-01-01');
-      expect((await repo.collectConsent()).granted, isTrue);
-      expect((await repo.collectConsent()).isCurrent, isFalse);
-    });
+    test(
+      'a stale/older consent version is not current (forces re-consent)',
+      () async {
+        await store.setBool('health.consent.collect.granted', value: true);
+        await store.setString('health.consent.collect.version', '2020-01-01');
+        expect((await repo.collectConsent()).granted, isTrue);
+        expect((await repo.collectConsent()).isCurrent, isFalse);
+      },
+    );
   });
 
   group('StiCubit health-records read is gated on collect consent', () {
@@ -122,7 +137,11 @@ void main() {
       cubit.openVerify();
       await cubit.connectHealthRecords();
       expect(cubit.state.needsHealthConsent, isTrue);
-      expect(cubit.state.panels, isEmpty, reason: 'no records read without consent');
+      expect(
+        cubit.state.panels,
+        isEmpty,
+        reason: 'no records read without consent',
+      );
       await cubit.close();
     });
 
@@ -147,41 +166,44 @@ void main() {
       await cubit.close();
     });
 
-    test('consent, read, and deletion are recorded in the audit ledger', () async {
-      final InMemoryLedgerStore ledgerStore = InMemoryLedgerStore();
-      final AuditLedger ledger = AuditLedger(store: ledgerStore);
-      final StiCubit cubit = StiCubit(
-        healthConsent: repo,
-        ledger: ledger,
-        health: _FakeHealth(<StiTestResult>[
-          StiTestResult(
-            panel: StiPanel.hiv,
-            effectiveDate: now,
-            interpretation: StiResultInterpretation.negative,
-            loincCode: '56888-1',
-            source: 'Quest',
-          ),
-        ]),
-      );
-      cubit.openVerify();
-      await cubit.grantHealthCollectConsent();
-      await cubit.withdrawHealthConsent();
-      // Flush the fire-and-forget ledger writes.
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    test(
+      'consent, read, and deletion are recorded in the audit ledger',
+      () async {
+        final InMemoryLedgerStore ledgerStore = InMemoryLedgerStore();
+        final AuditLedger ledger = AuditLedger(store: ledgerStore);
+        final StiCubit cubit = StiCubit(
+          healthConsent: repo,
+          ledger: ledger,
+          health: _FakeHealth(<StiTestResult>[
+            StiTestResult(
+              panel: StiPanel.hiv,
+              effectiveDate: now,
+              interpretation: StiResultInterpretation.negative,
+              loincCode: '56888-1',
+              source: 'Quest',
+            ),
+          ]),
+        );
+        cubit.openVerify();
+        await cubit.grantHealthCollectConsent();
+        await cubit.withdrawHealthConsent();
+        // Flush the fire-and-forget ledger writes.
+        await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      final List<AuditEventType> types = (await ledgerStore.all())
-          .map((final AuditRecord r) => r.type)
-          .toList();
-      expect(
-        types,
-        containsAll(<AuditEventType>[
-          AuditEventType.healthDataConsentGranted,
-          AuditEventType.healthDataRead,
-          AuditEventType.healthDataConsentWithdrawn,
-          AuditEventType.healthDataDeleted,
-        ]),
-      );
-      await cubit.close();
-    });
+        final List<AuditEventType> types = (await ledgerStore.all())
+            .map((final AuditRecord r) => r.type)
+            .toList();
+        expect(
+          types,
+          containsAll(<AuditEventType>[
+            AuditEventType.healthDataConsentGranted,
+            AuditEventType.healthDataRead,
+            AuditEventType.healthDataConsentWithdrawn,
+            AuditEventType.healthDataDeleted,
+          ]),
+        );
+        await cubit.close();
+      },
+    );
   });
 }

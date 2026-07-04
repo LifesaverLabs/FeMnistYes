@@ -15,7 +15,6 @@ import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 
 class _FakeTransport implements SyncTransport {
-
   _FakeTransport() {
     scheduleMicrotask(() => _conn.add(true));
   }
@@ -31,7 +30,8 @@ class _FakeTransport implements SyncTransport {
   @override
   bool get isConnected => true;
   @override
-  Future<void> send(final SealedMessage message) async => sent.add(message.bytes);
+  Future<void> send(final SealedMessage message) async =>
+      sent.add(message.bytes);
 
   void deliver(final Uint8List bytes) => _inbound.add(bytes);
   Future<void> dispose() async {

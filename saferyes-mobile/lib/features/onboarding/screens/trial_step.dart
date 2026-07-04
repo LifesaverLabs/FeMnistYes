@@ -33,7 +33,12 @@ class TrialStep extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Symbols.verified_user, size: 32, color: SyColors.sage, fill: 1),
+                child: const Icon(
+                  Symbols.verified_user,
+                  size: 32,
+                  color: SyColors.sage,
+                  fill: 1,
+                ),
               ),
               const SizedBox(height: 9),
               ObTitle(l10n.kTrialTitle, size: 27, align: TextAlign.center),
@@ -58,7 +63,7 @@ class TrialStep extends StatelessWidget {
             children: [
               _BenefitRow(text: 'Full Safer Yes for both of you'),
               SizedBox(height: 12),
-              _BenefitRow(text: 'Free for 7 days, then \$18 / year (\$3 / mo)'),
+              _BenefitRow(text: r'Free for 7 days, then $18 / year ($3 / mo)'),
               SizedBox(height: 12),
               _BenefitRow(text: 'Cancel anytime before Jul 9 — no charge'),
             ],
@@ -71,7 +76,10 @@ class TrialStep extends StatelessWidget {
     );
   }
 
-  List<Widget> _branch(final OnboardingCubit cubit, final AppLocalizations l10n) {
+  List<Widget> _branch(
+    final OnboardingCubit cubit,
+    final AppLocalizations l10n,
+  ) {
     if (cubit.trialPlanSecondary) {
       return [
         _PlanCard(icon: Symbols.favorite, text: l10n.kTrialSecondaryCard),
@@ -177,7 +185,12 @@ class _BenefitRow extends StatelessWidget {
   Widget build(final BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Icon(Symbols.check_circle, size: 20, color: SyColors.sageDeep, fill: 1),
+      const Icon(
+        Symbols.check_circle,
+        size: 20,
+        color: SyColors.sageDeep,
+        fill: 1,
+      ),
       const SizedBox(width: 11),
       Expanded(
         child: Text(
@@ -250,7 +263,12 @@ class DoneStep extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: const Icon(Symbols.check_circle, size: 42, color: SyColors.sageDeep, fill: 1),
+          child: const Icon(
+            Symbols.check_circle,
+            size: 42,
+            color: SyColors.sageDeep,
+            fill: 1,
+          ),
         ),
         const SizedBox(height: 16),
         ObTitle(l10n.kDoneTitle, size: 30, align: TextAlign.center),
@@ -274,7 +292,12 @@ class DoneStep extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Symbols.verified_user, size: 20, color: SyColors.sage, fill: 1),
+              const Icon(
+                Symbols.verified_user,
+                size: 20,
+                color: SyColors.sage,
+                fill: 1,
+              ),
               const SizedBox(width: 9),
               Expanded(
                 child: Text(

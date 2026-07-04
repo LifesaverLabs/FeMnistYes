@@ -11,7 +11,9 @@ import 'package:saferyes/features/journal/screens/journal_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
-  final JournalCubit cubit = JournalCubit(clock: FixedClock(DateTime(2026, 7, 2)));
+  final JournalCubit cubit = JournalCubit(
+    clock: FixedClock(DateTime(2026, 7, 2)),
+  );
   final ClipCubit clip = ClipCubit();
 
   Widget build() => MultiBlocProvider(
@@ -63,6 +65,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // The entry detail hosts the private-note affordance.
-    expect(find.text('Add a private note — only you ever see it'), findsOneWidget);
+    expect(
+      find.text('Add a private note — only you ever see it'),
+      findsOneWidget,
+    );
   });
 }

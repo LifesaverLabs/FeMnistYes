@@ -44,16 +44,24 @@ class SessionScreen extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: state.stopped ? const Color(0xFF3A2422) : SyColors.darkGreen,
+        backgroundColor: state.stopped
+            ? const Color(0xFF3A2422)
+            : SyColors.darkGreen,
         body: Stack(
           children: [
             SafeArea(
               child: state.stopped
-                  ? _RedStop(onEnd: () => _end(context), onSos: () => _sos(context))
+                  ? _RedStop(
+                      onEnd: () => _end(context),
+                      onSos: () => _sos(context),
+                    )
                   : _Live(state: state, onEnd: () => _end(context)),
             ),
             Positioned.fill(
-              child: FlashOverlay(color: _flashColor(state.flash), trigger: state.flashCount),
+              child: FlashOverlay(
+                color: _flashColor(state.flash),
+                trigger: state.flashCount,
+              ),
             ),
           ],
         ),
@@ -86,11 +94,19 @@ class _Live extends StatelessWidget {
           const SizedBox(height: 13),
           const Text(
             'Listening for your safewords',
-            style: TextStyle(fontFamily: SyType.serif, fontSize: 22, color: Colors.white),
+            style: TextStyle(
+              fontFamily: SyType.serif,
+              fontSize: 22,
+              color: Colors.white,
+            ),
           ),
           Text(
             state.sessionKind,
-            style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: Color(0xFF8B948A)),
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 12,
+              color: Color(0xFF8B948A),
+            ),
           ),
           const SizedBox(height: 13),
           Row(
@@ -102,7 +118,10 @@ class _Live extends StatelessWidget {
                 onTap: cubit.cycleConnectivity,
               ),
               const SizedBox(width: 8),
-              _Chip(label: _batteryText(state.batteryState), onTap: cubit.cycleBattery),
+              _Chip(
+                label: _batteryText(state.batteryState),
+                onTap: cubit.cycleBattery,
+              ),
             ],
           ),
           const SizedBox(height: 13),
@@ -117,7 +136,11 @@ class _Live extends StatelessWidget {
               'Only the person who called yellow can lift it.',
               key: ValueKey('blockedNote'),
               textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: SyType.sans, fontSize: 12, color: Color(0xFFE8CE9A)),
+              style: TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 12,
+                color: Color(0xFFE8CE9A),
+              ),
             ),
           ],
           const SizedBox(height: 20),
@@ -127,7 +150,12 @@ class _Live extends StatelessWidget {
             onPressed: onEnd,
             child: const Text(
               'End session',
-              style: TextStyle(fontFamily: SyType.sans, fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFFCBD4C9)),
+              style: TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFCBD4C9),
+              ),
             ),
           ),
         ],
@@ -159,18 +187,29 @@ class _PulseOrb extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Container(
-      width: 110,
-      height: 110,
-      decoration: const BoxDecoration(color: Color(0x1FFFFFFF), shape: BoxShape.circle),
-      alignment: Alignment.center,
-      child: Container(
-        width: 72,
-        height: 72,
-        decoration: const BoxDecoration(color: Color(0x29FFFFFF), shape: BoxShape.circle),
-        alignment: Alignment.center,
-        child: const Icon(Symbols.graphic_eq, size: 32, color: Colors.white, fill: 1),
+    width: 110,
+    height: 110,
+    decoration: const BoxDecoration(
+      color: Color(0x1FFFFFFF),
+      shape: BoxShape.circle,
+    ),
+    alignment: Alignment.center,
+    child: Container(
+      width: 72,
+      height: 72,
+      decoration: const BoxDecoration(
+        color: Color(0x29FFFFFF),
+        shape: BoxShape.circle,
       ),
-    );
+      alignment: Alignment.center,
+      child: const Icon(
+        Symbols.graphic_eq,
+        size: 32,
+        color: Colors.white,
+        fill: 1,
+      ),
+    ),
+  );
 }
 
 class _Chip extends StatelessWidget {
@@ -182,27 +221,41 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: const Color(0x12FFFFFF),
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0x24FFFFFF)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (dotColor != null) ...[
-              Container(width: 7, height: 7, decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle)),
-              const SizedBox(width: 6),
-            ],
-            Text(label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 11.5, color: Color(0xFFCBD4C9))),
-          ],
-        ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0x12FFFFFF),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0x24FFFFFF)),
       ),
-    );
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dotColor != null) ...[
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 11.5,
+              color: Color(0xFFCBD4C9),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _ScoreCard extends StatelessWidget {
@@ -231,7 +284,11 @@ class _ScoreCard extends StatelessWidget {
               Text('SESSION SCORE · LIVE', style: SyType.overline(size: 11)),
               Text(
                 state.gradeLabel,
-                style: TextStyle(fontFamily: SyType.serif, fontSize: 28, color: gradeCol),
+                style: TextStyle(
+                  fontFamily: SyType.serif,
+                  fontSize: 28,
+                  color: gradeCol,
+                ),
               ),
             ],
           ),
@@ -248,7 +305,12 @@ class _ScoreCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             gradeNote(gradeIndex: gi, caution: state.cautionActive),
-            style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: SyColors.mutedLight, height: 1.45),
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 12,
+              color: SyColors.mutedLight,
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -274,7 +336,12 @@ class _CautionNote extends StatelessWidget {
       ),
       child: Text(
         '$who called a yellow — slowing down. Only $who can lift it.',
-        style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, color: Color(0xFFF0DDB0), height: 1.45),
+        style: const TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 12.5,
+          color: Color(0xFFF0DDB0),
+          height: 1.45,
+        ),
       ),
     );
   }
@@ -287,35 +354,64 @@ class _DemoControls extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Column(
-      children: [
-        Text('DEMO CONTROLS · STANDS IN FOR LISTENING', style: SyType.overline(size: 10)),
-        const SizedBox(height: 10),
-        for (final speaker in Speaker.values)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 64,
-                  child: Text(
-                    speaker == Speaker.you ? 'You' : People.partner.name,
-                    style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, color: Color(0xFFCBD4C9)),
+    children: [
+      Text(
+        'DEMO CONTROLS · STANDS IN FOR LISTENING',
+        style: SyType.overline(size: 10),
+      ),
+      const SizedBox(height: 10),
+      for (final speaker in Speaker.values)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 64,
+                child: Text(
+                  speaker == Speaker.you ? 'You' : People.partner.name,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 12.5,
+                    color: Color(0xFFCBD4C9),
                   ),
                 ),
-                Expanded(child: _EventButton(label: 'Yes, yes', color: SyColors.sageDeep, onTap: () => cubit.speakGo(speaker))),
-                const SizedBox(width: 6),
-                Expanded(child: _EventButton(label: 'Yellow', color: const Color(0xFFC1902F), onTap: () => cubit.speakYellow(speaker))),
-                const SizedBox(width: 6),
-                Expanded(child: _EventButton(label: 'Red', color: SyColors.red, onTap: () => cubit.speakRed(speaker))),
-              ],
-            ),
+              ),
+              Expanded(
+                child: _EventButton(
+                  label: 'Yes, yes',
+                  color: SyColors.sageDeep,
+                  onTap: () => cubit.speakGo(speaker),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _EventButton(
+                  label: 'Yellow',
+                  color: const Color(0xFFC1902F),
+                  onTap: () => cubit.speakYellow(speaker),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _EventButton(
+                  label: 'Red',
+                  color: SyColors.red,
+                  onTap: () => cubit.speakRed(speaker),
+                ),
+              ),
+            ],
           ),
-      ],
-    );
+        ),
+    ],
+  );
 }
 
 class _EventButton extends StatelessWidget {
-  const _EventButton({required this.label, required this.color, required this.onTap});
+  const _EventButton({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   final String label;
   final Color color;
@@ -323,15 +419,26 @@ class _EventButton extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(11)),
-        child: Text(label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(11),
       ),
-    );
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+    ),
+  );
 }
 
 // ── Red stop screen (spec 02 §2) ───────────────────────────────────────────
@@ -344,46 +451,68 @@ class _RedStop extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 76,
-            height: 76,
-            decoration: const BoxDecoration(color: Color(0x33BE5747), shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: const Icon(Symbols.pan_tool, size: 34, color: Color(0xFFE89A8B), fill: 1),
+    padding: const EdgeInsets.symmetric(horizontal: 30),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 76,
+          height: 76,
+          decoration: const BoxDecoration(
+            color: Color(0x33BE5747),
+            shape: BoxShape.circle,
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'Everything stopped',
-            style: TextStyle(fontFamily: SyType.serif, fontSize: 26, color: Colors.white),
+          alignment: Alignment.center,
+          child: const Icon(
+            Symbols.pan_tool,
+            size: 34,
+            color: Color(0xFFE89A8B),
+            fill: 1,
           ),
-          const SizedBox(height: 10),
-          const Text(
-            'Both phones heard the red. Listening has ended. Take the time you '
-            "need — you can get help or close this when you're ready.",
-            textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, color: Color(0xFFC99B93), height: 1.55),
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'Everything stopped',
+          style: TextStyle(
+            fontFamily: SyType.serif,
+            fontSize: 26,
+            color: Colors.white,
           ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: SyColors.red),
-              onPressed: onSos,
-              child: const Text('Get help now — SOS'),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'Both phones heard the red. Listening has ended. Take the time you '
+          "need — you can get help or close this when you're ready.",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 13.5,
+            color: Color(0xFFC99B93),
+            height: 1.55,
+          ),
+        ),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: SyColors.red),
+            onPressed: onSos,
+            child: const Text('Get help now — SOS'),
+          ),
+        ),
+        TextButton(
+          onPressed: onEnd,
+          child: const Text(
+            'Close',
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFFC99B93),
             ),
           ),
-          TextButton(
-            onPressed: onEnd,
-            child: const Text(
-              'Close',
-              style: TextStyle(fontFamily: SyType.sans, fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFFC99B93)),
-            ),
-          ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }

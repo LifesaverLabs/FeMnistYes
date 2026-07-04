@@ -9,15 +9,15 @@ import 'package:saferyes/features/profile/screens/profile_feedback_screen.dart';
 import 'package:saferyes/features/profile/screens/profile_preferences_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
-Widget _host(final ProfileCubit cubit, final Widget child) => BlocProvider<
-    ProfileCubit>.value(
-  value: cubit,
-  child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: child,
-  ),
-);
+Widget _host(final ProfileCubit cubit, final Widget child) =>
+    BlocProvider<ProfileCubit>.value(
+      value: cubit,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: child,
+      ),
+    );
 
 void main() {
   group('feedback screen', () {

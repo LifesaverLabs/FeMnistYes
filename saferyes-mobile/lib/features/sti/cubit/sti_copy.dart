@@ -12,6 +12,8 @@
 /// docs/design_specs/07_state_and_behavior.md §4.6.
 library;
 
+import 'package:saferyes/features/sti/cubit/sti_state.dart' show StiState;
+
 // ── Demo data / simulation constants ────────────────────────────────────────
 
 /// Fixed date used by all imported results in the demo.

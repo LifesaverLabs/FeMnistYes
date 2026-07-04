@@ -60,60 +60,75 @@ class _StartSheet extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFD4D9CE), borderRadius: BorderRadius.circular(2)),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFD4D9CE),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 18),
-            Text('How much check-in tonight?', style: SyType.screenTitle.copyWith(fontSize: 21)),
-            const SizedBox(height: 4),
-            const Text(
-              'Every option listens for your safewords. Depth just adds conversation.',
-              style: TextStyle(fontFamily: SyType.sans, fontSize: 13, color: SyColors.muted),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'How much check-in tonight?',
+            style: SyType.screenTitle.copyWith(fontSize: 21),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Every option listens for your safewords. Depth just adds conversation.',
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13,
+              color: SyColors.muted,
             ),
-            const SizedBox(height: 18),
-            _Option(
-              icon: Symbols.bolt,
-              title: 'Quick start',
-              sub: '10 seconds — listening starts right away',
-              onTap: () => Navigator.of(context).pop(_Depth.quick),
-            ),
-            const SizedBox(height: 10),
-            _Option(
-              icon: Symbols.handshake,
-              title: 'Standard',
-              sub: '2 minutes — signatures, ground rules, safewords',
-              highlighted: true,
-              onTap: () => Navigator.of(context).pop(_Depth.standard),
-            ),
-            const SizedBox(height: 10),
-            _Option(
-              icon: Symbols.spa,
-              title: 'Full check-in',
-              sub: '10 minutes — feelings, health recap, ground rules',
-              onTap: () => Navigator.of(context).pop(_Depth.full),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text(
-                'Cancel',
-                style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.muted),
+          ),
+          const SizedBox(height: 18),
+          _Option(
+            icon: Symbols.bolt,
+            title: 'Quick start',
+            sub: '10 seconds — listening starts right away',
+            onTap: () => Navigator.of(context).pop(_Depth.quick),
+          ),
+          const SizedBox(height: 10),
+          _Option(
+            icon: Symbols.handshake,
+            title: 'Standard',
+            sub: '2 minutes — signatures, ground rules, safewords',
+            highlighted: true,
+            onTap: () => Navigator.of(context).pop(_Depth.standard),
+          ),
+          const SizedBox(height: 10),
+          _Option(
+            icon: Symbols.spa,
+            title: 'Full check-in',
+            sub: '10 minutes — feelings, health recap, ground rules',
+            onTap: () => Navigator.of(context).pop(_Depth.full),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: SyColors.muted,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }
 
 class _Option extends StatelessWidget {
@@ -133,52 +148,80 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: SyColors.card,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: highlighted ? SyColors.sage : SyColors.divider, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: highlighted ? SyColors.sage : SyColors.sageTint,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Icon(icon, size: 22, color: highlighted ? Colors.white : SyColors.sage),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(title, style: const TextStyle(fontFamily: SyType.sans, fontSize: 15, fontWeight: FontWeight.w700, color: SyColors.ink)),
-                      if (highlighted) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(color: SyColors.sage, borderRadius: BorderRadius.circular(8)),
-                          child: Text('RECOMMENDED', style: SyType.overline(size: 10, color: Colors.white)),
-                        ),
-                      ],
-                    ],
-                  ),
-                  Text(sub, style: SyType.caption.copyWith(fontSize: 12.5)),
-                ],
-              ),
-            ),
-            const Icon(Symbols.chevron_right, size: 20, color: SyColors.mutedLight),
-          ],
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: SyColors.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: highlighted ? SyColors.sage : SyColors.divider,
+          width: 1.5,
         ),
       ),
-    );
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: highlighted ? SyColors.sage : SyColors.sageTint,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              size: 22,
+              color: highlighted ? Colors.white : SyColors.sage,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontFamily: SyType.sans,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: SyColors.ink,
+                      ),
+                    ),
+                    if (highlighted) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: SyColors.sage,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'RECOMMENDED',
+                          style: SyType.overline(size: 10, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                Text(sub, style: SyType.caption.copyWith(fontSize: 12.5)),
+              ],
+            ),
+          ),
+          const Icon(
+            Symbols.chevron_right,
+            size: 20,
+            color: SyColors.mutedLight,
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -26,7 +26,8 @@ class ProfileVoiceCheckScreen extends StatelessWidget {
           return switch (state.voiceCheckStep) {
             VoiceCheckStep.test => _TestView(cubit: cubit),
             VoiceCheckStep.result => _ResultView(cubit: cubit),
-            VoiceCheckStep.menu || VoiceCheckStep.none => _MenuView(cubit: cubit),
+            VoiceCheckStep.menu ||
+            VoiceCheckStep.none => _MenuView(cubit: cubit),
           };
         },
       );
@@ -49,14 +50,20 @@ class _MenuView extends StatelessWidget {
         const Text.rich(
           TextSpan(
             children: <InlineSpan>[
-              TextSpan(text: "Your phones know your voices. That's how a "
-                  'safeword counts '),
+              TextSpan(
+                text:
+                    "Your phones know your voices. That's how a "
+                    'safeword counts ',
+              ),
               TextSpan(
                 text: 'no matter who says it',
                 style: TextStyle(fontStyle: FontStyle.italic),
               ),
-              TextSpan(text: ' — and how enthusiasm gets credited to the right '
-                  'person. All on-device.'),
+              TextSpan(
+                text:
+                    ' — and how enthusiasm gets credited to the right '
+                    'person. All on-device.',
+              ),
             ],
           ),
           style: TextStyle(
@@ -114,7 +121,8 @@ class _MenuView extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 TextSpan(
-                  text: 'after a cold, in a new bedroom, or if a drill ever '
+                  text:
+                      'after a cold, in a new bedroom, or if a drill ever '
                       'mishears you. Background noise and echo weaken matching '
                       '— a 20-second check keeps it sharp.',
                 ),
@@ -445,7 +453,12 @@ class _PulseIndicator extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
-      child: const Icon(Symbols.graphic_eq, size: 32, color: Colors.white, fill: 1),
+      child: const Icon(
+        Symbols.graphic_eq,
+        size: 32,
+        color: Colors.white,
+        fill: 1,
+      ),
     ),
   );
 }

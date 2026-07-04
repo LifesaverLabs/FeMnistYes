@@ -26,7 +26,8 @@ class ProfileBystanderScreen extends StatelessWidget {
             BystanderStep.scanning => _ScanningView(cubit: cubit),
             BystanderStep.found => _FoundView(cubit: cubit, state: state),
             BystanderStep.done => _DoneView(cubit: cubit, state: state),
-            BystanderStep.intro || BystanderStep.none => _IntroView(cubit: cubit),
+            BystanderStep.intro ||
+            BystanderStep.none => _IntroView(cubit: cubit),
           };
         },
       );
@@ -114,9 +115,9 @@ class _ScanningView extends StatelessWidget {
     backLabel: 'Cancel',
     onBack: cubit.bystanderOpen,
     title: 'Looking…',
-    children: <Widget>[
-      const SizedBox(height: 8),
-      const Center(
+    children: const <Widget>[
+      SizedBox(height: 8),
+      Center(
         child: SizedBox(
           width: 44,
           height: 44,
@@ -126,7 +127,7 @@ class _ScanningView extends StatelessWidget {
           ),
         ),
       ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.symmetric(horizontal: 8),
         child: Text(
           'Searching over Bluetooth for a button nearby. Give it a press to help '
@@ -399,7 +400,8 @@ class _OrderedView extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
           TextSpan(
-            text: ' in plain packaging. When it lands, come back here and tap '
+            text:
+                ' in plain packaging. When it lands, come back here and tap '
                 'Scan — pairing takes ten seconds. Receipt sent to '
                 'jess@example.com.',
           ),
@@ -482,7 +484,10 @@ class _ButtonGlyph extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF3A463C),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 2),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.15),
+          width: 2,
+        ),
       ),
     ),
   );
@@ -586,7 +591,11 @@ class _GreenPill extends StatelessWidget {
 }
 
 class _TextLink extends StatelessWidget {
-  const _TextLink({required this.label, required this.color, required this.onTap});
+  const _TextLink({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   final String label;
   final Color color;
@@ -713,7 +722,10 @@ class _SuccessView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 15),
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: body),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: body,
+            ),
             const SizedBox(height: 22),
             _GreenPill(label: 'Done', onTap: onDone),
           ],

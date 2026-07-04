@@ -33,7 +33,10 @@ class DatabasePasswordProvider {
     if (existing != null && existing.isNotEmpty) {
       return existing;
     }
-    final List<int> bytes = List<int>.generate(32, (final _) => _random.nextInt(256));
+    final List<int> bytes = List<int>.generate(
+      32,
+      (final _) => _random.nextInt(256),
+    );
     final String passphrase = base64UrlEncode(bytes);
     await _storage.write(key: _storageKey, value: passphrase);
     return passphrase;
@@ -51,8 +54,8 @@ Future<AppDatabase> openEncryptedAppDatabase({
   final DatabasePasswordProvider? passwordProvider,
 }) async {
   const int schemaVersion = 2;
-  final String password =
-      await (passwordProvider ?? DatabasePasswordProvider()).getPassword();
+  final String password = await (passwordProvider ?? DatabasePasswordProvider())
+      .getPassword();
 
   final directory = await getApplicationDocumentsDirectory();
   final String path = p.join(directory.path, 'saferyes.db');

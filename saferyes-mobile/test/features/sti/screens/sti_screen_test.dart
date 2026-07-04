@@ -24,7 +24,10 @@ class _Harness {
       home: Builder(
         builder: (final ctx) => Scaffold(
           body: Center(
-            child: ElevatedButton(onPressed: () => showSti(ctx), child: const Text('open')),
+            child: ElevatedButton(
+              onPressed: () => showSti(ctx),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),
@@ -51,8 +54,9 @@ void main() {
 
     // Mine: gate on both answers.
     expect(find.text('Your status — private for now'), findsOneWidget);
-    FilledButton cont() =>
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+    FilledButton cont() => tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Continue'),
+    );
     expect(cont().onPressed, isNull);
     await h.tap(tester, 'Within a year');
     await h.tap(tester, 'Celibate since');
@@ -70,7 +74,10 @@ void main() {
 
     // Satisfy: gate on both saying yes.
     expect(find.text('Are you each satisfied?'), findsOneWidget);
-    final sealFinder = find.widgetWithText(FilledButton, "You're both satisfied — continue");
+    final sealFinder = find.widgetWithText(
+      FilledButton,
+      "You're both satisfied — continue",
+    );
     expect(tester.widget<FilledButton>(sealFinder).onPressed, isNull);
     await h.tap(tester, "I'm satisfied");
     await h.tap(tester, 'Satisfied');
@@ -83,16 +90,17 @@ void main() {
     expect(find.text('open'), findsOneWidget); // popped back
   });
 
-  testWidgets('reporting partners since the last test shows the retest warning', (
-    final tester,
-  ) async {
-    final h = _Harness();
-    await tester.pumpWidget(h.build());
-    await h.tap(tester, 'open');
-    await h.tap(tester, 'Start — about 10 minutes');
-    await h.tap(tester, "I've had partners");
-    expect(find.textContaining('get tested again'), findsOneWidget);
-  });
+  testWidgets(
+    'reporting partners since the last test shows the retest warning',
+    (final tester) async {
+      final h = _Harness();
+      await tester.pumpWidget(h.build());
+      await h.tap(tester, 'open');
+      await h.tap(tester, 'Start — about 10 minutes');
+      await h.tap(tester, "I've had partners");
+      expect(find.textContaining('get tested again'), findsOneWidget);
+    },
+  );
 
   testWidgets('verify → search health records reaches the verified panel', (
     final tester,
@@ -164,23 +172,24 @@ void main() {
     expect(find.text('No result on file'), findsWidgets);
   });
 
-  testWidgets('mine step surfaces testing help that opens the appointment flow', (
-    final tester,
-  ) async {
-    final h = _Harness();
-    await tester.pumpWidget(h.build());
-    await h.tap(tester, 'open');
-    await h.tap(tester, 'Start — about 10 minutes');
+  testWidgets(
+    'mine step surfaces testing help that opens the appointment flow',
+    (final tester) async {
+      final h = _Harness();
+      await tester.pumpWidget(h.build());
+      await h.tap(tester, 'open');
+      await h.tap(tester, 'Start — about 10 minutes');
 
-    // The "Testing help" affordance lives on the private-status step.
-    expect(find.text('Your status — private for now'), findsOneWidget);
-    expect(find.text('See testing options'), findsOneWidget);
+      // The "Testing help" affordance lives on the private-status step.
+      expect(find.text('Your status — private for now'), findsOneWidget);
+      expect(find.text('See testing options'), findsOneWidget);
 
-    // Tapping it pushes the testing-appointment screen.
-    await h.tap(tester, 'See testing options');
-    expect(find.text('Log a testing appointment'), findsOneWidget);
-    expect(find.text("I've made an appointment"), findsOneWidget);
-  });
+      // Tapping it pushes the testing-appointment screen.
+      await h.tap(tester, 'See testing options');
+      expect(find.text('Log a testing appointment'), findsOneWidget);
+      expect(find.text("I've made an appointment"), findsOneWidget);
+    },
+  );
 
   testWidgets('satisfy step renders the "more testing first" sentence', (
     final tester,

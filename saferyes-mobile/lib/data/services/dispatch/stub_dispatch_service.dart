@@ -3,6 +3,8 @@
 import 'package:meta/meta.dart';
 
 import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
+import 'package:saferyes/features/safety/cubit/safety_cubit.dart'
+    show SafetyCubit;
 
 /// A single recorded dispatch call — the stub's in-memory audit trail, handy
 /// for tests and debugging.

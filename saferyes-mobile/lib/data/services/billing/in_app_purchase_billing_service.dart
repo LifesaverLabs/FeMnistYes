@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'package:saferyes/data/services/billing/billing_service.dart';
+import 'package:saferyes/data/services/billing/stub_billing_service.dart'
+    show StubBillingService;
 import 'package:saferyes/domain/common.dart';
 
 /// A real [BillingService] over StoreKit 2 (iOS) / Play Billing (Android) via
@@ -56,8 +58,9 @@ class InAppPurchaseBillingService implements BillingService {
     if (!await _iap.isAvailable()) {
       return const BillingPurchase.error('store unavailable');
     }
-    final ProductDetailsResponse response =
-        await _iap.queryProductDetails(<String>{productId});
+    final ProductDetailsResponse response = await _iap.queryProductDetails(
+      <String>{productId},
+    );
     ProductDetails? product;
     for (final ProductDetails candidate in response.productDetails) {
       if (candidate.id == productId) {
@@ -122,8 +125,9 @@ class InAppPurchaseBillingService implements BillingService {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           if (_isEntitling(purchase)) {
-            final BillCycle? cycle =
-                BillingProductIds.cycleOf(purchase.productID);
+            final BillCycle? cycle = BillingProductIds.cycleOf(
+              purchase.productID,
+            );
             if (cycle != null) {
               _entitlement = BillingEntitlement(
                 active: true,
@@ -131,18 +135,29 @@ class InAppPurchaseBillingService implements BillingService {
                 cycle: cycle,
               );
             }
-            _resolve(purchase.productID,
-                BillingPurchase.success(_entitlement, 'store: ${purchase.status.name}'));
+            _resolve(
+              purchase.productID,
+              BillingPurchase.success(
+                _entitlement,
+                'store: ${purchase.status.name}',
+              ),
+            );
           } else {
-            _resolve(purchase.productID,
-                const BillingPurchase.error('store: verification failed'));
+            _resolve(
+              purchase.productID,
+              const BillingPurchase.error('store: verification failed'),
+            );
           }
         case PurchaseStatus.error:
-          _resolve(purchase.productID,
-              BillingPurchase.error(purchase.error?.message ?? 'store error'));
+          _resolve(
+            purchase.productID,
+            BillingPurchase.error(purchase.error?.message ?? 'store error'),
+          );
         case PurchaseStatus.canceled:
-          _resolve(purchase.productID,
-              const BillingPurchase.cancelled('store: canceled'));
+          _resolve(
+            purchase.productID,
+            const BillingPurchase.cancelled('store: canceled'),
+          );
       }
       // Always finish the transaction so the store stops re-delivering it.
       if (purchase.pendingCompletePurchase) {

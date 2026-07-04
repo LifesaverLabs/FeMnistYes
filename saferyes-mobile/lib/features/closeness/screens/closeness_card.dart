@@ -1,5 +1,8 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'package:flutter/cupertino.dart' show BuildContext;
+import 'package:flutter/material.dart' show BuildContext;
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:saferyes/features/closeness/cubit/closeness_state.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 

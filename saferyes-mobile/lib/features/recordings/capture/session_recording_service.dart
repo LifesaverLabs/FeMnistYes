@@ -133,7 +133,9 @@ class SessionRecordingService implements SessionRecordingSink {
     final replicator = _replicator;
     if (replicator != null) {
       unawaited(
-        replicator.replicate(recording, cipherBytes).catchError((final Object _) {}),
+        replicator
+            .replicate(recording, cipherBytes)
+            .catchError((final Object _) {}),
       );
     }
     return recording;

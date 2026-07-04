@@ -35,31 +35,27 @@ void main() {
       expect(consent.lastReaffirmedAt, isNull);
     });
 
-    test('reaffirm updates lastReaffirmedAt without touching acceptance',
-        () async {
-      final DateTime accepted = DateTime.utc(2026);
-      final DateTime reaffirmed = DateTime.utc(2026, 7);
-      await repo.acceptTerms(termsVersion: 'v3', now: accepted);
-      await repo.reaffirm(reaffirmed);
+    test(
+      'reaffirm updates lastReaffirmedAt without touching acceptance',
+      () async {
+        final DateTime accepted = DateTime.utc(2026);
+        final DateTime reaffirmed = DateTime.utc(2026, 7);
+        await repo.acceptTerms(termsVersion: 'v3', now: accepted);
+        await repo.reaffirm(reaffirmed);
 
-      final RecordingConsent? consent = await repo.localConsent();
-      expect(consent!.acceptedAt, accepted);
-      expect(consent.lastReaffirmedAt, reaffirmed);
-      expect(consent.termsVersion, 'v3');
-    });
+        final RecordingConsent? consent = await repo.localConsent();
+        expect(consent!.acceptedAt, accepted);
+        expect(consent.lastReaffirmedAt, reaffirmed);
+        expect(consent.termsVersion, 'v3');
+      },
+    );
 
     test('acceptTerms clears a stale reaffirmation timestamp', () async {
-      await repo.acceptTerms(
-        termsVersion: 'v3',
-        now: DateTime.utc(2026),
-      );
+      await repo.acceptTerms(termsVersion: 'v3', now: DateTime.utc(2026));
       await repo.reaffirm(DateTime.utc(2026, 3));
 
       // Re-accepting (e.g. a version bump) resets the reaffirmation clock.
-      await repo.acceptTerms(
-        termsVersion: 'v4',
-        now: DateTime.utc(2026, 6, 2),
-      );
+      await repo.acceptTerms(termsVersion: 'v4', now: DateTime.utc(2026, 6, 2));
 
       final RecordingConsent? consent = await repo.localConsent();
       expect(consent!.termsVersion, 'v4');

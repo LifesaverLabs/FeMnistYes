@@ -13,37 +13,42 @@ class _Harness {
 
   Widget build() => BlocProvider.value(
     value: cubit,
-    child: MaterialApp(
+    child: const MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const BirthControlScreen(),
+      home: BirthControlScreen(),
     ),
   );
 }
 
 void main() {
-  testWidgets('preventing: layering a method enables save and climbs the nines', (
-    final tester,
-  ) async {
-    final h = _Harness();
-    await tester.pumpWidget(h.build());
+  testWidgets(
+    'preventing: layering a method enables save and climbs the nines',
+    (final tester) async {
+      final h = _Harness();
+      await tester.pumpWidget(h.build());
 
-    expect(find.text('Birth control'), findsOneWidget);
-    expect(find.text('Together, over 12 years'), findsOneWidget);
-    expect(find.textContaining('No layers yet'), findsOneWidget);
-    // Nines rung label with no layers.
-    expect(find.text('No nines yet'), findsOneWidget);
+      expect(find.text('Birth control'), findsOneWidget);
+      expect(find.text('Together, over 12 years'), findsOneWidget);
+      expect(find.textContaining('No layers yet'), findsOneWidget);
+      // Nines rung label with no layers.
+      expect(find.text('No nines yet'), findsOneWidget);
 
-    FilledButton save() =>
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save our plan'));
-    expect(save().onPressed, isNull); // preventing with no method
+      FilledButton save() => tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Save our plan'),
+      );
+      expect(save().onPressed, isNull); // preventing with no method
 
-    await tester.tap(find.text('Implant'));
-    await tester.pump();
-    expect(h.cubit.state.selectedIds, contains('implant'));
-    expect(save().onPressed, isNotNull);
-    expect(find.textContaining('Add another independent layer'), findsOneWidget);
-  });
+      await tester.tap(find.text('Implant'));
+      await tester.pump();
+      expect(h.cubit.state.selectedIds, contains('implant'));
+      expect(save().onPressed, isNotNull);
+      expect(
+        find.textContaining('Add another independent layer'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('reaching five nines shows the starred label and verdict', (
     final tester,
@@ -60,10 +65,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Five nines ★'), findsOneWidget);
-    expect(
-      find.textContaining('Five nines of care'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Five nines of care'), findsOneWidget);
   });
 
   testWidgets('switching to Trying shows cycle care and enables save', (

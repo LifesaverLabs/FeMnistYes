@@ -49,7 +49,10 @@ void main() {
     expect(await store.getInt('profile.prefDrill'), 2);
     expect(await store.getInt('profile.prefNotifications'), 1);
     expect(await store.getBool('profile.researchSharing'), isTrue);
-    expect(await store.getBool('profile.crashReports', fallback: true), isFalse);
+    expect(
+      await store.getBool('profile.crashReports', fallback: true),
+      isFalse,
+    );
     expect(await store.getString('profile.accountPronouns'), 'she/her');
 
     // A fresh cubit hydrates the same values from the store.

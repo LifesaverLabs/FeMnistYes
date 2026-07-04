@@ -55,7 +55,10 @@ void main() {
 
     expect(find.text('30-sec clip from the yellow'), findsOneWidget);
     expect(find.text('Play the sealed clip'), findsOneWidget);
-    expect(find.text('For your eyes — or a trusted professional’s'), findsOneWidget);
+    expect(
+      find.text('For your eyes — or a trusted professional’s'),
+      findsOneWidget,
+    );
     expect(find.text('Keep past Jul 22'), findsOneWidget);
     expect(find.text('Delete now'), findsOneWidget);
   });
@@ -98,12 +101,17 @@ void main() {
     h.cubit.partnerConfirm();
     await tester.pumpAndSettle();
     expect(h.cubit.state.stage, ClipStage.gone);
-    expect(find.text('Deleted on both phones — nothing remains.'), findsOneWidget);
+    expect(
+      find.text('Deleted on both phones — nothing remains.'),
+      findsOneWidget,
+    );
     // Replay row is hidden once the clip is gone.
     expect(find.text('Play the sealed clip'), findsNothing);
   });
 
-  testWidgets('delete sheet Keep it cancels back to idle', (final tester) async {
+  testWidgets('delete sheet Keep it cancels back to idle', (
+    final tester,
+  ) async {
     final h = _Harness();
     await _open(tester, h);
 
@@ -140,7 +148,10 @@ void main() {
     expect(h.cubit.state.playing, isTrue);
     // Player chrome + logged/notified line.
     expect(find.text('Sealed clip · the yellow'), findsOneWidget);
-    expect(find.text('Opened 1× · logged Jul 3 · your partner has been notified.'), findsOneWidget);
+    expect(
+      find.text('Opened 1× · logged Jul 3 · your partner has been notified.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('player play/pause toggles and Done closes the player', (
@@ -163,7 +174,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.cubit.state.playerOn, isFalse);
     // After a play the replay sub-line reflects the logged count.
-    expect(find.text('Opened 1× · your partner notified each time'), findsOneWidget);
+    expect(
+      find.text('Opened 1× · your partner notified each time'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('covenant agree checkbox resets each time the sheet reopens', (

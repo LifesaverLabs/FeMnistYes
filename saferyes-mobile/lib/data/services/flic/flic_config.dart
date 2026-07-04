@@ -3,18 +3,23 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:meta/meta.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 
 /// A Flic 2 button's shareable setup details — the technical id and a friendly
 /// location label ("Our bed", "Cabin"). No secrets; just enough for a partner's
 /// phone to recognise / attempt to connect to the button at that bed.
+@immutable
 class FlicButtonRef {
   const FlicButtonRef({required this.uuid, this.label = ''});
 
   final String uuid;
   final String label;
 
-  Map<String, Object?> toJson() => <String, Object?>{'uuid': uuid, 'label': label};
+  Map<String, Object?> toJson() => <String, Object?>{
+    'uuid': uuid,
+    'label': label,
+  };
 
   static FlicButtonRef? fromJson(final Object? json) {
     if (json is Map && json['uuid'] is String) {
@@ -86,7 +91,9 @@ class FlicConfigRepository {
   Future<void> _write(final String key, final List<FlicButtonRef> buttons) =>
       _store.setString(
         key,
-        jsonEncode(<Object?>[for (final FlicButtonRef b in buttons) b.toJson()]),
+        jsonEncode(<Object?>[
+          for (final FlicButtonRef b in buttons) b.toJson(),
+        ]),
       );
 
   Future<List<FlicButtonRef>> _read(final String key) async {

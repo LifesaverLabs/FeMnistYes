@@ -60,10 +60,9 @@ class PlatformHealthDocumentImportService
     // A FHIR / JSON export — parse it exactly.
     if (lower.endsWith('.json') && file.bytes != null) {
       try {
-        return _fhir.parseJson(
-          <String>[utf8.decode(file.bytes!)],
-          defaultSource: name,
-        );
+        return _fhir.parseJson(<String>[
+          utf8.decode(file.bytes!),
+        ], defaultSource: name);
       } on FormatException {
         return const <StiTestResult>[];
       }
@@ -83,8 +82,9 @@ class PlatformHealthDocumentImportService
   ) async {
     final TextRecognizer recognizer = TextRecognizer();
     try {
-      final RecognizedText recognized =
-          await recognizer.processImage(InputImage.fromFilePath(path));
+      final RecognizedText recognized = await recognizer.processImage(
+        InputImage.fromFilePath(path),
+      );
       final Map<StiPanel, DateTime> found = _document.parse(recognized.text);
       return <StiTestResult>[
         for (final MapEntry<StiPanel, DateTime> e in found.entries)

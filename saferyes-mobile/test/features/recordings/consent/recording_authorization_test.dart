@@ -42,15 +42,14 @@ void main() {
       expect(result.blockedBy, RecordingBlockReason.localConsentMissing);
     });
 
-    test('blocks with partnerConsentMissing when only local accepted',
-        () async {
-      await auth.acceptTerms(
-        termsVersion: 'v1',
-        now: DateTime.utc(2026),
-      );
-      final RecordingEligibility result = await auth.evaluate(linkId);
-      expect(result.blockedBy, RecordingBlockReason.partnerConsentMissing);
-    });
+    test(
+      'blocks with partnerConsentMissing when only local accepted',
+      () async {
+        await auth.acceptTerms(termsVersion: 'v1', now: DateTime.utc(2026));
+        final RecordingEligibility result = await auth.evaluate(linkId);
+        expect(result.blockedBy, RecordingBlockReason.partnerConsentMissing);
+      },
+    );
 
     test('allows when both local and partner have consented', () async {
       await grantBoth();
@@ -116,10 +115,7 @@ void main() {
     });
 
     test('is true when acceptance is stale and never reaffirmed', () async {
-      await auth.acceptTerms(
-        termsVersion: 'v1',
-        now: DateTime.utc(2026),
-      );
+      await auth.acceptTerms(termsVersion: 'v1', now: DateTime.utc(2026));
       final bool due = await auth.isReaffirmationDue(
         interval: interval,
         now: DateTime.utc(2026, 7),
@@ -140,10 +136,7 @@ void main() {
     });
 
     test('is false after a fresh reaffirmation of stale acceptance', () async {
-      await auth.acceptTerms(
-        termsVersion: 'v1',
-        now: DateTime.utc(2026),
-      );
+      await auth.acceptTerms(termsVersion: 'v1', now: DateTime.utc(2026));
       await auth.reaffirm(DateTime.utc(2026, 6, 20));
       final bool due = await auth.isReaffirmationDue(
         interval: interval,

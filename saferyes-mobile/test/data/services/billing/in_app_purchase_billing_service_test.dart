@@ -33,23 +33,32 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  test('a granted purchase flips the entitlement and finishes the txn', () async {
-    fake.buyOutcome = PurchaseStatus.purchased;
-    final BillingPurchase result =
-        await service.purchase(BillingProductIds.plusAnnual);
+  test(
+    'a granted purchase flips the entitlement and finishes the txn',
+    () async {
+      fake.buyOutcome = PurchaseStatus.purchased;
+      final BillingPurchase result = await service.purchase(
+        BillingProductIds.plusAnnual,
+      );
 
-    expect(result.isSuccess, isTrue);
-    expect(result.entitlement.active, isTrue);
-    expect(result.entitlement.cycle, BillCycle.annual);
-    expect(result.entitlement.productId, BillingProductIds.plusAnnual);
-    expect(fake.completed, isNotEmpty, reason: 'transaction must be completed');
-    expect((await service.currentEntitlement()).active, isTrue);
-  });
+      expect(result.isSuccess, isTrue);
+      expect(result.entitlement.active, isTrue);
+      expect(result.entitlement.cycle, BillCycle.annual);
+      expect(result.entitlement.productId, BillingProductIds.plusAnnual);
+      expect(
+        fake.completed,
+        isNotEmpty,
+        reason: 'transaction must be completed',
+      );
+      expect((await service.currentEntitlement()).active, isTrue);
+    },
+  );
 
   test('a cancelled purchase does NOT grant entitlement', () async {
     fake.buyOutcome = PurchaseStatus.canceled;
-    final BillingPurchase result =
-        await service.purchase(BillingProductIds.plusMonthly);
+    final BillingPurchase result = await service.purchase(
+      BillingProductIds.plusMonthly,
+    );
 
     expect(result.status, BillingPurchaseStatus.cancelled);
     expect(result.isSuccess, isFalse);
@@ -58,8 +67,9 @@ void main() {
 
   test('a store error does NOT grant entitlement', () async {
     fake.buyOutcome = PurchaseStatus.error;
-    final BillingPurchase result =
-        await service.purchase(BillingProductIds.plusAnnual);
+    final BillingPurchase result = await service.purchase(
+      BillingProductIds.plusAnnual,
+    );
 
     expect(result.status, BillingPurchaseStatus.error);
     expect(result.isSuccess, isFalse);
@@ -74,15 +84,17 @@ void main() {
 
   test('an unavailable store errors', () async {
     fake.available = false;
-    final BillingPurchase result =
-        await service.purchase(BillingProductIds.plusAnnual);
+    final BillingPurchase result = await service.purchase(
+      BillingProductIds.plusAnnual,
+    );
     expect(result.status, BillingPurchaseStatus.error);
   });
 
   test('a product missing from the store errors', () async {
     fake.known = const <String>{}; // store has no configured products
-    final BillingPurchase result =
-        await service.purchase(BillingProductIds.plusAnnual);
+    final BillingPurchase result = await service.purchase(
+      BillingProductIds.plusAnnual,
+    );
     expect(result.status, BillingPurchaseStatus.error);
   });
 
@@ -175,9 +187,11 @@ class _FakeIapPlatform extends Fake
   }) async {
     final PurchaseStatus? outcome = buyOutcome;
     if (outcome != null) {
-      scheduleMicrotask(() => _controller.add(<PurchaseDetails>[
-            _details(purchaseParam.productDetails.id, outcome),
-          ]));
+      scheduleMicrotask(
+        () => _controller.add(<PurchaseDetails>[
+          _details(purchaseParam.productDetails.id, outcome),
+        ]),
+      );
     }
     return true;
   }

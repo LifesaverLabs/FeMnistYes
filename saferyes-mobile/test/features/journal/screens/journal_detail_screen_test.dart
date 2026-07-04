@@ -12,14 +12,17 @@ import 'package:saferyes/features/journal/screens/journal_detail_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 /// The seeded clear entry (note-only) and yellow entry (note + clip card).
-final JournalEntry _clear =
-    defaultJournalEntries.firstWhere((final e) => e.detailKind == 'clear');
-final JournalEntry _yellow =
-    defaultJournalEntries.firstWhere((final e) => e.detailKind == 'yellow');
+final JournalEntry _clear = defaultJournalEntries.firstWhere(
+  (final e) => e.detailKind == 'clear',
+);
+final JournalEntry _yellow = defaultJournalEntries.firstWhere(
+  (final e) => e.detailKind == 'yellow',
+);
 
 class _Harness {
-  final JournalCubit journal =
-      JournalCubit(clock: FixedClock(DateTime(2026, 7, 2)));
+  final JournalCubit journal = JournalCubit(
+    clock: FixedClock(DateTime(2026, 7, 2)),
+  );
   final ClipCubit clip = ClipCubit();
 
   Widget build(final JournalEntry entry) => MultiBlocProvider(
@@ -74,7 +77,10 @@ void main() {
     // The clear entry has no sealed clip.
     expect(find.text('30-sec clip from the yellow'), findsNothing);
     // No note yet → only the add row (no note card / history row).
-    expect(find.text('Add a private note — only you ever see it'), findsOneWidget);
+    expect(
+      find.text('Add a private note — only you ever see it'),
+      findsOneWidget,
+    );
     expect(find.text('Your private note'), findsNothing);
   });
 
@@ -84,7 +90,10 @@ void main() {
     final h = _Harness();
     await _open(tester, h, _clear);
 
-    await _tapVisible(tester, find.text('Add a private note — only you ever see it'));
+    await _tapVisible(
+      tester,
+      find.text('Add a private note — only you ever see it'),
+    );
     expect(find.text('A private note'), findsOneWidget);
   });
 
@@ -104,7 +113,9 @@ void main() {
     expect(find.text('30-sec clip from the yellow'), findsOneWidget);
   });
 
-  testWidgets('yellow entry note card opens the composer', (final tester) async {
+  testWidgets('yellow entry note card opens the composer', (
+    final tester,
+  ) async {
     final h = _Harness();
     await _open(tester, h, _yellow);
 
@@ -118,7 +129,10 @@ void main() {
     final h = _Harness();
     await _open(tester, h, _yellow);
 
-    await _tapVisible(tester, find.text('Version history · 2 earlier versions'));
+    await _tapVisible(
+      tester,
+      find.text('Version history · 2 earlier versions'),
+    );
     expect(find.text('Note history'), findsOneWidget);
   });
 

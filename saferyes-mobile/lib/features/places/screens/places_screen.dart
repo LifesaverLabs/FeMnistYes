@@ -68,9 +68,9 @@ const Color _entryText = SyColors.ink2; // #3E4A3F
 /// from the Safety tab (`placesManage`): starts on the list, editor closed.
 Future<void> showPlaces(final BuildContext context) {
   context.read<PlacesCubit>().backToList();
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (final _) => const PlacesScreen()),
-  );
+  return Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (final _) => const PlacesScreen()));
 }
 
 class PlacesScreen extends StatelessWidget {
@@ -191,10 +191,7 @@ class _ListView extends StatelessWidget {
             onTap: () => Navigator.of(context).pop(),
           ),
           const SizedBox(height: 12),
-          Text(
-            _listTitle,
-            style: SyType.screenTitle.copyWith(fontSize: 26),
-          ),
+          Text(_listTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
           const SizedBox(height: 6),
           Text(
             _listIntro,
@@ -433,11 +430,7 @@ class _PrivacyNote extends StatelessWidget {
 // ── Editor (spec 04 §2.2) ──────────────────────────────────────────────────
 
 class _Editor extends StatefulWidget {
-  const _Editor({
-    required this.cubit,
-    required this.state,
-    super.key,
-  });
+  const _Editor({required this.cubit, required this.state, super.key});
 
   final PlacesCubit cubit;
   final PlacesState state;
@@ -564,7 +557,9 @@ class _PartnerView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    status.done ? Symbols.my_location : Symbols.location_searching,
+                    status.done
+                        ? Symbols.my_location
+                        : Symbols.location_searching,
                     size: 19,
                     color: SyColors.sage,
                     fill: 1,
@@ -814,11 +809,7 @@ class _OwnEditor extends StatelessWidget {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(top: 1),
-                    child: Icon(
-                      Symbols.info,
-                      size: 14,
-                      color: _ownerText,
-                    ),
+                    child: Icon(Symbols.info, size: 14, color: _ownerText),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -828,8 +819,7 @@ class _OwnEditor extends StatelessWidget {
                           TextSpan(text: l10n.placesCaptureInfo),
                           if (d.floorFingerprintConfirmed)
                             TextSpan(
-                              text:
-                                  ' ${copy.placesFloorConfirmed(d.floor)}',
+                              text: ' ${copy.placesFloorConfirmed(d.floor)}',
                               style: const TextStyle(
                                 color: _floorFpGreen,
                                 fontWeight: FontWeight.w600,
@@ -1065,8 +1055,10 @@ class _FormField extends StatelessWidget {
           isDense: true,
           filled: true,
           fillColor: SyColors.card,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 13,
+            vertical: 11,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(color: _inputBorder, width: 1.5),

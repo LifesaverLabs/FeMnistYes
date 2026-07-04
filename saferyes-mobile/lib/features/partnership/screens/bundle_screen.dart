@@ -17,9 +17,9 @@ import 'package:saferyes/l10n/app_localizations.dart';
 /// bundle input via `openBundle` before showing it.
 Future<void> showBundle(final BuildContext context) {
   context.read<PartnershipCubit>().openBundle();
-  return Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (final _) => const BundleScreen()),
-  );
+  return Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (final _) => const BundleScreen()));
 }
 
 /// Redeem a membership code from a partnered dating app (spec 04 §12). The
@@ -118,7 +118,10 @@ class _BundleScreenState extends State<BundleScreen> {
                   ),
                   decoration: const InputDecoration(
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 15,
+                    ),
                     hintText: 'Enter your membership code',
                     hintStyle: TextStyle(
                       fontFamily: SyType.sans,
@@ -139,13 +142,20 @@ class _BundleScreenState extends State<BundleScreen> {
                 SyCard(
                   radius: 16,
                   color: SyColors.goldTint2,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       const Padding(
                         padding: EdgeInsets.only(top: 1),
-                        child: Icon(Symbols.hourglass_empty, size: 21, color: SyColors.goldText),
+                        child: Icon(
+                          Symbols.hourglass_empty,
+                          size: 21,
+                          color: SyColors.goldText,
+                        ),
                       ),
                       const SizedBox(width: 11),
                       Expanded(

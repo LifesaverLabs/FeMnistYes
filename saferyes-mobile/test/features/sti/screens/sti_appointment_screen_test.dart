@@ -65,10 +65,16 @@ void main() {
     expect(find.textContaining('City Health Clinic'), findsOneWidget);
 
     // Not yet told → the tell-partner CTA is shown.
-    expect(find.text("Let your partner know I've booked a test"), findsOneWidget);
+    expect(
+      find.text("Let your partner know I've booked a test"),
+      findsOneWidget,
+    );
     await h.tap(tester, "Let your partner know I've booked a test");
     expect(h.cubit.state.appointmentTold, isTrue);
-    expect(find.text("Your partner's been told a test is on the way"), findsOneWidget);
+    expect(
+      find.text("Your partner's been told a test is on the way"),
+      findsOneWidget,
+    );
   });
 
   testWidgets('cancel returns to the entry card', (final tester) async {

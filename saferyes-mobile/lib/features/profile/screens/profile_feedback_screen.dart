@@ -18,14 +18,15 @@ class ProfileFeedbackScreen extends StatelessWidget {
   const ProfileFeedbackScreen({super.key});
 
   @override
-  Widget build(final BuildContext context) => BlocBuilder<ProfileCubit, ProfileState>(
-      builder: (final BuildContext context, final ProfileState state) {
-        if (state.feedbackSent) {
-          return const _SentView();
-        }
-        return const _ComposeView();
-      },
-    );
+  Widget build(final BuildContext context) =>
+      BlocBuilder<ProfileCubit, ProfileState>(
+        builder: (final BuildContext context, final ProfileState state) {
+          if (state.feedbackSent) {
+            return const _SentView();
+          }
+          return const _ComposeView();
+        },
+      );
 }
 
 class _ComposeView extends StatelessWidget {
@@ -40,17 +41,17 @@ class _ComposeView extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            for (final (int i, String category) in kFeedbackCategories.indexed)
-              ...<Widget>[
-                if (i > 0) const SizedBox(width: 9),
-                Expanded(
-                  child: _CategoryChip(
-                    label: category,
-                    selected: state.feedbackCategory == category,
-                    onTap: () => cubit.feedbackCategoryTap(category),
-                  ),
+            for (final (int i, String category)
+                in kFeedbackCategories.indexed) ...<Widget>[
+              if (i > 0) const SizedBox(width: 9),
+              Expanded(
+                child: _CategoryChip(
+                  label: category,
+                  selected: state.feedbackCategory == category,
+                  onTap: () => cubit.feedbackCategoryTap(category),
                 ),
-              ],
+              ),
+            ],
           ],
         ),
         TextField(
@@ -69,8 +70,10 @@ class _ComposeView extends StatelessWidget {
               fontSize: 14,
               color: SyColors.mutedLight,
             ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 15,
+            ),
             filled: true,
             fillColor: SyColors.card,
             enabledBorder: OutlineInputBorder(
@@ -120,26 +123,26 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 11),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? SyColors.sage : SyColors.sageTint,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Albert Sans',
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : SyColors.sage,
-          ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: selected ? SyColors.sage : SyColors.sageTint,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Albert Sans',
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: selected ? Colors.white : SyColors.sage,
         ),
       ),
-    );
+    ),
+  );
 }
 
 class _SentView extends StatelessWidget {

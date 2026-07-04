@@ -30,7 +30,10 @@ abstract interface class RecordingStore {
   /// clip delete and as the primitive the journal-entry cascade composes (§7).
   /// The ledger entries recording that this clip existed and was deleted are
   /// kept elsewhere and are not this store's concern.
-  Future<void> delete({required final String id, required final String cipherRef});
+  Future<void> delete({
+    required final String id,
+    required final String cipherRef,
+  });
 
   /// Destroys this device's copies of EVERY clip belonging to [linkId] —
   /// "delete the entire relationship history of this partnered link from my
@@ -74,8 +77,9 @@ class InMemoryRecordingStore implements RecordingStore {
 
   @override
   Future<void> deleteAllForLink(final String linkId) async {
-    final doomed =
-        _metadata.values.where((final r) => r.linkId == linkId).toList();
+    final doomed = _metadata.values
+        .where((final r) => r.linkId == linkId)
+        .toList();
     for (final r in doomed) {
       _metadata.remove(r.id);
       _blobs.remove(r.cipherRef);

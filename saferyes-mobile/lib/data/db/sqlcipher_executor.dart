@@ -99,10 +99,8 @@ class _SqlCipherTransaction extends TransactionExecutor {
       _parent.ensureOpen(user);
 
   @override
-  Future<void> runCustom(
-    final String statement, [
-    final List<Object?>? args,
-  ]) => _parent._db.transaction((final txn) => txn.execute(statement, args));
+  Future<void> runCustom(final String statement, [final List<Object?>? args]) =>
+      _parent._db.transaction((final txn) => txn.execute(statement, args));
 
   @override
   Future<int> runInsert(final String statement, final List<Object?> args) =>

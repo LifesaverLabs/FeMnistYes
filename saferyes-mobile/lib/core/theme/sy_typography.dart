@@ -32,14 +32,16 @@ abstract final class SyType {
   );
 
   /// Overline/label: 11–13px weight 700, uppercase, letter-spacing .06em.
-  static TextStyle overline({final double size = 12, final Color color = SyColors.muted}) =>
-      TextStyle(
-        fontFamily: sans,
-        fontSize: size,
-        fontWeight: FontWeight.w700,
-        letterSpacing: size * 0.06,
-        color: color,
-      );
+  static TextStyle overline({
+    final double size = 12,
+    final Color color = SyColors.muted,
+  }) => TextStyle(
+    fontFamily: sans,
+    fontSize: size,
+    fontWeight: FontWeight.w700,
+    letterSpacing: size * 0.06,
+    color: color,
+  );
 
   static const TextStyle body = TextStyle(
     fontFamily: sans,

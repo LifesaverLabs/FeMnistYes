@@ -18,7 +18,8 @@ Future<void> showClosenessSheet(final BuildContext context) {
     context: context,
     isScrollControlled: true,
     backgroundColor: SyColors.sheetCanvas,
-    builder: (final _) => BlocProvider.value(value: cubit, child: const _ClosenessSheet()),
+    builder: (final _) =>
+        BlocProvider.value(value: cubit, child: const _ClosenessSheet()),
   ).whenComplete(cubit.dismiss);
 }
 
@@ -57,7 +58,12 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
     ];
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(22, 12, 22, 24 + MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.fromLTRB(
+          22,
+          12,
+          22,
+          24 + MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,11 +72,17 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               child: Container(
                 width: 38,
                 height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFD4D9CE), borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD4D9CE),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            Text(l10n.closenessSheetTitle, style: SyType.screenTitle.copyWith(fontSize: 22)),
+            Text(
+              l10n.closenessSheetTitle,
+              style: SyType.screenTitle.copyWith(fontSize: 22),
+            ),
             const SizedBox(height: 14),
             Wrap(
               spacing: 10,
@@ -113,7 +125,10 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               ],
             ),
             const SizedBox(height: 6),
-            Text(l10n.closenessZonesFootnote, style: SyType.caption.copyWith(fontSize: 11, height: 1.4)),
+            Text(
+              l10n.closenessZonesFootnote,
+              style: SyType.caption.copyWith(fontSize: 11, height: 1.4),
+            ),
             const SizedBox(height: 14),
             _Label(l10n.closenessNoteLabel),
             const SizedBox(height: 8),
@@ -137,7 +152,10 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
             const SizedBox(height: 12),
             _TalkToggle(on: state.talk, onTap: cubit.talkToggle),
             const SizedBox(height: 12),
-            Text(l10n.closenessFooterNote, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.45)),
+            Text(
+              l10n.closenessFooterNote,
+              style: SyType.caption.copyWith(fontSize: 11.5, height: 1.45),
+            ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: state.sendEnabled
@@ -152,7 +170,12 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 l10n.closenessCancel,
-                style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.muted),
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: SyColors.muted,
+                ),
               ),
             ),
           ],
@@ -173,7 +196,12 @@ class _Label extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap, this.compact = false});
+  const _Chip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.compact = false,
+  });
 
   final String label;
   final bool selected;
@@ -182,30 +210,40 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 8 : 11),
-        decoration: BoxDecoration(
-          color: selected ? SyColors.sage : SyColors.card,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? SyColors.sage : SyColors.divider, width: 1.5),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: SyType.sans,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : SyColors.ink,
-          ),
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 12 : 16,
+        vertical: compact ? 8 : 11,
+      ),
+      decoration: BoxDecoration(
+        color: selected ? SyColors.sage : SyColors.card,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: selected ? SyColors.sage : SyColors.divider,
+          width: 1.5,
         ),
       ),
-    );
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          color: selected ? Colors.white : SyColors.ink,
+        ),
+      ),
+    ),
+  );
 }
 
 class _CueRow extends StatelessWidget {
-  const _CueRow({required this.label, required this.selected, required this.onTap});
+  const _CueRow({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -213,28 +251,33 @@ class _CueRow extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: selected ? SyColors.sageTint : SyColors.card,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? SyColors.sage : SyColors.divider, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              selected ? Icons.check_box : Icons.check_box_outline_blank,
-              size: 20,
-              color: selected ? SyColors.sage : SyColors.mutedLight2,
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Text(label, style: SyType.body.copyWith(fontSize: 13))),
-          ],
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: selected ? SyColors.sageTint : SyColors.card,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: selected ? SyColors.sage : SyColors.divider,
+          width: 1.5,
         ),
       ),
-    );
+      child: Row(
+        children: [
+          Icon(
+            selected ? Icons.check_box : Icons.check_box_outline_blank,
+            size: 20,
+            color: selected ? SyColors.sage : SyColors.mutedLight2,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(label, style: SyType.body.copyWith(fontSize: 13)),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _TalkToggle extends StatelessWidget {
@@ -245,23 +288,23 @@ class _TalkToggle extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        children: [
-          Icon(
-            on ? Icons.check_box : Icons.check_box_outline_blank,
-            size: 22,
-            color: on ? SyColors.sage : SyColors.mutedLight2,
+    onTap: onTap,
+    behavior: HitTestBehavior.opaque,
+    child: Row(
+      children: [
+        Icon(
+          on ? Icons.check_box : Icons.check_box_outline_blank,
+          size: 22,
+          color: on ? SyColors.sage : SyColors.mutedLight2,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            AppLocalizations.of(context).closenessTalkToggle,
+            style: SyType.body.copyWith(fontSize: 13),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              AppLocalizations.of(context).closenessTalkToggle,
-              style: SyType.body.copyWith(fontSize: 13),
-            ),
-          ),
-        ],
-      ),
-    );
+        ),
+      ],
+    ),
+  );
 }

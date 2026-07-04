@@ -73,97 +73,99 @@ Future<void> pump([final int turns = 12]) async {
 }
 
 void main() {
-  test('paired transition connects a link that seals clips; unpair disconnects',
-      () async {
-    final now = DateTime.utc(2026, 7, 4);
-    final db = AppDatabase(NativeDatabase.memory());
-    final store = SettingsStore(db);
-    final auth = RecordingAuthorization(RecordingConsentRepository(store));
-    // Local user's consent (accepting the T&C). Partner consent is captured by
-    // the pairing flow below, against the stable linkId it establishes.
-    await auth.acceptTerms(termsVersion: kRecordingTermsVersion, now: now);
+  test(
+    'paired transition connects a link that seals clips; unpair disconnects',
+    () async {
+      final now = DateTime.utc(2026, 7, 4);
+      final db = AppDatabase(NativeDatabase.memory());
+      final store = SettingsStore(db);
+      final auth = RecordingAuthorization(RecordingConsentRepository(store));
+      // Local user's consent (accepting the T&C). Partner consent is captured by
+      // the pairing flow below, against the stable linkId it establishes.
+      await auth.acceptTerms(termsVersion: kRecordingTermsVersion, now: now);
 
-    final recordingStore = InMemoryRecordingStore();
-    final groundRules = GroundRulesCubit();
-    final bond = BondCubit();
-    final session = SessionCubit(
-      clock: FixedClock(now),
-      tickerEnabled: false,
-      listening: SimulatedListeningService(),
-    );
-    // Starts UNPAIRED; the pairing flow flips it, which the coordinator watches.
-    final partnership = PartnershipCubit(
-      scenario: Scenario.newUser,
-      clock: FixedClock(now),
-      store: store,
-      recordingAuthorization: auth,
-    );
-    var counter = 0;
+      final recordingStore = InMemoryRecordingStore();
+      final groundRules = GroundRulesCubit();
+      final bond = BondCubit();
+      final session = SessionCubit(
+        clock: FixedClock(now),
+        tickerEnabled: false,
+        listening: SimulatedListeningService(),
+      );
+      // Starts UNPAIRED; the pairing flow flips it, which the coordinator watches.
+      final partnership = PartnershipCubit(
+        scenario: Scenario.newUser,
+        clock: FixedClock(now),
+        store: store,
+        recordingAuthorization: auth,
+      );
+      var counter = 0;
 
-    final coordinator = CoupleLinkCoordinator(
-      partnership: partnership,
-      openTransport: () async => _FakeTransport(),
-      sessionKey: () async => List<int>.generate(32, (final i) => i),
-      groundRules: groundRules,
-      bond: bond,
-      session: session,
-      buildBuffer: _FakeBuffer.new,
-      recordingStore: recordingStore,
-      authorization: auth,
-      clipKey: List<int>.generate(32, (final i) => i + 1),
-      linkId: () => partnership.state.linkId ?? 'unpaired',
-      deviceId: 'device-A',
-      newId: () => 'clip${counter++}',
-      clock: FixedClock(now),
-    );
+      final coordinator = CoupleLinkCoordinator(
+        partnership: partnership,
+        openTransport: () async => _FakeTransport(),
+        sessionKey: () async => List<int>.generate(32, (final i) => i),
+        groundRules: groundRules,
+        bond: bond,
+        session: session,
+        buildBuffer: _FakeBuffer.new,
+        recordingStore: recordingStore,
+        authorization: auth,
+        clipKey: List<int>.generate(32, (final i) => i + 1),
+        linkId: () => partnership.state.linkId ?? 'unpaired',
+        deviceId: 'device-A',
+        newId: () => 'clip${counter++}',
+        clock: FixedClock(now),
+      );
 
-    addTearDown(() async {
-      await coordinator.dispose();
-      await partnership.close();
-      await groundRules.close();
-      await bond.close();
-      await session.close();
-      await db.close();
-    });
+      addTearDown(() async {
+        await coordinator.dispose();
+        await partnership.close();
+        await groundRules.close();
+        await bond.close();
+        await session.close();
+        await db.close();
+      });
 
-    coordinator.start();
-    await pump();
-    expect(coordinator.link, isNull, reason: 'no link while unpaired');
+      coordinator.start();
+      await pump();
+      expect(coordinator.link, isNull, reason: 'no link while unpaired');
 
-    // Pair: establishes the stable linkId + records partner consent, and flips
-    // paired → the coordinator stands up the live link.
-    partnership
-      ..receiveScannedPairing(
-        name: 'Robin',
-        dateOfBirthIso: '1995-05-20',
-        partnerId: 'p1',
-      )
-      ..confirmMatch(obResume: true);
-    expect(partnership.state.paired, isTrue);
-    expect(partnership.state.linkId, 'link_p1');
-    await pump();
+      // Pair: establishes the stable linkId + records partner consent, and flips
+      // paired → the coordinator stands up the live link.
+      partnership
+        ..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'p1',
+        )
+        ..confirmMatch(obResume: true);
+      expect(partnership.state.paired, isTrue);
+      expect(partnership.state.linkId, 'link_p1');
+      await pump();
 
-    final linkSnapshot = coordinator.link;
-    expect(linkSnapshot, isNotNull);
-    expect(linkSnapshot!.isConnected, isTrue);
+      final linkSnapshot = coordinator.link;
+      expect(linkSnapshot, isNotNull);
+      expect(linkSnapshot!.isConnected, isTrue);
 
-    // A session + a red safeword seals a clip through the whole live pipeline,
-    // filed under the linkId the pairing established.
-    session.startQuick();
-    await pump();
-    session.speakRed(Speaker.you);
-    await pump();
+      // A session + a red safeword seals a clip through the whole live pipeline,
+      // filed under the linkId the pairing established.
+      session.startQuick();
+      await pump();
+      session.speakRed(Speaker.you);
+      await pump();
 
-    final clips = await recordingStore.list();
-    expect(clips, hasLength(1));
-    expect(clips.single.linkId, 'link_p1');
-    expect(clips.single.trigger, RecordingTrigger.red);
+      final clips = await recordingStore.list();
+      expect(clips, hasLength(1));
+      expect(clips.single.linkId, 'link_p1');
+      expect(clips.single.trigger, RecordingTrigger.red);
 
-    // Unpair tears the link back down.
-    partnership.unlink();
-    expect(partnership.state.paired, isFalse);
-    await pump();
-    expect(coordinator.link, isNull);
-    expect(linkSnapshot.isConnected, isFalse);
-  });
+      // Unpair tears the link back down.
+      partnership.unlink();
+      expect(partnership.state.paired, isFalse);
+      await pump();
+      expect(coordinator.link, isNull);
+      expect(linkSnapshot.isConnected, isFalse);
+    },
+  );
 }

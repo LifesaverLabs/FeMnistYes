@@ -37,7 +37,10 @@ class BiometricGateOverlay extends StatelessWidget {
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 32),
             padding: const EdgeInsets.fromLTRB(24, 26, 24, 20),
-            decoration: BoxDecoration(color: SyColors.sheetCanvas, borderRadius: BorderRadius.circular(26)),
+            decoration: BoxDecoration(
+              color: SyColors.sheetCanvas,
+              borderRadius: BorderRadius.circular(26),
+            ),
             child: switch (state.phase) {
               BiometricPhase.prompt => _Prompt(cubit: cubit),
               BiometricPhase.scanning => const _Scanning(),
@@ -65,26 +68,60 @@ class _Prompt extends StatelessWidget {
         Container(
           width: 60,
           height: 60,
-          decoration: const BoxDecoration(color: SyColors.sageTint, shape: BoxShape.circle),
+          decoration: const BoxDecoration(
+            color: SyColors.sageTint,
+            shape: BoxShape.circle,
+          ),
           alignment: Alignment.center,
-          child: const Icon(Symbols.fingerprint, size: 30, color: SyColors.sage),
+          child: const Icon(
+            Symbols.fingerprint,
+            size: 30,
+            color: SyColors.sage,
+          ),
         ),
         const SizedBox(height: 14),
-        Text(cubit.biometricLabel, textAlign: TextAlign.center, style: SyType.heading.copyWith(fontSize: 20)),
+        Text(
+          cubit.biometricLabel,
+          textAlign: TextAlign.center,
+          style: SyType.heading.copyWith(fontSize: 20),
+        ),
         const SizedBox(height: 8),
-        Text(cubit.biometricSub, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
+        Text(
+          cubit.biometricSub,
+          textAlign: TextAlign.center,
+          style: SyType.body.copyWith(height: 1.5),
+        ),
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(onPressed: cubit.scan, child: const Text('Verify — Face ID / fingerprint')),
+          child: FilledButton(
+            onPressed: cubit.scan,
+            child: const Text('Verify — Face ID / fingerprint'),
+          ),
         ),
         TextButton(
           onPressed: cubit.usePin,
-          child: const Text('Use PIN instead', style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.sage)),
+          child: const Text(
+            'Use PIN instead',
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: SyColors.sage,
+            ),
+          ),
         ),
         TextButton(
           onPressed: cubit.cancel,
-          child: Text(l10n.kBiometricCancelLink, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
+          child: Text(
+            l10n.kBiometricCancelLink,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: SyColors.muted,
+            ),
+          ),
         ),
       ],
     );
@@ -101,7 +138,11 @@ class _Scanning extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const SizedBox(height: 8),
-        const SizedBox(width: 44, height: 44, child: CircularProgressIndicator(color: SyColors.sage)),
+        const SizedBox(
+          width: 44,
+          height: 44,
+          child: CircularProgressIndicator(color: SyColors.sage),
+        ),
         const SizedBox(height: 16),
         Text(l10n.kBiometricScanningTitle, style: SyType.heading),
         const SizedBox(height: 8),
@@ -120,7 +161,12 @@ class _Success extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const SizedBox(height: 8),
-        const Icon(Symbols.check_circle, size: 48, color: SyColors.sageDeep, fill: 1),
+        const Icon(
+          Symbols.check_circle,
+          size: 48,
+          color: SyColors.sageDeep,
+          fill: 1,
+        ),
         const SizedBox(height: 12),
         Text(l10n.kBiometricSuccessTitle, style: SyType.heading),
         const SizedBox(height: 8),
@@ -141,7 +187,10 @@ class _Pin extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.kBiometricPinTitle, style: SyType.heading.copyWith(fontSize: 19)),
+        Text(
+          l10n.kBiometricPinTitle,
+          style: SyType.heading.copyWith(fontSize: 19),
+        ),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -160,17 +209,28 @@ class _Pin extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        for (final row in const [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '<']])
+        for (final row in const [
+          ['1', '2', '3'],
+          ['4', '5', '6'],
+          ['7', '8', '9'],
+          ['', '0', '<'],
+        ])
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (final key in row) _Key(label: key, cubit: cubit),
-            ],
+            children: [for (final key in row) _Key(label: key, cubit: cubit)],
           ),
         const SizedBox(height: 8),
         TextButton(
           onPressed: cubit.cancel,
-          child: Text(l10n.kBiometricCancelLink, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
+          child: Text(
+            l10n.kBiometricCancelLink,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: SyColors.muted,
+            ),
+          ),
         ),
       ],
     );
@@ -196,7 +256,14 @@ class _Key extends StatelessWidget {
         onPressed: back ? cubit.pinBackspace : cubit.pinDigit,
         child: back
             ? const Icon(Symbols.backspace, size: 22, color: SyColors.ink)
-            : Text(label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 24, color: SyColors.ink)),
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 24,
+                  color: SyColors.ink,
+                ),
+              ),
       ),
     );
   }

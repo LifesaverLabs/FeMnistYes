@@ -87,14 +87,17 @@ void main() {
     await cubit.close();
   });
 
-  test('without a store the cubit stays in-memory and writes nothing', () async {
-    final cubit = BondCubit();
-    await _settle();
-    expect(cubit.state.greens, 4);
-    cubit.applySessionEnd(_cleanGreen); // 4 → 5
-    expect(cubit.state.greens, 5);
-    // Nothing was written to the store.
-    expect(await store.getInt('bond.greens', fallback: -1), -1);
-    await cubit.close();
-  });
+  test(
+    'without a store the cubit stays in-memory and writes nothing',
+    () async {
+      final cubit = BondCubit();
+      await _settle();
+      expect(cubit.state.greens, 4);
+      cubit.applySessionEnd(_cleanGreen); // 4 → 5
+      expect(cubit.state.greens, 5);
+      // Nothing was written to the store.
+      expect(await store.getInt('bond.greens', fallback: -1), -1);
+      await cubit.close();
+    },
+  );
 }

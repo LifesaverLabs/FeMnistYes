@@ -60,7 +60,9 @@ Future<void> pump() async => Future<void>.delayed(Duration.zero);
 
 void main() {
   final now = DateTime.utc(2026, 7, 3, 21, 30);
-  final pcm = Uint8List.fromList(List<int>.generate(64, (final i) => (i * 3) % 256));
+  final pcm = Uint8List.fromList(
+    List<int>.generate(64, (final i) => (i * 3) % 256),
+  );
 
   late AppDatabase db;
   late RecordingAuthorization auth;
@@ -109,48 +111,60 @@ void main() {
     );
   }
 
-  test('authorized: a safeword seals, encrypts, stores, ledgers, replicates', () async {
-    await grantConsent();
-    expect(await service.onSessionStart(), isTrue);
-    expect(buffer.started, isTrue);
+  test(
+    'authorized: a safeword seals, encrypts, stores, ledgers, replicates',
+    () async {
+      await grantConsent();
+      expect(await service.onSessionStart(), isTrue);
+      expect(buffer.started, isTrue);
 
-    final rec = await service.onSafeword(RecordingTrigger.red, sessionId: 'sess-1');
-    expect(rec, isNotNull);
-    expect(rec!.linkId, 'link-1');
-    expect(rec.sessionId, 'sess-1');
-    expect(rec.trigger, RecordingTrigger.red);
-    expect(rec.leadMs, 10);
-    expect(rec.durationMs, 40);
-    expect(rec.sha256, sha256.convert(pcm).toString());
-    expect(rec.authorDeviceId, 'device-A');
+      final rec = await service.onSafeword(
+        RecordingTrigger.red,
+        sessionId: 'sess-1',
+      );
+      expect(rec, isNotNull);
+      expect(rec!.linkId, 'link-1');
+      expect(rec.sessionId, 'sess-1');
+      expect(rec.trigger, RecordingTrigger.red);
+      expect(rec.leadMs, 10);
+      expect(rec.durationMs, 40);
+      expect(rec.sha256, sha256.convert(pcm).toString());
+      expect(rec.authorDeviceId, 'device-A');
 
-    // Stored metadata + an encrypted blob that decrypts back to the PCM.
-    expect(await recStore.getMetadata(rec.id), rec);
-    final blob = await recStore.getBlob(rec.cipherRef);
-    expect(blob, isNotNull);
-    expect(blob, isNot(equals(pcm))); // stored as ciphertext, not plaintext
-    expect(
-      await ClipCipher(List<int>.generate(32, (final i) => i)).decrypt(blob!),
-      pcm,
-    );
+      // Stored metadata + an encrypted blob that decrypts back to the PCM.
+      expect(await recStore.getMetadata(rec.id), rec);
+      final blob = await recStore.getBlob(rec.cipherRef);
+      expect(blob, isNotNull);
+      expect(blob, isNot(equals(pcm))); // stored as ciphertext, not plaintext
+      expect(
+        await ClipCipher(List<int>.generate(32, (final i) => i)).decrypt(blob!),
+        pcm,
+      );
 
-    // Ledgered as clipSealed.
-    final records = await ledgerStore.all();
-    expect(records.map((final r) => r.type), contains(AuditEventType.clipSealed));
+      // Ledgered as clipSealed.
+      final records = await ledgerStore.all();
+      expect(
+        records.map((final r) => r.type),
+        contains(AuditEventType.clipSealed),
+      );
 
-    // Replicated with the same recording + ciphertext.
-    await pump();
-    expect(replicator.calls, hasLength(1));
-    expect(replicator.calls.single.$1, rec);
-    expect(replicator.calls.single.$2, blob);
-  });
+      // Replicated with the same recording + ciphertext.
+      await pump();
+      expect(replicator.calls, hasLength(1));
+      expect(replicator.calls.single.$1, rec);
+      expect(replicator.calls.single.$2, blob);
+    },
+  );
 
   test('unauthorized: no buffering starts and no clip is sealed', () async {
     // No consent granted → gate blocks.
     expect(await service.onSessionStart(), isFalse);
     expect(buffer.started, isFalse);
 
-    final rec = await service.onSafeword(RecordingTrigger.yellow, sessionId: 's');
+    final rec = await service.onSafeword(
+      RecordingTrigger.yellow,
+      sessionId: 's',
+    );
     expect(rec, isNull);
     expect(await recStore.list(), isEmpty);
     expect(await ledgerStore.all(), isEmpty);

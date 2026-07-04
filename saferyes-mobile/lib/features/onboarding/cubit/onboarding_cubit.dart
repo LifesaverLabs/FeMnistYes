@@ -10,6 +10,8 @@ import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_state.dart';
+import 'package:saferyes/features/onboarding/screens/onboarding_host.dart'
+    show OnboardingHost;
 
 /// A snapshot of the couple's plan situation, provided by PartnershipCubit
 /// at the composition root (kept as a seam so tests can vary it freely).
@@ -110,7 +112,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   void finish() {
     // Persist completion so the first-run gate stops showing onboarding.
-    unawaited(_store?.setBool(_kCompleted, value: true) ?? Future<void>.value());
+    unawaited(
+      _store?.setBool(_kCompleted, value: true) ?? Future<void>.value(),
+    );
     emit(
       state.copyWith(
         onboard: false,
@@ -185,8 +189,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     );
   }
 
-  Future<void> accountApple() =>
-      _providerSignIn(_authService.signInWithApple);
+  Future<void> accountApple() => _providerSignIn(_authService.signInWithApple);
 
   Future<void> accountGoogle() =>
       _providerSignIn(_authService.signInWithGoogle);
@@ -211,8 +214,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   /// Trimmed name length > 1 AND email matches `/.+@.+\..+/`.
   bool get emailReady =>
-      state.nameInput.trim().length > 1 &&
-      _emailRe.hasMatch(state.emailInput);
+      state.nameInput.trim().length > 1 && _emailRe.hasMatch(state.emailInput);
 
   void accountEmailDone() {
     if (!emailReady) {
@@ -347,8 +349,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     state.copyWith(step: OnboardingStep.pair, pairSubStep: PairSubStep.ask),
   );
 
-  void pairHasPartner() =>
-      emit(state.copyWith(pairSubStep: PairSubStep.has));
+  void pairHasPartner() => emit(state.copyWith(pairSubStep: PairSubStep.has));
 
   void pairNeedsPartner() =>
       emit(state.copyWith(pairSubStep: PairSubStep.needs));

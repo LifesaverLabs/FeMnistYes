@@ -1,8 +1,12 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:equatable/equatable.dart';
+import 'package:saferyes/data/repositories/settings_store.dart'
+    show SettingsStore;
 
 import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
+import 'package:saferyes/features/onboarding/screens/onboarding_host.dart'
+    show OnboardingHost;
 
 /// Onboarding step machine order (spec 07 §4.17 `OB_STEPS`).
 enum OnboardingStep {

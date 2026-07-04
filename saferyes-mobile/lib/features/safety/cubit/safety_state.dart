@@ -63,8 +63,7 @@ class SafetyState extends Equatable {
     stress: stress ?? this.stress,
     drillStep: drillStep ?? this.drillStep,
     trustedContactSet: trustedContactSet ?? this.trustedContactSet,
-    trustedContactInvited:
-        trustedContactInvited ?? this.trustedContactInvited,
+    trustedContactInvited: trustedContactInvited ?? this.trustedContactInvited,
     trustedContactResent: trustedContactResent ?? this.trustedContactResent,
     trustedContactOnAlarm: identical(trustedContactOnAlarm, _unset)
         ? this.trustedContactOnAlarm
@@ -91,8 +90,7 @@ class SafetyState extends Equatable {
 
   // ── Trusted contact deriveds (spec 07 §4.22) ───────────────────────────
 
-  bool get trustedContactPending =>
-      trustedContactInvited && !trustedContactSet;
+  bool get trustedContactPending => trustedContactInvited && !trustedContactSet;
 
   /// Toggles default **on** — only strict `false` turns them off.
   bool get alarmOn => trustedContactOnAlarm ?? true;

@@ -11,7 +11,8 @@ import 'package:saferyes/core/widgets/sy_rows.dart';
 /// section's own content column.
 class ProfileSectionScaffold extends StatelessWidget {
   const ProfileSectionScaffold({
-    required this.children, super.key,
+    required this.children,
+    super.key,
     this.title,
     this.backLabel = 'Profile',
     this.gap = 13,
@@ -31,36 +32,33 @@ class ProfileSectionScaffold extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-      backgroundColor: SyColors.canvas,
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SyBackRow(
-                  label: backLabel,
-                  onTap: () => Navigator.of(context).maybePop(),
-                ),
+    backgroundColor: SyColors.canvas,
+    body: SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SyBackRow(
+                label: backLabel,
+                onTap: () => Navigator.of(context).maybePop(),
               ),
+            ),
+            const SizedBox(height: 13),
+            if (title != null) ...<Widget>[
+              Text(title!, style: SyType.screenTitle.copyWith(fontSize: 26)),
               const SizedBox(height: 13),
-              if (title != null) ...<Widget>[
-                Text(
-                  title!,
-                  style: SyType.screenTitle.copyWith(fontSize: 26),
-                ),
-                const SizedBox(height: 13),
-              ],
-              for (final (int i, Widget child) in children.indexed) ...<Widget>[
-                if (i > 0) SizedBox(height: gap),
-                child,
-              ],
             ],
-          ),
+            for (final (int i, Widget child) in children.indexed) ...<Widget>[
+              if (i > 0) SizedBox(height: gap),
+              child,
+            ],
+          ],
         ),
       ),
-    );
+    ),
+  );
 }

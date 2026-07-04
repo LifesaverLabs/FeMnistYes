@@ -1,6 +1,10 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:meta/meta.dart';
+import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart'
+    show StubDispatchService;
+import 'package:saferyes/features/safety/cubit/safety_cubit.dart'
+    show SafetyCubit;
 
 /// Immutable location payload handed to a [DispatchService] so Neighbor 911
 /// responders and the 911 dispatcher know where to go (spec 06 §2.1).
@@ -121,13 +125,9 @@ class DispatchLocation {
 class DispatchResult {
   const DispatchResult({required this.ok, this.detail});
 
-  const DispatchResult.success([final String? detail])
-    : ok = true,
-      detail = detail;
+  const DispatchResult.success([this.detail]) : ok = true;
 
-  const DispatchResult.failure([final String? detail])
-    : ok = false,
-      detail = detail;
+  const DispatchResult.failure([this.detail]) : ok = false;
 
   final bool ok;
   final String? detail;

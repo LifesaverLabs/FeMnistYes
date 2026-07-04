@@ -25,7 +25,10 @@ class _Harness {
       home: Builder(
         builder: (final ctx) => Scaffold(
           body: Center(
-            child: ElevatedButton(onPressed: () => showPairing(ctx), child: const Text('open')),
+            child: ElevatedButton(
+              onPressed: () => showPairing(ctx),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),
@@ -62,7 +65,9 @@ void main() {
     expect(find.text('open'), findsOneWidget); // popped back
   });
 
-  testWidgets('rejecting the received card returns to the menu', (final tester) async {
+  testWidgets('rejecting the received card returns to the menu', (
+    final tester,
+  ) async {
     final h = _Harness();
     await tester.pumpWidget(h.build());
     await h.tap(tester, 'open');
@@ -86,52 +91,53 @@ void main() {
     expect(find.text('Bump phones together'), findsNothing);
   });
 
-  testWidgets('with a QR service injected, the QR step shows the real code + scan', (
-    final tester,
-  ) async {
-    final store = InMemorySecureStore();
-    final service = QrPairingService(
-      keys: EcdhKeyService(store: store),
-      store: store,
-    );
-    final partnership = PartnershipCubit(scenario: Scenario.newUser);
-    final profile = ProfileCubit();
-    final identity = IdentityCubit()..setDob('1994-03-21');
+  testWidgets(
+    'with a QR service injected, the QR step shows the real code + scan',
+    (final tester) async {
+      final store = InMemorySecureStore();
+      final service = QrPairingService(
+        keys: EcdhKeyService(store: store),
+        store: store,
+      );
+      final partnership = PartnershipCubit(scenario: Scenario.newUser);
+      final profile = ProfileCubit();
+      final identity = IdentityCubit()..setDob('1994-03-21');
 
-    await tester.pumpWidget(
-      Provider<QrPairingService?>.value(
-        value: service,
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: partnership),
-            BlocProvider.value(value: profile),
-            BlocProvider.value(value: identity),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Builder(
-              builder: (final ctx) => Scaffold(
-                body: Center(
-                  child: ElevatedButton(
-                    onPressed: () => showPairing(ctx),
-                    child: const Text('open'),
+      await tester.pumpWidget(
+        Provider<QrPairingService?>.value(
+          value: service,
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: partnership),
+              BlocProvider.value(value: profile),
+              BlocProvider.value(value: identity),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Builder(
+                builder: (final ctx) => Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () => showPairing(ctx),
+                      child: const Text('open'),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Scan a QR code'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Scan a QR code'));
+      await tester.pumpAndSettle();
 
-    // Device path: the real scan affordance replaces the demo simulate button.
-    expect(find.text('Scan their code'), findsOneWidget);
-    expect(find.text('Simulate: partner scanned'), findsNothing);
-  });
+      // Device path: the real scan affordance replaces the demo simulate button.
+      expect(find.text('Scan their code'), findsOneWidget);
+      expect(find.text('Simulate: partner scanned'), findsNothing);
+    },
+  );
 }

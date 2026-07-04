@@ -25,15 +25,18 @@ void main() {
     expect(restored, sample());
   });
 
-  test('signedFields excludes the local replication view and the signature', () {
-    final fields = sample().signedFields();
-    expect(fields.containsKey('replication'), isFalse);
-    expect(fields.containsKey('signature'), isFalse);
-    // Provenance the signature must cover, including the pre-roll length.
-    expect(fields['sha256'], 'abc123');
-    expect(fields['leadMs'], 10000);
-    expect(fields['durationMs'], 40000);
-  });
+  test(
+    'signedFields excludes the local replication view and the signature',
+    () {
+      final fields = sample().signedFields();
+      expect(fields.containsKey('replication'), isFalse);
+      expect(fields.containsKey('signature'), isFalse);
+      // Provenance the signature must cover, including the pre-roll length.
+      expect(fields['sha256'], 'abc123');
+      expect(fields['leadMs'], 10000);
+      expect(fields['durationMs'], 40000);
+    },
+  );
 
   test('leadMs records the pre-safeword portion of a lead+tail clip', () {
     final r = sample();

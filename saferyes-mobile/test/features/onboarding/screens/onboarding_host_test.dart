@@ -29,10 +29,10 @@ class _Harness {
       BlocProvider<OnboardingCubit>.value(value: onboarding),
       BlocProvider<IdentityCubit>.value(value: identity),
     ],
-    child: MaterialApp(
+    child: const MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const OnboardingHost(),
+      home: OnboardingHost(),
     ),
   );
 

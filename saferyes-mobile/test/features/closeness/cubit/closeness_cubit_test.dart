@@ -118,7 +118,11 @@ void main() {
     });
 
     test('sent Less, open to talking', () {
-      const s = ClosenessState(want: ClosenessWant.less, talk: true, done: true);
+      const s = ClosenessState(
+        want: ClosenessWant.less,
+        talk: true,
+        done: true,
+      );
       expect(title(s), 'Signal sent — less for now');
       expect(sub(s), 'Your partner knows — and that you’re open to talking');
     });

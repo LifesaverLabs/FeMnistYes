@@ -69,37 +69,45 @@ void main() {
       expect(launcher.launched.single, Uri.parse('tel:911'));
     });
 
-    test('a quiet raise does not dial (vendor seam) but stays engaged', () async {
-      final launcher = _RecordingLauncher();
-      final service = PlatformDispatchService(launch: launcher.call);
+    test(
+      'a quiet raise does not dial (vendor seam) but stays engaged',
+      () async {
+        final launcher = _RecordingLauncher();
+        final service = PlatformDispatchService(launch: launcher.call);
 
-      final DispatchResult res = await service.raiseAlert(quiet: true);
+        final DispatchResult res = await service.raiseAlert(quiet: true);
 
-      expect(res.ok, isTrue);
-      expect(launcher.launched, isEmpty);
-    });
+        expect(res.ok, isTrue);
+        expect(launcher.launched, isEmpty);
+      },
+    );
 
-    test('sendText911 opens an SMS to 911 prefilled with the located text', () async {
-      final launcher = _RecordingLauncher();
-      final service = PlatformDispatchService(launch: launcher.call);
+    test(
+      'sendText911 opens an SMS to 911 prefilled with the located text',
+      () async {
+        final launcher = _RecordingLauncher();
+        final service = PlatformDispatchService(launch: launcher.call);
 
-      await service.sendText911(
-        const DispatchLocation(label: 'My bedroom').withFix(
-          latitude: 37.42199,
-          longitude: -122.08405,
-        ),
-      );
+        await service.sendText911(
+          const DispatchLocation(
+            label: 'My bedroom',
+          ).withFix(latitude: 37.42199, longitude: -122.08405),
+        );
 
-      final Uri sms = launcher.launched.single;
-      expect(sms.scheme, 'sms');
-      expect(sms.path, '911');
-      // The body carries the coordinates + map link, percent-encoded.
-      final String body = Uri.decodeComponent(
-        sms.query.substring('body='.length),
-      );
-      expect(body, contains('GPS: 37.42199, -122.08405'));
-      expect(body, contains('https://maps.google.com/?q=37.42199,-122.08405'));
-    });
+        final Uri sms = launcher.launched.single;
+        expect(sms.scheme, 'sms');
+        expect(sms.path, '911');
+        // The body carries the coordinates + map link, percent-encoded.
+        final String body = Uri.decodeComponent(
+          sms.query.substring('body='.length),
+        );
+        expect(body, contains('GPS: 37.42199, -122.08405'));
+        expect(
+          body,
+          contains('https://maps.google.com/?q=37.42199,-122.08405'),
+        );
+      },
+    );
 
     test('a failed launch is reported as a failure result', () async {
       final launcher = _RecordingLauncher(result: false);

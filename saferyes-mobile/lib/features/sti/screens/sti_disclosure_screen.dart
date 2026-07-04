@@ -70,15 +70,28 @@ class StiDisclosureScreen extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 child: const Align(
                   alignment: Alignment.centerLeft,
-                  child: Icon(Symbols.arrow_back, size: 24, color: SyColors.ink),
+                  child: Icon(
+                    Symbols.arrow_back,
+                    size: 24,
+                    color: SyColors.ink,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              Text(_screenTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
+              Text(
+                _screenTitle,
+                style: SyType.screenTitle.copyWith(fontSize: 26),
+              ),
               const SizedBox(height: 8),
-              Text(_screenSub, style: SyType.body.copyWith(fontSize: 13, height: 1.5)),
+              Text(
+                _screenSub,
+                style: SyType.body.copyWith(fontSize: 13, height: 1.5),
+              ),
               const SizedBox(height: 16),
-              Text('$_youSharedPrefix${state.youLevelLabel}', style: SyType.overline()),
+              Text(
+                '$_youSharedPrefix${state.youLevelLabel}',
+                style: SyType.overline(),
+              ),
               const SizedBox(height: 8),
               _YouCard(state: state, l10n: l10n),
               const SizedBox(height: 16),
@@ -115,18 +128,37 @@ class _YouCard extends StatelessWidget {
             Container(
               width: 42,
               height: 42,
-              decoration: const BoxDecoration(color: SyColors.sage, shape: BoxShape.circle),
+              decoration: const BoxDecoration(
+                color: SyColors.sage,
+                shape: BoxShape.circle,
+              ),
               alignment: Alignment.center,
-              child: const Icon(Symbols.person, size: 22, color: Colors.white, fill: 1),
+              child: const Icon(
+                Symbols.person,
+                size: 22,
+                color: Colors.white,
+                fill: 1,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(_youCardTitle, style: TextStyle(fontFamily: SyType.sans, fontSize: 15, fontWeight: FontWeight.w600, color: SyColors.ink)),
+                  const Text(
+                    _youCardTitle,
+                    style: TextStyle(
+                      fontFamily: SyType.sans,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: SyColors.ink,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(_youCardSub, style: SyType.caption.copyWith(fontSize: 12)),
+                  Text(
+                    _youCardSub,
+                    style: SyType.caption.copyWith(fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -149,7 +181,10 @@ class _YouCard extends StatelessWidget {
   List<Widget> _body() => switch (state.shareLevelDisplay) {
     ShareLevel.full => _fullBody(),
     ShareLevel.date => [
-      Text(_dateOnlyLine, style: SyType.body.copyWith(fontSize: 13, height: 1.5)),
+      Text(
+        _dateOnlyLine,
+        style: SyType.body.copyWith(fontSize: 13, height: 1.5),
+      ),
     ],
     ShareLevel.verbal || ShareLevel.none => [
       Text(_verbalLine, style: SyType.body.copyWith(fontSize: 13, height: 1.5)),
@@ -164,13 +199,29 @@ class _YouCard extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+              color: SyColors.sageTint,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Symbols.verified_user, size: 17, color: SyColors.sageDeep, fill: 1),
+                const Icon(
+                  Symbols.verified_user,
+                  size: 17,
+                  color: SyColors.sageDeep,
+                  fill: 1,
+                ),
                 const SizedBox(width: 8),
-                Text(badge, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w700, color: SyColors.sageDeep)),
+                Text(
+                  badge,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: SyColors.sageDeep,
+                  ),
+                ),
               ],
             ),
           ),
@@ -182,12 +233,23 @@ class _YouCard extends StatelessWidget {
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(color: SyColors.goldTint3, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(
+            color: SyColors.goldTint3,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: RichText(
             text: TextSpan(
-              style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, height: 1.5, color: SyColors.goldText),
+              style: const TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 12,
+                height: 1.5,
+                color: SyColors.goldText,
+              ),
               children: [
-                TextSpan(text: state.panelMissingText, style: const TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(
+                  text: state.panelMissingText,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 TextSpan(text: ' ${state.panelMissingAre}$_missingSuffix'),
               ],
             ),
@@ -222,8 +284,8 @@ class _PanelRow extends StatelessWidget {
     final String sourceLabel = entry == null
         ? l10n.stiPanelNoResult
         : entry.kind == PanelSourceKind.document
-            ? l10n.stiPanelFromUpload
-            : '${l10n.stiPanelFromRecordsPrefix}${entry.source}';
+        ? l10n.stiPanelFromUpload
+        : '${l10n.stiPanelFromRecordsPrefix}${entry.source}';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
@@ -239,9 +301,20 @@ class _PanelRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(row.label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.ink)),
+                Text(
+                  row.label,
+                  style: const TextStyle(
+                    fontFamily: SyType.sans,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: SyColors.ink,
+                  ),
+                ),
                 const SizedBox(height: 1),
-                Text(sourceLabel, style: SyType.caption.copyWith(fontSize: 10.5)),
+                Text(
+                  sourceLabel,
+                  style: SyType.caption.copyWith(fontSize: 10.5),
+                ),
               ],
             ),
           ),
@@ -277,7 +350,10 @@ class _CelibacyLine extends StatelessWidget {
       ),
       const SizedBox(width: 8),
       Expanded(
-        child: Text(state.celibacyLine, style: SyType.body.copyWith(fontSize: 12.5, height: 1.4)),
+        child: Text(
+          state.celibacyLine,
+          style: SyType.body.copyWith(fontSize: 12.5, height: 1.4),
+        ),
       ),
     ],
   );
@@ -291,7 +367,10 @@ class _BookedNote extends StatelessWidget {
   @override
   Widget build(final BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-    decoration: BoxDecoration(color: SyColors.infoBlueTint, borderRadius: BorderRadius.circular(12)),
+    decoration: BoxDecoration(
+      color: SyColors.infoBlueTint,
+      borderRadius: BorderRadius.circular(12),
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -300,10 +379,18 @@ class _BookedNote extends StatelessWidget {
         Expanded(
           child: RichText(
             text: TextSpan(
-              style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, height: 1.45, color: SyColors.infoBlueDark),
+              style: const TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 12.5,
+                height: 1.45,
+                color: SyColors.infoBlueDark,
+              ),
               children: [
                 const TextSpan(text: _bookedPrefix),
-                TextSpan(text: date, style: const TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(
+                  text: date,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 const TextSpan(text: _bookedSuffix),
               ],
             ),
@@ -320,14 +407,24 @@ class _LegalBanner extends StatelessWidget {
   @override
   Widget build(final BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-    decoration: BoxDecoration(color: SyColors.goldTint, borderRadius: BorderRadius.circular(16)),
+    decoration: BoxDecoration(
+      color: SyColors.goldTint,
+      borderRadius: BorderRadius.circular(16),
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Icon(Symbols.balance, size: 20, color: SyColors.goldText),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(_legalBanner, style: SyType.body.copyWith(fontSize: 12, height: 1.55, color: SyColors.goldTextMuted)),
+          child: Text(
+            _legalBanner,
+            style: SyType.body.copyWith(
+              fontSize: 12,
+              height: 1.55,
+              color: SyColors.goldTextMuted,
+            ),
+          ),
         ),
       ],
     ),

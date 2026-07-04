@@ -57,7 +57,10 @@ void main() {
     expect(find.text('Negative'), findsWidgets);
     expect(find.text('Not on file'), findsWidgets);
     // The gap note (partnerHasMissing) surrounds the missing-panel labels.
-    expect(find.textContaining("nothing's hidden", findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining("nothing's hidden", findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tested-date only shows the date-only line, no panel', (
@@ -101,9 +104,15 @@ void main() {
     final h = _Harness();
     h.cubit
       ..shareLevelTap(ShareLevel.verbal)
-      ..appointmentSave(place: 'City Health Clinic', date: DateTime(2026, 7, 8));
+      ..appointmentSave(
+        place: 'City Health Clinic',
+        date: DateTime(2026, 7, 8),
+      );
     await tester.pumpWidget(h.build());
     await h.open(tester);
-    expect(find.textContaining('on the way', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('on the way', findRichText: true),
+      findsOneWidget,
+    );
   });
 }

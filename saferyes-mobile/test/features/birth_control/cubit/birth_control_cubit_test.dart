@@ -106,7 +106,8 @@ void main() {
       act: (final cubit) => cubit
         ..methodTap('implant')
         ..methodTap('iudc'),
-      verify: (final cubit) => expect(cubit.state.selectedIds, ['implant', 'iudc']),
+      verify: (final cubit) =>
+          expect(cubit.state.selectedIds, ['implant', 'iudc']),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -139,8 +140,11 @@ void main() {
         ..methodTap('condom')
         ..methodTap('withdrawal')
         ..methodTap('spermicide'),
-      verify: (final cubit) =>
-          expect(cubit.state.selectedIds, ['condom', 'withdrawal', 'spermicide']),
+      verify: (final cubit) => expect(cubit.state.selectedIds, [
+        'condom',
+        'withdrawal',
+        'spermicide',
+      ]),
     );
   });
 
@@ -149,7 +153,8 @@ void main() {
       'mode chips set the mode',
       build: BirthControlCubit.new,
       act: (final cubit) => cubit.modeTap(BirthControlMode.tryingToConceive),
-      verify: (final cubit) => expect(cubit.state.mode, BirthControlMode.tryingToConceive),
+      verify: (final cubit) =>
+          expect(cubit.state.mode, BirthControlMode.tryingToConceive),
     );
 
     blocTest<BirthControlCubit, BirthControlState>(
@@ -261,8 +266,16 @@ void main() {
 
     test('save gate: enabled when mode ≠ prevent OR ≥1 method selected', () {
       expect(const BirthControlState().saveEnabled, isFalse);
-      expect(const BirthControlState(mode: BirthControlMode.tryingToConceive).saveEnabled, isTrue);
-      expect(const BirthControlState(selectedIds: ['condom']).saveEnabled, isTrue);
+      expect(
+        const BirthControlState(
+          mode: BirthControlMode.tryingToConceive,
+        ).saveEnabled,
+        isTrue,
+      );
+      expect(
+        const BirthControlState(selectedIds: ['condom']).saveEnabled,
+        isTrue,
+      );
     });
   });
 }

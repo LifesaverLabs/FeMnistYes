@@ -29,8 +29,9 @@ class SharePlusTrustedContactInviteService
   @override
   Future<bool> sendInvite(final String message) async {
     try {
-      final ShareResult result =
-          await SharePlus.instance.share(ShareParams(text: message));
+      final ShareResult result = await SharePlus.instance.share(
+        ShareParams(text: message),
+      );
       return result.status == ShareResultStatus.success;
     } on Object {
       return false;

@@ -21,40 +21,42 @@ Widget _host(final ProfileCubit cubit, final Widget child) =>
 
 void main() {
   group('change safewords screen', () {
-    testWidgets('a too-short word blocks Send; valid words reach the sent view',
-        (final WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1000, 3000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'a too-short word blocks Send; valid words reach the sent view',
+      (final WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1000, 3000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final ProfileCubit cubit = ProfileCubit()..changeWordsOpen();
-      await tester.pumpWidget(_host(cubit, const ProfileChangeWordsScreen()));
+        final ProfileCubit cubit = ProfileCubit()..changeWordsOpen();
+        await tester.pumpWidget(_host(cubit, const ProfileChangeWordsScreen()));
 
-      expect(find.text('Change your safewords'), findsOneWidget);
-      // Fields seed with the effective defaults.
-      expect(find.text('Red light'), findsOneWidget);
-      expect(find.text('Yellow'), findsOneWidget);
+        expect(find.text('Change your safewords'), findsOneWidget);
+        // Fields seed with the effective defaults.
+        expect(find.text('Red light'), findsOneWidget);
+        expect(find.text('Yellow'), findsOneWidget);
 
-      // A single-character stop word disables Send.
-      await tester.enterText(find.byType(TextField).first, 'R');
-      await tester.pump();
-      expect(cubit.changeWordsReady, isFalse);
-      await tester.tap(find.text('Send to partner to confirm'));
-      await tester.pump();
-      expect(cubit.state.changeWordsStep, ChangeWordsStep.edit);
+        // A single-character stop word disables Send.
+        await tester.enterText(find.byType(TextField).first, 'R');
+        await tester.pump();
+        expect(cubit.changeWordsReady, isFalse);
+        await tester.tap(find.text('Send to partner to confirm'));
+        await tester.pump();
+        expect(cubit.state.changeWordsStep, ChangeWordsStep.edit);
 
-      // A valid stop word re-enables Send and reaches the sent confirmation.
-      await tester.enterText(find.byType(TextField).first, 'Pineapple');
-      await tester.pump();
-      expect(cubit.changeWordsReady, isTrue);
-      await tester.tap(find.text('Send to partner to confirm'));
-      await tester.pump();
+        // A valid stop word re-enables Send and reaches the sent confirmation.
+        await tester.enterText(find.byType(TextField).first, 'Pineapple');
+        await tester.pump();
+        expect(cubit.changeWordsReady, isTrue);
+        await tester.tap(find.text('Send to partner to confirm'));
+        await tester.pump();
 
-      expect(find.text('Sent to partner'), findsOneWidget);
-      expect(find.textContaining('Pineapple'), findsOneWidget);
-      expect(find.text('Practice them now'), findsOneWidget);
-      expect(cubit.state.changeWordsStep, ChangeWordsStep.saved);
-    });
+        expect(find.text('Sent to partner'), findsOneWidget);
+        expect(find.textContaining('Pineapple'), findsOneWidget);
+        expect(find.text('Practice them now'), findsOneWidget);
+        expect(cubit.state.changeWordsStep, ChangeWordsStep.saved);
+      },
+    );
   });
 }

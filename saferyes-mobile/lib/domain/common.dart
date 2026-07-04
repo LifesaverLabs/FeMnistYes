@@ -29,8 +29,11 @@ class PersonRef {
 /// `package:saferyes/data/demo/demo_partner.dart`).
 // ignore: avoid_classes_with_only_static_members — demo identity namespace, mirrors SyColors
 abstract final class People {
-  static const PersonRef you =
-      PersonRef(name: 'Jess', initial: 'J', colorHex: 0xFF5E7B60);
+  static const PersonRef you = PersonRef(
+    name: 'Jess',
+    initial: 'J',
+    colorHex: 0xFF5E7B60,
+  );
 
   /// Generic linked-partner stand-in for the standalone demo.
   static const PersonRef partner = PersonRef(
@@ -40,8 +43,11 @@ abstract final class People {
   );
 
   /// Shown before any partner is linked.
-  static const PersonRef partnerUnpaired =
-      PersonRef(name: 'your partner', initial: '+', colorHex: kDemoPartnerColor);
+  static const PersonRef partnerUnpaired = PersonRef(
+    name: 'your partner',
+    initial: '+',
+    colorHex: kDemoPartnerColor,
+  );
 
   static PersonRef of(final Speaker speaker, {final bool paired = true}) =>
       switch (speaker) {

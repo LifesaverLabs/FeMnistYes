@@ -39,7 +39,12 @@ class IdentityStep extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
           alignment: Alignment.center,
-          child: const Icon(Symbols.badge, size: 28, color: SyColors.sage, fill: 1),
+          child: const Icon(
+            Symbols.badge,
+            size: 28,
+            color: SyColors.sage,
+            fill: 1,
+          ),
         ),
         const SizedBox(height: 14),
         ObTitle(l10n.kAcctIdentityTitle, size: 25),
@@ -51,19 +56,16 @@ class IdentityStep extends StatelessWidget {
           size: 13,
         ),
         const SizedBox(height: 14),
-        _Label('Date of birth'),
-        _DobField(
-          value: dob,
-          onPick: identity.setDob,
-        ),
+        const _Label('Date of birth'),
+        _DobField(value: dob, onPick: identity.setDob),
         const SizedBox(height: 14),
-        _Label('Home state'),
+        const _Label('Home state'),
         _StateField(
           value: identity.state.myState,
           onChanged: identity.setMyState,
         ),
         const SizedBox(height: 14),
-        _Label('Your sex'),
+        const _Label('Your sex'),
         Row(
           children: [
             Expanded(
@@ -84,7 +86,7 @@ class IdentityStep extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        _Label('Orientation'),
+        const _Label('Orientation'),
         Row(
           children: [
             for (final (String value, String label) in const <(String, String)>[
@@ -179,7 +181,8 @@ class _DobField extends StatelessWidget {
     behavior: HitTestBehavior.opaque,
     onTap: () async {
       final DateTime now = DateTime.now();
-      final DateTime initial = DateTime.tryParse(value) ?? DateTime(now.year - 20);
+      final DateTime initial =
+          DateTime.tryParse(value) ?? DateTime(now.year - 20);
       final DateTime? picked = await showDatePicker(
         context: context,
         initialDate: initial,
@@ -221,10 +224,18 @@ class _StateField extends StatelessWidget {
         value: value.isEmpty ? null : value,
         hint: const Text(
           'Choose your state…',
-          style: TextStyle(fontFamily: SyType.sans, fontSize: 16, color: SyColors.muted),
+          style: TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 16,
+            color: SyColors.muted,
+          ),
         ),
         icon: const Icon(Symbols.expand_more, color: SyColors.muted),
-        style: const TextStyle(fontFamily: SyType.sans, fontSize: 16, color: SyColors.ink),
+        style: const TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 16,
+          color: SyColors.ink,
+        ),
         items: [
           for (final MapEntry<String, String> e in kStateNames.entries)
             DropdownMenuItem<String>(value: e.key, child: Text(e.value)),

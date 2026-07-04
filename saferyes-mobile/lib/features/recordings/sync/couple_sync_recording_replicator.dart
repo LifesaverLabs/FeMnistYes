@@ -122,8 +122,9 @@ class CoupleSyncRecordingReplicator implements RecordingReplicator {
     if (incoming == null) {
       return; // Chunk without a manifest — drop; a resume will recover it.
     }
-    incoming.received[payload['index']! as int] =
-        base64Decode(payload['data']! as String);
+    incoming.received[payload['index']! as int] = base64Decode(
+      payload['data']! as String,
+    );
     if (incoming.received.length < incoming.chunks) {
       return;
     }
@@ -135,7 +136,11 @@ class CoupleSyncRecordingReplicator implements RecordingReplicator {
     final assembled = builder.toBytes();
     _inbound.remove(id);
     if (sha256.convert(assembled).toString() != incoming.blobSha256) {
-      await _service.enqueue(typeAck, {'id': id, 'ok': false, 'reason': 'hash'});
+      await _service.enqueue(typeAck, {
+        'id': id,
+        'ok': false,
+        'reason': 'hash',
+      });
       return;
     }
     _incoming.add(

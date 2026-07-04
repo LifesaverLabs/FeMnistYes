@@ -2,7 +2,6 @@
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-
 import 'package:saferyes/app.dart';
 import 'package:saferyes/data/db/connection.dart';
 import 'package:saferyes/data/recordings/recording_clip_key.dart';
@@ -12,10 +11,10 @@ import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
 import 'package:saferyes/data/services/billing/in_app_purchase_billing_service.dart';
 import 'package:saferyes/data/services/dispatch/geolocator_location_provider.dart';
 import 'package:saferyes/data/services/dispatch/platform_dispatch_service.dart';
-import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
-import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
+import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
@@ -69,8 +68,9 @@ Future<void> main() async {
   // One shared Flic config repo: the button service records paired buttons into
   // it, and the couple-sync handler broadcasts/receives them so both phones know
   // the buttons at both bed locations.
-  final FlicConfigRepository? flicConfig =
-      settingsStore == null ? null : FlicConfigRepository(settingsStore);
+  final FlicConfigRepository? flicConfig = settingsStore == null
+      ? null
+      : FlicConfigRepository(settingsStore);
 
   runApp(
     SaferYesApp(

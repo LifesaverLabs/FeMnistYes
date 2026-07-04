@@ -106,7 +106,9 @@ class RecordingConsentRepository {
     return RecordingConsent(
       accepted: true,
       termsVersion: version,
-      acceptedAt: _parseDate(await _store.getString(_partnerAcceptedAt(linkId))),
+      acceptedAt: _parseDate(
+        await _store.getString(_partnerAcceptedAt(linkId)),
+      ),
     );
   }
 

@@ -68,23 +68,26 @@ void main() {
       expect(await again.deviceId(), first);
     });
 
-    test('buildMyQrText carries the persisted deviceId and round-trips', () async {
-      final qr = await alice.buildMyQrText(
-        displayName: 'Alice',
-        dateOfBirth: DateTime.parse(aliceDob),
-      );
-      final payload = await bob.parseQrPayload(qr);
-      expect(payload.deviceId, await alice.deviceId());
-      expect(payload.displayName, 'Alice');
-      expect(payload.dateOfBirthIso, aliceDob);
-      // Bob can derive the pairing from Alice's self-built code.
-      final partner = await bob.derivePairing(
-        payload,
-        ownDeviceId: await bob.deviceId(),
-      );
-      expect(partner.name, 'Alice');
-      expect(partner.id, await alice.deviceId());
-    });
+    test(
+      'buildMyQrText carries the persisted deviceId and round-trips',
+      () async {
+        final qr = await alice.buildMyQrText(
+          displayName: 'Alice',
+          dateOfBirth: DateTime.parse(aliceDob),
+        );
+        final payload = await bob.parseQrPayload(qr);
+        expect(payload.deviceId, await alice.deviceId());
+        expect(payload.displayName, 'Alice');
+        expect(payload.dateOfBirthIso, aliceDob);
+        // Bob can derive the pairing from Alice's self-built code.
+        final partner = await bob.derivePairing(
+          payload,
+          ownDeviceId: await bob.deviceId(),
+        );
+        expect(partner.name, 'Alice');
+        expect(partner.id, await alice.deviceId());
+      },
+    );
 
     test('tampered display name is rejected as bad_signature', () async {
       final qrText = await aliceQr();

@@ -14,20 +14,33 @@ import 'package:saferyes/data/ledger/settings_ledger_store.dart';
 import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/auth/firebase_auth_service.dart'
+    show FirebaseAuthService;
 import 'package:saferyes/data/services/billing/billing_service.dart';
-import 'package:saferyes/data/services/auth/firebase_auth_service.dart' show FirebaseAuthService;
+import 'package:saferyes/data/services/billing/in_app_purchase_billing_service.dart'
+    show InAppPurchaseBillingService;
+import 'package:saferyes/data/services/billing/stub_billing_service.dart'
+    show StubBillingService;
 import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
+import 'package:saferyes/data/services/dispatch/geolocator_location_provider.dart'
+    show GeolocatorLocationProvider;
 import 'package:saferyes/data/services/dispatch/location_provider.dart';
-import 'package:saferyes/data/services/listening_service.dart';
-import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
-import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
-import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
-import 'package:saferyes/data/services/pairing/pairing_role.dart';
+import 'package:saferyes/data/services/dispatch/platform_dispatch_service.dart'
+    show PlatformDispatchService;
+import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart'
+    show StubDispatchService;
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening_service.dart';
+import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
+import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
+import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
+import 'package:saferyes/data/services/session/platform_session_foreground_service.dart'
+    show PlatformSessionForegroundService;
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
@@ -65,8 +78,8 @@ import 'package:saferyes/features/recordings/couple_link_coordinator.dart';
 import 'package:saferyes/features/recordings/sync/drift_recording_store.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/cubit/training_cubit.dart';
-import 'package:saferyes/features/safety/screens/safety_screen.dart';
 import 'package:saferyes/features/safety/flic_button_coordinator.dart';
+import 'package:saferyes/features/safety/screens/safety_screen.dart';
 import 'package:saferyes/features/safety/screens/sos_screen.dart';
 import 'package:saferyes/features/safety/screens/training_screen.dart';
 import 'package:saferyes/features/safety/screens/trusted_contact_screen.dart';
@@ -82,6 +95,8 @@ import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/health/consumer_health_consent.dart';
 import 'package:saferyes/features/sti/health/health_document_import_service.dart';
 import 'package:saferyes/features/sti/health/health_records_service.dart';
+import 'package:saferyes/features/sti/health/platform_health_records_service.dart'
+    show PlatformHealthRecordsService;
 import 'package:saferyes/features/sti/screens/sti_disclosure_screen.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
@@ -223,163 +238,172 @@ class SaferYesApp extends StatelessWidget {
         child: Provider<QrPairingService?>.value(
           value: qrPairingService,
           child: MultiBlocProvider(
-        providers: [
-          BlocProvider(create: (_) => NavCubit()),
-          BlocProvider(
-            create: (_) => IdentityCubit(clock: clock, store: settingsStore),
-          ),
-          BlocProvider(
-            create: (final ctx) => PartnershipCubit(
-              scenario: scenario,
-              clock: clock,
-              store: settingsStore,
-              myAge: () => ctx.read<IdentityCubit>().myAge,
-              myStateCode: () => ctx.read<IdentityCubit>().myStateCode,
-              // Symmetric linkId across both phones (composition root only).
-              myDeviceId: myDeviceId,
-              // Capture the partner's durable recording consent live on pairing
-              // (no store in demo/tests → null → no-op).
-              recordingAuthorization: store == null
-                  ? null
-                  : RecordingAuthorization(RecordingConsentRepository(store)),
-              // Real store billing on device; null → StubBillingService.
-              billing: billing,
-            ),
-          ),
-          BlocProvider(
-            create: (final ctx) => OnboardingCubit(
-              identity: ctx.read<IdentityCubit>(),
-              // Real provider sign-in: the ambient AuthService is the injected
-              // FirebaseAuthService on device, LocalAuthService in demo/tests.
-              authService: ctx.read<AuthService>(),
-              // Accepting the T&C establishes conflict-recording consent;
-              // persist it on device (no store in demo/tests → no-op).
-              onTermsAccepted: store == null
-                  ? null
-                  : () => RecordingAuthorization(
-                      RecordingConsentRepository(store),
-                    ).acceptTerms(
-                      termsVersion: kRecordingTermsVersion,
-                      now: clock.now(),
-                    ),
-              planSnapshot: () {
-                final PartnershipState p = ctx.read<PartnershipCubit>().state;
-                return (
-                  plan: p.plan,
-                  paired: p.paired,
-                  trialActive: p.trialActive,
-                );
-              },
-              // First-run gate: hydrate the persisted completion flag and show
-              // onboarding until it's done (no store in demo/tests → never
-              // hydrates → the shell shows directly).
-              store: settingsStore,
-            ),
-          ),
-          BlocProvider(
-            create: (_) => SessionCubit(
-              clock: clock,
-              tickerEnabled: enableSessionTicker,
-              store: settingsStore,
-              // Real sherpa listening on device; simulated in demo/tests
-              // (MANUAL_TESTING_REQUIRED §1).
-              listening: listeningService ?? SimulatedListeningService(),
-              // Keeps listening alive in the background + brings a safeword to
-              // the front. Null → no-op (demo/tests); `main` injects the real one.
-              foreground: sessionForeground,
-            ),
-          ),
-          BlocProvider(
-            create: (_) => JournalCubit(clock: clock, store: settingsStore),
-          ),
-          BlocProvider(create: (_) => ClipCubit()),
-          BlocProvider(create: (_) => PlacesCubit(clock: clock)),
-          BlocProvider(create: (_) => CheckInCubit(store: settingsStore)),
-          BlocProvider(create: (_) => ClosenessCubit(store: settingsStore)),
-          BlocProvider(create: (_) => ConsentPulseCubit(store: settingsStore)),
-          BlocProvider(create: (_) => GroundRulesCubit(store: settingsStore)),
-          BlocProvider(create: (_) => BirthControlCubit(store: settingsStore)),
-          BlocProvider(create: (_) => MorningAfterCubit()),
-          BlocProvider(
-            create: (_) => StiCubit(
-              store: store,
-              health: healthRecords,
-              documentImport: healthDocumentImport,
-              // MHMDA: separate, explicit, recorded consent gates the health
-              // records read (null in demo/tests → gate skipped).
-              healthConsent: store == null
-                  ? null
-                  : ConsumerHealthConsentRepository(store, clock: clock),
-              // Audit trail for health-data consent, read, and deletion.
-              ledger: ledger,
-            ),
-          ),
-          BlocProvider(create: (_) => BondCubit(store: settingsStore)),
-          BlocProvider(
-            // Real SOS events append to the durable ledger. On device the
-            // injected [PlatformDispatchService] dials/texts 911 and the
-            // [GeolocatorLocationProvider] captures the GPS fix embedded in that
-            // text; both are null in demo/tests (stub dispatch + no fix). The
-            // silent Neighbor 911 crowd raise stays a documented vendor seam
-            // (MANDATORY_INTEGRATION_SETUP.md).
-            create: (_) => SafetyCubit(
-              store: settingsStore,
-              ledger: ledger,
-              dispatch: dispatch,
-              location: location,
-              invite: const SharePlusTrustedContactInviteService(),
-            ),
-          ),
-          BlocProvider(
-            create: (final ctx) => TrainingCubit(
-              onDrillComplete: () => ctx.read<BondCubit>().markDrillComplete(),
-            ),
-          ),
-          BlocProvider(create: (_) => SecurityCubit()),
-          BlocProvider(
-            create: (_) =>
-                BiometricGateCubit(authenticator: biometricAuthenticator),
-          ),
-          BlocProvider(
-            // The bystander-button pairing flow drives the real Flic scan when
-            // a service is injected (device); `null` keeps the simulated flow.
-            create: (_) =>
-                ProfileCubit(store: settingsStore, flicButton: flicButton),
-          ),
-        ],
-        child: MaterialApp(
-          onGenerateTitle: (final ctx) => AppLocalizations.of(ctx).appTitle,
-          debugShowCheckedModeBanner: false,
-          theme: SyTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          // The biometric gate sits above the Navigator so it covers pushed
-          // routes and sheets (spec 07 §4.24).
-          builder: (final ctx, final child) => Stack(
-            children: [
-              ?child,
-              const BiometricGateOverlay(),
+            providers: [
+              BlocProvider(create: (_) => NavCubit()),
+              BlocProvider(
+                create: (_) =>
+                    IdentityCubit(clock: clock, store: settingsStore),
+              ),
+              BlocProvider(
+                create: (final ctx) => PartnershipCubit(
+                  scenario: scenario,
+                  clock: clock,
+                  store: settingsStore,
+                  myAge: () => ctx.read<IdentityCubit>().myAge,
+                  myStateCode: () => ctx.read<IdentityCubit>().myStateCode,
+                  // Symmetric linkId across both phones (composition root only).
+                  myDeviceId: myDeviceId,
+                  // Capture the partner's durable recording consent live on pairing
+                  // (no store in demo/tests → null → no-op).
+                  recordingAuthorization: store == null
+                      ? null
+                      : RecordingAuthorization(
+                          RecordingConsentRepository(store),
+                        ),
+                  // Real store billing on device; null → StubBillingService.
+                  billing: billing,
+                ),
+              ),
+              BlocProvider(
+                create: (final ctx) => OnboardingCubit(
+                  identity: ctx.read<IdentityCubit>(),
+                  // Real provider sign-in: the ambient AuthService is the injected
+                  // FirebaseAuthService on device, LocalAuthService in demo/tests.
+                  authService: ctx.read<AuthService>(),
+                  // Accepting the T&C establishes conflict-recording consent;
+                  // persist it on device (no store in demo/tests → no-op).
+                  onTermsAccepted: store == null
+                      ? null
+                      : () =>
+                            RecordingAuthorization(
+                              RecordingConsentRepository(store),
+                            ).acceptTerms(
+                              termsVersion: kRecordingTermsVersion,
+                              now: clock.now(),
+                            ),
+                  planSnapshot: () {
+                    final PartnershipState p = ctx
+                        .read<PartnershipCubit>()
+                        .state;
+                    return (
+                      plan: p.plan,
+                      paired: p.paired,
+                      trialActive: p.trialActive,
+                    );
+                  },
+                  // First-run gate: hydrate the persisted completion flag and show
+                  // onboarding until it's done (no store in demo/tests → never
+                  // hydrates → the shell shows directly).
+                  store: settingsStore,
+                ),
+              ),
+              BlocProvider(
+                create: (_) => SessionCubit(
+                  clock: clock,
+                  tickerEnabled: enableSessionTicker,
+                  store: settingsStore,
+                  // Real sherpa listening on device; simulated in demo/tests
+                  // (MANUAL_TESTING_REQUIRED §1).
+                  listening: listeningService ?? SimulatedListeningService(),
+                  // Keeps listening alive in the background + brings a safeword to
+                  // the front. Null → no-op (demo/tests); `main` injects the real one.
+                  foreground: sessionForeground,
+                ),
+              ),
+              BlocProvider(
+                create: (_) => JournalCubit(clock: clock, store: settingsStore),
+              ),
+              BlocProvider(create: (_) => ClipCubit()),
+              BlocProvider(create: (_) => PlacesCubit(clock: clock)),
+              BlocProvider(create: (_) => CheckInCubit(store: settingsStore)),
+              BlocProvider(create: (_) => ClosenessCubit(store: settingsStore)),
+              BlocProvider(
+                create: (_) => ConsentPulseCubit(store: settingsStore),
+              ),
+              BlocProvider(
+                create: (_) => GroundRulesCubit(store: settingsStore),
+              ),
+              BlocProvider(
+                create: (_) => BirthControlCubit(store: settingsStore),
+              ),
+              BlocProvider(create: (_) => MorningAfterCubit()),
+              BlocProvider(
+                create: (_) => StiCubit(
+                  store: store,
+                  health: healthRecords,
+                  documentImport: healthDocumentImport,
+                  // MHMDA: separate, explicit, recorded consent gates the health
+                  // records read (null in demo/tests → gate skipped).
+                  healthConsent: store == null
+                      ? null
+                      : ConsumerHealthConsentRepository(store, clock: clock),
+                  // Audit trail for health-data consent, read, and deletion.
+                  ledger: ledger,
+                ),
+              ),
+              BlocProvider(create: (_) => BondCubit(store: settingsStore)),
+              BlocProvider(
+                // Real SOS events append to the durable ledger. On device the
+                // injected [PlatformDispatchService] dials/texts 911 and the
+                // [GeolocatorLocationProvider] captures the GPS fix embedded in that
+                // text; both are null in demo/tests (stub dispatch + no fix). The
+                // silent Neighbor 911 crowd raise stays a documented vendor seam
+                // (MANDATORY_INTEGRATION_SETUP.md).
+                create: (_) => SafetyCubit(
+                  store: settingsStore,
+                  ledger: ledger,
+                  dispatch: dispatch,
+                  location: location,
+                  invite: const SharePlusTrustedContactInviteService(),
+                ),
+              ),
+              BlocProvider(
+                create: (final ctx) => TrainingCubit(
+                  onDrillComplete: () =>
+                      ctx.read<BondCubit>().markDrillComplete(),
+                ),
+              ),
+              BlocProvider(create: (_) => SecurityCubit()),
+              BlocProvider(
+                create: (_) =>
+                    BiometricGateCubit(authenticator: biometricAuthenticator),
+              ),
+              BlocProvider(
+                // The bystander-button pairing flow drives the real Flic scan when
+                // a service is injected (device); `null` keeps the simulated flow.
+                create: (_) =>
+                    ProfileCubit(store: settingsStore, flicButton: flicButton),
+              ),
             ],
-          ),
-          // First-run onboarding gates the app shell; once complete, the shell
-          // (with its recording/BLE link host) shows.
-          home: OnboardingGate(
-            child: FlicButtonHost(
-              service: flicButton,
-              child: CoupleLinkHost(
-                store: store,
-                secureStore: secureStore,
-                keys: ecdhKeys,
-                deviceId: myDeviceId,
-                clipKey: clipKey,
-                ledger: ledger,
-                clock: clock,
-                flicConfig: flicConfig,
-                child: const RootShellHost(),
+            child: MaterialApp(
+              onGenerateTitle: (final ctx) => AppLocalizations.of(ctx).appTitle,
+              debugShowCheckedModeBanner: false,
+              theme: SyTheme.light(),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              // The biometric gate sits above the Navigator so it covers pushed
+              // routes and sheets (spec 07 §4.24).
+              builder: (final ctx, final child) =>
+                  Stack(children: [?child, const BiometricGateOverlay()]),
+              // First-run onboarding gates the app shell; once complete, the shell
+              // (with its recording/BLE link host) shows.
+              home: OnboardingGate(
+                child: FlicButtonHost(
+                  service: flicButton,
+                  child: CoupleLinkHost(
+                    store: store,
+                    secureStore: secureStore,
+                    keys: ecdhKeys,
+                    deviceId: myDeviceId,
+                    clipKey: clipKey,
+                    ledger: ledger,
+                    clock: clock,
+                    flicConfig: flicConfig,
+                    child: const RootShellHost(),
+                  ),
+                ),
               ),
             ),
-          ),
-          ),
           ),
         ),
       ),
@@ -412,9 +436,9 @@ class SaferYesApp extends StatelessWidget {
 /// rather than fabricate a key — no key ⇒ no transport ⇒ no recording.
 class CoupleLinkHost extends StatefulWidget {
   const CoupleLinkHost({
-    super.key,
     required this.child,
     required this.clock,
+    super.key,
     this.store,
     this.secureStore,
     this.keys,
@@ -569,7 +593,10 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
   /// link truly drops the partner's key material (the cubit already cleared the
   /// durable partner record). Uses the cached ref because the record may already
   /// be gone by the time this fires.
-  void _onPairedState(final PartnershipState state, final SecureStore secureStore) {
+  void _onPairedState(
+    final PartnershipState state,
+    final SecureStore secureStore,
+  ) {
     if (state.paired == _wasPaired) {
       return;
     }
@@ -605,7 +632,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
 /// single press starts a session (→ listening), double press ends it, a hold
 /// raises SOS. A no-op passthrough in demo / tests.
 class FlicButtonHost extends StatefulWidget {
-  const FlicButtonHost({super.key, required this.service, required this.child});
+  const FlicButtonHost({required this.service, required this.child, super.key});
 
   final FlicButtonService? service;
   final Widget child;
@@ -654,88 +681,88 @@ class RootShellHost extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => RootShell(
-      onSos: () => showSos(context),
-      tabs: {
-        SyTab.home: (final tabCtx) => HomeScreen(
-          onOpenFlow: (final flow) {
-            switch (flow) {
-              case HomeFlow.startSheet:
-                showStartSheet(tabCtx);
-              case HomeFlow.closeness:
-                showClosenessSheet(tabCtx);
-              case HomeFlow.morningAfter:
-                showMorningAfter(tabCtx);
-              case HomeFlow.sti:
-                showSti(tabCtx);
-              case HomeFlow.pairing:
-                showPairing(tabCtx);
-              case HomeFlow.standardCheckIn:
-              case HomeFlow.freshSign:
-              case HomeFlow.drill:
-                break;
-            }
-          },
-        ),
-        SyTab.partner: (final tabCtx) => PartnerScreen(
-          onOpenFlow: (final flow) {
-            switch (flow) {
-              case PartnerFlow.groundRules:
-                showGroundRules(tabCtx);
-              case PartnerFlow.birthControl:
-                showBirthControl(tabCtx);
-              case PartnerFlow.sti:
-                showSti(tabCtx);
-              case PartnerFlow.bond:
-                showBond(tabCtx);
-              case PartnerFlow.pairing:
-                showPairing(tabCtx);
-              case PartnerFlow.sharedHealth:
-                showStiDisclosure(tabCtx);
-            }
-          },
-        ),
-        SyTab.safety: (final tabCtx) => SafetyScreen(
-          onOpenFlow: (final flow) {
-            switch (flow) {
-              case SafetyFlow.places:
-                showPlaces(tabCtx);
-              case SafetyFlow.changeWords:
-                showChangeSafewordsFlow(tabCtx);
-              case SafetyFlow.bystander:
-                showBystanderButtonFlow(tabCtx);
-              case SafetyFlow.voiceCheck:
-                showVoiceCheckFlow(tabCtx);
-              case SafetyFlow.trustedContact:
-                showTrustedContact(tabCtx);
-              case SafetyFlow.drill:
-                showDrill(tabCtx);
-              case SafetyFlow.practiceSafewords:
-              case SafetyFlow.emergencyStyle:
-              case SafetyFlow.consentPulse:
-                break;
-            }
-          },
-        ),
-        SyTab.journal: (_) => const JournalScreen(),
-        SyTab.profile: (final tabCtx) => ProfileScreen(
-          onOpenFlow: (final flow) {
-            switch (flow) {
-              case ProfileFlow.plan:
-                showPlan(tabCtx);
-              case ProfileFlow.security:
-                showSecurity(tabCtx);
-              case ProfileFlow.replayOnboarding:
-                showOnboarding(tabCtx);
-              case ProfileFlow.account:
-              case ProfileFlow.preferences:
-              case ProfileFlow.feedback:
-              case ProfileFlow.about:
-              case ProfileFlow.privacy:
-              case ProfileFlow.signOut:
-                showProfileSection(tabCtx, flow);
-            }
-          },
-        ),
-      },
-    );
+    onSos: () => showSos(context),
+    tabs: {
+      SyTab.home: (final tabCtx) => HomeScreen(
+        onOpenFlow: (final flow) {
+          switch (flow) {
+            case HomeFlow.startSheet:
+              showStartSheet(tabCtx);
+            case HomeFlow.closeness:
+              showClosenessSheet(tabCtx);
+            case HomeFlow.morningAfter:
+              showMorningAfter(tabCtx);
+            case HomeFlow.sti:
+              showSti(tabCtx);
+            case HomeFlow.pairing:
+              showPairing(tabCtx);
+            case HomeFlow.standardCheckIn:
+            case HomeFlow.freshSign:
+            case HomeFlow.drill:
+              break;
+          }
+        },
+      ),
+      SyTab.partner: (final tabCtx) => PartnerScreen(
+        onOpenFlow: (final flow) {
+          switch (flow) {
+            case PartnerFlow.groundRules:
+              showGroundRules(tabCtx);
+            case PartnerFlow.birthControl:
+              showBirthControl(tabCtx);
+            case PartnerFlow.sti:
+              showSti(tabCtx);
+            case PartnerFlow.bond:
+              showBond(tabCtx);
+            case PartnerFlow.pairing:
+              showPairing(tabCtx);
+            case PartnerFlow.sharedHealth:
+              showStiDisclosure(tabCtx);
+          }
+        },
+      ),
+      SyTab.safety: (final tabCtx) => SafetyScreen(
+        onOpenFlow: (final flow) {
+          switch (flow) {
+            case SafetyFlow.places:
+              showPlaces(tabCtx);
+            case SafetyFlow.changeWords:
+              showChangeSafewordsFlow(tabCtx);
+            case SafetyFlow.bystander:
+              showBystanderButtonFlow(tabCtx);
+            case SafetyFlow.voiceCheck:
+              showVoiceCheckFlow(tabCtx);
+            case SafetyFlow.trustedContact:
+              showTrustedContact(tabCtx);
+            case SafetyFlow.drill:
+              showDrill(tabCtx);
+            case SafetyFlow.practiceSafewords:
+            case SafetyFlow.emergencyStyle:
+            case SafetyFlow.consentPulse:
+              break;
+          }
+        },
+      ),
+      SyTab.journal: (_) => const JournalScreen(),
+      SyTab.profile: (final tabCtx) => ProfileScreen(
+        onOpenFlow: (final flow) {
+          switch (flow) {
+            case ProfileFlow.plan:
+              showPlan(tabCtx);
+            case ProfileFlow.security:
+              showSecurity(tabCtx);
+            case ProfileFlow.replayOnboarding:
+              showOnboarding(tabCtx);
+            case ProfileFlow.account:
+            case ProfileFlow.preferences:
+            case ProfileFlow.feedback:
+            case ProfileFlow.about:
+            case ProfileFlow.privacy:
+            case ProfileFlow.signOut:
+              showProfileSection(tabCtx, flow);
+          }
+        },
+      ),
+    },
+  );
 }

@@ -33,7 +33,10 @@ void main() {
     });
 
     test('confirmed needs ≥3 samples AND ≤8 m accuracy', () {
-      expect(captureStatus(sampleCount: 3, accuracyMeters: 5).confirmed, isTrue);
+      expect(
+        captureStatus(sampleCount: 3, accuracyMeters: 5).confirmed,
+        isTrue,
+      );
       expect(
         captureStatus(sampleCount: 3, accuracyMeters: 8).confirmed,
         isTrue,
@@ -46,7 +49,10 @@ void main() {
         captureStatus(sampleCount: 2, accuracyMeters: 5).confirmed,
         isFalse,
       );
-      expect(captureStatus(sampleCount: 4, accuracyMeters: 4).confirmed, isTrue);
+      expect(
+        captureStatus(sampleCount: 4, accuracyMeters: 4).confirmed,
+        isTrue,
+      );
     });
 
     test('confirmed places get the Precise chip', () {

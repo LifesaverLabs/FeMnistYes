@@ -42,9 +42,7 @@ class FakeBillingService implements BillingService {
   @override
   Future<BillingPurchase?> restore() async {
     calls.add('restore');
-    return _entitlement.active
-        ? BillingPurchase.success(_entitlement)
-        : null;
+    return _entitlement.active ? BillingPurchase.success(_entitlement) : null;
   }
 
   @override
