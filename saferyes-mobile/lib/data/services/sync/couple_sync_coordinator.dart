@@ -15,8 +15,10 @@ class CoupleSyncCoordinator {
   CoupleSyncCoordinator({
     required final CoupleSyncService service,
     required final List<FeatureSyncHandler> handlers,
+    final void Function()? onInboundFrame,
   }) : _handlers = handlers,
-       _byType = {for (final h in handlers) h.type: h} {
+       _byType = {for (final h in handlers) h.type: h},
+       _onInboundFrame = onInboundFrame {
     assert(
       _byType.length == handlers.length,
       'FeatureSyncHandlers must have unique types',
@@ -29,10 +31,21 @@ class CoupleSyncCoordinator {
 
   final List<FeatureSyncHandler> _handlers;
   final Map<String, FeatureSyncHandler> _byType;
+
+  /// Fired once per verified inbound partner frame that a handler owns — used to
+  /// wake the partner's phone with a notification (foreground). Never fires for
+  /// this device's own changes: only the OTHER phone's frames reach `inbound`.
+  final void Function()? _onInboundFrame;
   StreamSubscription<SyncEnvelope>? _subscription;
 
-  void _route(final SyncEnvelope envelope) =>
-      _byType[envelope.type]?.applyRemote(envelope.payload);
+  void _route(final SyncEnvelope envelope) {
+    final FeatureSyncHandler? handler = _byType[envelope.type];
+    if (handler == null) {
+      return;
+    }
+    handler.applyRemote(envelope.payload);
+    _onInboundFrame?.call();
+  }
 
   Future<void> dispose() async {
     await _subscription?.cancel();

@@ -33,6 +33,7 @@ class CoupleLinkManager {
     final String? partnerSigningKeyBase64,
     final void Function(CoupleSyncService service)? onConnected,
     final void Function()? onDisconnected,
+    final void Function()? onPartnerFrame,
   }) : _openTransport = openTransport,
        _sessionKey = sessionKey,
        _groundRules = groundRules,
@@ -43,7 +44,8 @@ class CoupleLinkManager {
        _keys = keys,
        _partnerSigningKeyBase64 = partnerSigningKeyBase64,
        _onConnected = onConnected,
-       _onDisconnected = onDisconnected;
+       _onDisconnected = onDisconnected,
+       _onPartnerFrame = onPartnerFrame;
 
   final Future<DisposableSyncTransport> Function() _openTransport;
   final Future<List<int>> Function() _sessionKey;
@@ -56,6 +58,7 @@ class CoupleLinkManager {
   final String? _partnerSigningKeyBase64;
   final void Function(CoupleSyncService service)? _onConnected;
   final void Function()? _onDisconnected;
+  final void Function()? _onPartnerFrame;
 
   bool _active = false;
   LiveCoupleSync? _live;
@@ -88,6 +91,7 @@ class CoupleLinkManager {
       flicConfig: _flicConfig,
       keys: _keys,
       partnerSigningKeyBase64: _partnerSigningKeyBase64,
+      onPartnerFrame: _onPartnerFrame,
     );
     _connectionSub = transport.connectionStates.listen((final connected) {
       if (!connected) {

@@ -157,6 +157,12 @@ class CoupleLinkCoordinator {
       ledger: _ledger,
       keys: _keys,
       partnerSigningKeyBase64: _partnerSigningKeyBase64,
+      // Foreground: wake this phone with a notification when a verified partner
+      // frame arrives (the author's own frames never come back through inbound,
+      // so this never fires for one's own action).
+      onPartnerFrame: _push == null
+          ? null
+          : () => unawaited(_push.showPartnerUpdate()),
     );
     _link = link;
     // Subscribe to the couple's cloud wake topic for the lifetime of the link.

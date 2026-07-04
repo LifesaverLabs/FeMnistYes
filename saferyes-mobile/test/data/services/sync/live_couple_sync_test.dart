@@ -90,4 +90,49 @@ void main() {
     await pump();
     expect(bond.state.greens, 7);
   });
+
+  test('onPartnerFrame fires for an inbound partner frame, not local ones',
+      () async {
+    final transport = _FakeTransport();
+    final groundRules = GroundRulesCubit();
+    final bond = BondCubit();
+    final session = SessionCubit(
+      clock: FixedClock(DateTime(2026, 7, 3)),
+      tickerEnabled: false,
+      listening: SimulatedListeningService(),
+    );
+    var partnerFrames = 0;
+    final live = LiveCoupleSync.connect(
+      transport: transport,
+      sessionKey: key,
+      groundRules: groundRules,
+      bond: bond,
+      session: session,
+      onPartnerFrame: () => partnerFrames++,
+    );
+    addTearDown(() async {
+      await live.dispose();
+      await groundRules.close();
+      await bond.close();
+      await session.close();
+    });
+
+    // A local change broadcasts outbound but must NOT trigger a partner wake.
+    groundRules
+      ..newRuleChanged('No phones in the room')
+      ..addRule();
+    await pump();
+    expect(partnerFrames, 0, reason: 'own changes never wake this phone');
+
+    // An inbound partner frame does.
+    const envelope = SyncEnvelope(
+      type: 'bond_greens',
+      payload: {'greens': 5},
+      signature: '',
+    );
+    final sealed = await SessionCipher(key).seal(envelope.encode());
+    transport.deliver(sealed.bytes);
+    await pump();
+    expect(partnerFrames, 1);
+  });
 }

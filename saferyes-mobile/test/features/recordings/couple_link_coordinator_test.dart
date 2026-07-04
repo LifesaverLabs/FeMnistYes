@@ -29,6 +29,7 @@ import 'package:saferyes/features/session/cubit/session_cubit.dart';
 class _FakePush implements PushNotificationService {
   String? subscribed;
   String? unsubscribed;
+  int partnerUpdates = 0;
 
   @override
   Future<String?> initialize() async => 'fake-token';
@@ -38,6 +39,8 @@ class _FakePush implements PushNotificationService {
   @override
   Future<void> unsubscribeFromCouple(final String linkId) async =>
       unsubscribed = linkId;
+  @override
+  Future<void> showPartnerUpdate() async => partnerUpdates++;
   @override
   Future<void> dispose() async {}
 }

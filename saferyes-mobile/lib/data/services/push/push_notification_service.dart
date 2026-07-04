@@ -13,7 +13,16 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// mockable so cubits/tests never touch Firebase.
 ///
 /// Delivery topic is `pairing_<linkId>` — the couple's symmetric link id — so a
-/// single relay write fans out to both phones (the writer ignores its own echo).
+/// single relay write fans out to both phones. Because a topic can't exclude the
+/// publisher, BOTH members receive the wake, including the author. So we do NOT
+/// show a notification on raw foreground receipt (that would notify the author
+/// of their own action). Instead:
+///   • Foreground: the couple-sync inbound path calls [showPartnerUpdate] only
+///     when a *verified partner frame* is decoded — the author's own frames
+///     never come back through inbound, so the author is never notified.
+///   • Background/terminated: the app isn't running to decode, so the top-level
+///     [firebaseMessagingBackgroundHandler] shows the generic wake. The backgrounded
+///     recipient is the partner (the author is in the foreground when they act).
 abstract interface class PushNotificationService {
   /// Ask the OS for notification permission and initialise messaging. Returns
   /// this device's FCM token, or `null` when unavailable / denied.
@@ -24,6 +33,11 @@ abstract interface class PushNotificationService {
 
   /// Stop receiving the couple's relays (on unlink / sign-out).
   Future<void> unsubscribeFromCouple(final String linkId);
+
+  /// Surface the generic wake notification for a genuine partner update. Called
+  /// from the couple-sync inbound path (foreground), never on raw FCM receipt,
+  /// so it never fires for the author's own relayed frame.
+  Future<void> showPartnerUpdate();
 
   Future<void> dispose();
 }
@@ -40,6 +54,9 @@ class NoopPushNotificationService implements PushNotificationService {
 
   @override
   Future<void> unsubscribeFromCouple(final String linkId) async {}
+
+  @override
+  Future<void> showPartnerUpdate() async {}
 
   @override
   Future<void> dispose() async {}
@@ -108,17 +125,15 @@ class FirebasePushNotificationService implements PushNotificationService {
 
   final FirebaseMessaging _messaging;
   final FlutterLocalNotificationsPlugin _notifications;
-  StreamSubscription<RemoteMessage>? _foregroundSub;
 
   @override
   Future<String?> initialize() async {
     try {
       await _messaging.requestPermission();
-      // A foreground message doesn't surface a notification on its own — show
-      // the same generic wake the OS shows when backgrounded.
-      _foregroundSub ??= FirebaseMessaging.onMessage.listen((final _) {
-        unawaited(_showWakeNotification(_notifications));
-      });
+      // Deliberately NO onMessage → show handler: a foreground wake reaches the
+      // author too, and showing it there would notify them of their own action.
+      // The couple-sync inbound path calls showPartnerUpdate() for real partner
+      // frames only; a backgrounded partner is covered by the background handler.
       return await _messaging.getToken();
     } on Object catch (e) {
       debugPrint('[Push] initialize failed: $e');
@@ -137,10 +152,10 @@ class FirebasePushNotificationService implements PushNotificationService {
   }
 
   @override
-  Future<void> dispose() async {
-    await _foregroundSub?.cancel();
-    _foregroundSub = null;
-  }
+  Future<void> showPartnerUpdate() => _showWakeNotification(_notifications);
+
+  @override
+  Future<void> dispose() async {}
 
   /// The couple's fan-out topic. FCM topic names allow `[a-zA-Z0-9-_.~%]`; the
   /// linkId is hex, so it is already safe.

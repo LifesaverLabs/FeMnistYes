@@ -52,6 +52,7 @@ class CoupleLink {
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
+    final void Function()? onPartnerFrame,
   }) : _session = session,
        _buildBuffer = buildBuffer,
        _recordingStore = recordingStore,
@@ -74,6 +75,7 @@ class CoupleLink {
       partnerSigningKeyBase64: partnerSigningKeyBase64,
       onConnected: _attachRecording,
       onDisconnected: _detachRecording,
+      onPartnerFrame: onPartnerFrame,
     );
   }
 

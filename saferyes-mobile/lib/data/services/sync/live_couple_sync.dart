@@ -36,6 +36,7 @@ class LiveCoupleSync {
     final StiCubit? sti,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
+    final void Function()? onPartnerFrame,
   }) {
     final service = CoupleSyncService(
       transport: transport,
@@ -45,6 +46,7 @@ class LiveCoupleSync {
     );
     final coordinator = CoupleSyncCoordinator(
       service: service,
+      onInboundFrame: onPartnerFrame,
       handlers: [
         GroundRulesSyncHandler(groundRules),
         BondSyncHandler(bond),
