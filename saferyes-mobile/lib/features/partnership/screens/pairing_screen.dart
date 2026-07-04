@@ -9,6 +9,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:saferyes/core/feature_flags.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
+import 'package:saferyes/data/repositories/paired_partner_repository.dart';
+import 'package:saferyes/data/services/pairing/pairing_models.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
@@ -83,12 +85,23 @@ class PairingFlowScreen extends StatelessWidget {
       }
       try {
         final payload = await service.parseQrPayload(raw);
-        // Derive + persist the session key (self-pair guarded inside).
-        await service.derivePairing(payload, ownDeviceId: await service.deviceId());
+        // Derive + persist the session key (self-pair guarded inside), and
+        // capture the returned partner record so its identity + keys can be
+        // stored DURABLY — this is what lets the couple link re-establish after
+        // an app restart. The partner's Ed25519 signing key rides along from the
+        // authenticated payload (the transient PairedPartner doesn't carry it).
+        final PairedPartner partner = await service.derivePairing(
+          payload,
+          ownDeviceId: await service.deviceId(),
+        );
         cubit.receiveScannedPairing(
           name: payload.displayName,
           dateOfBirthIso: payload.dateOfBirthIso,
           partnerId: payload.deviceId,
+          durablePartner: DurablePairedPartner.fromPairedPartner(
+            partner,
+            signingPublicKeyBase64: payload.signingKey,
+          ),
         );
       } on QrPairingException catch (e) {
         if (context.mounted) {

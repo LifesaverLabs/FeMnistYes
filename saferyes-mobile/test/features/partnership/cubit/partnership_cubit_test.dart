@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/db/app_database.dart';
+import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
@@ -565,6 +566,57 @@ void main() {
           partnerId: 'aaa',
         );
       expect(c.state.linkId, 'link_aaa');
+    });
+
+    test('receiveScannedPairing persists the durable partner so the couple '
+        'link can re-establish after restart', () async {
+      final DurablePairedPartner durable = DurablePairedPartner(
+        partnerId: 'partner-device-1',
+        name: 'Robin',
+        publicKey: 'agreement-pub',
+        signingPublicKeyBase64: 'signing-pub',
+        sharedSecretRef: 'saferyes_session_key_partner-device-1',
+        pairedAt: now,
+      );
+      build()
+        ..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'partner-device-1',
+          durablePartner: durable,
+        );
+      await pump();
+
+      final DurablePairedPartner? stored =
+          await PairedPartnerRepository(store).load();
+      expect(stored, isNotNull);
+      expect(stored!.partnerId, 'partner-device-1');
+      expect(stored.signingPublicKeyBase64, 'signing-pub');
+      expect(stored.sharedSecretRef, durable.sharedSecretRef);
+    });
+
+    test('unlink clears the durable partner (severed link drops it)', () async {
+      final DurablePairedPartner durable = DurablePairedPartner(
+        partnerId: 'partner-device-1',
+        name: 'Robin',
+        publicKey: 'agreement-pub',
+        signingPublicKeyBase64: 'signing-pub',
+        sharedSecretRef: 'saferyes_session_key_partner-device-1',
+        pairedAt: now,
+      );
+      final PartnershipCubit c = build()
+        ..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'partner-device-1',
+          durablePartner: durable,
+        );
+      await pump();
+      expect(await PairedPartnerRepository(store).load(), isNotNull);
+
+      c.unlink();
+      await pump();
+      expect(await PairedPartnerRepository(store).load(), isNull);
     });
   });
 

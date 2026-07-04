@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/demo/demo_partner.dart';
+import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/billing/billing_service.dart';
 import 'package:saferyes/data/services/billing/stub_billing_service.dart';
@@ -160,10 +161,16 @@ class PartnershipCubit extends Cubit<PartnershipState> {
   /// pairing QR code, then shows the received card before the link is
   /// committed. [name] and [dateOfBirthIso] come from the authenticated
   /// [PairingPayload]; the match legality check runs against the scanned DOB.
+  ///
+  /// [durablePartner] is the persisted partner identity (device id, keys,
+  /// session-key ref) built from `derivePairing`'s result — when a store is
+  /// present it is saved DURABLY here so the couple recording/BLE link can be
+  /// re-established after an app restart. Null on the single-device demo/tests.
   void receiveScannedPairing({
     required final String name,
     required final String dateOfBirthIso,
     required final String partnerId,
+    final DurablePairedPartner? durablePartner,
   }) {
     final String linkId = _resolveLinkId(partnerId);
     emit(
@@ -176,6 +183,18 @@ class PartnershipCubit extends Cubit<PartnershipState> {
       ),
     );
     _captureLinkConsent(linkId);
+    _persistPairedPartner(durablePartner);
+  }
+
+  /// Durably persists the paired-partner identity so a relaunch has the partner
+  /// id + keys to bring the couple link back up. Fire-and-forget, matching the
+  /// store's other durable writes; a no-op without a store or a durable record.
+  void _persistPairedPartner(final DurablePairedPartner? durablePartner) {
+    final SettingsStore? store = _store;
+    if (store == null || durablePartner == null) {
+      return;
+    }
+    PairedPartnerRepository(store).save(durablePartner);
   }
 
   /// Display name for the match card — the scanned partner's own name from a
@@ -373,6 +392,13 @@ class PartnershipCubit extends Cubit<PartnershipState> {
       ),
     );
     _persistDurable();
+    // Drop the durable partner identity so a severed link can't re-establish on
+    // relaunch (fail-closed). The session key in secure storage is forgotten by
+    // the composition root, which owns that store (see CoupleLinkHost).
+    final SettingsStore? store = _store;
+    if (store != null) {
+      PairedPartnerRepository(store).clear();
+    }
     return UnlinkOutcome(severBond: true, planLapsed: lapsed);
   }
 

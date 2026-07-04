@@ -244,8 +244,21 @@ and started on device** from the composition root, not just built in isolation:
   `dispose()` on teardown. It supplies `DriftRecordingStore(store.db)`, the mic
   buffer (`buildMicRollingBuffer`), the persisted session key, and the BLE
   transport seam (`openBleTransport(role: pairingRoleFor(...))`).
+- **Partner identity now persists across restarts.** At scan-pairing time
+  `pairing_screen.dart` captures the `PairedPartner` that `derivePairing` returns
+  (plus the partner's Ed25519 signing key from the authenticated payload) and the
+  `PartnershipCubit` saves it via the durable **`PairedPartnerRepository`**
+  (`lib/data/repositories/paired_partner_repository.dart`, JSON in the encrypted
+  settings DB — no secret material, only the `saferyes_session_key_<partnerId>`
+  *reference*). `CoupleLinkHost` loads that record on launch, so an already-`paired`
+  user's `openTransport` (partner device id → `pairingRoleFor`), `sessionKey`
+  (persisted `sharedSecretRef`), and `partnerSigningKeyBase64` are all available
+  **across restart** — the live link and clip mirroring re-establish automatically,
+  and inbound couple-sync envelopes are **author-verified**. Unlink clears the
+  record (cubit) and forgets the session key (host), so a severed link drops the
+  partner + key material.
 
-**Two remaining device-only gaps** (fail-closed today; wire before shipping):
+**One remaining device-only gap** (fail-closed today; wire before shipping):
 
 1. **AuditLedger device signer.** The ledger uses the default `NullSigner`, so
    records are durable and hash-chained but **not yet device-key-signed** (the
@@ -254,28 +267,6 @@ and started on device** from the composition root, not just built in isolation:
    `AuditLedger(store: …, signer: SecureEnclaveSigner(), clock: …)` in
    `lib/app.dart`. Until then `AuditLedger.verify()` still validates the chain;
    only the exported public-key signature check is unavailable.
-
-2. **Partner identity + signing key are not persisted across restarts.**
-   `QrPairingService.derivePairing` persists the *session key*
-   (`saferyes_session_key_<partnerId>`) but the returned `PairedPartner` (partner
-   device id + Ed25519 signing key) is **discarded** at
-   `pairing_screen.dart` — nothing writes it durably, and `scannedPartnerId` is
-   transient cubit state. Consequences the coordinator degrades to **safely**:
-   - The live BLE recording link can only stand up **within the same app session
-     as the scan-pairing** (while `scannedPartnerId` is in memory). After a
-     restart, a returning paired user's `openTransport`/`sessionKey` seams throw
-     (no partner id ⇒ no session-key lookup ⇒ no radio ⇒ no recording) rather
-     than fabricate crypto — no crash, just a logged fail-closed skip until the
-     couple re-pairs in-session.
-   - `partnerSigningKeyBase64` is passed as `null`, so inbound couple-sync
-     envelope **author-verification is disabled**; the AES-GCM session-key sealing
-     remains the enforced security boundary (a stranger's frames simply fail to
-     decrypt).
-   **To close it:** add a small durable `PairedPartner` repository (keyed by
-   linkId, in secure storage or the settings DB), persist the `derivePairing`
-   result in `pairing_screen.dart`, and have `CoupleLinkHost` resolve the partner
-   id + signing key from it instead of transient state. Then the link stands up
-   automatically on every launch and inbound envelopes are author-verified.
 
 Verify on two physical phones (MANUAL_TESTING_REQUIRED §4, §7, §8b).
 

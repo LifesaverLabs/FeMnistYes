@@ -10,6 +10,7 @@ import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/ledger/settings_ledger_store.dart';
+import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart' show FirebaseAuthService;
@@ -287,11 +288,17 @@ class SaferYesApp extends StatelessWidget {
 /// pass-through with no live recording, so widget tests that build [SaferYesApp]
 /// with `settingsStore: null` are unaffected.
 ///
+/// The partner identity the live link needs — device id, agreement/signing
+/// keys, and the session-key reference — is loaded from the durable
+/// [PairedPartnerRepository] (written at pair time), so an already-`paired`
+/// launch re-establishes the link ACROSS RESTART rather than fail-closing on a
+/// missing (previously transient) partner id.
+///
 /// Recording stays fail-closed: the coordinator only decides *when a link
 /// exists*; every capture still runs through [RecordingAuthorization]. And when
-/// the per-partner crypto needed for a live link isn't reachable (see the
-/// device gap in MANUAL_TESTING_REQUIRED.md), the transport/session-key seams
-/// throw rather than fabricate a key — no key ⇒ no transport ⇒ no recording.
+/// the per-partner crypto needed for a live link isn't reachable (no durable
+/// partner, or no persisted session key), the transport/session-key seams throw
+/// rather than fabricate a key — no key ⇒ no transport ⇒ no recording.
 class CoupleLinkHost extends StatefulWidget {
   const CoupleLinkHost({
     super.key,
@@ -321,6 +328,18 @@ class CoupleLinkHost extends StatefulWidget {
 class _CoupleLinkHostState extends State<CoupleLinkHost> {
   CoupleLinkCoordinator? _coordinator;
 
+  /// Watches paired→unpaired transitions so a severed link forgets the
+  /// persisted session key (the durable partner record is cleared by the cubit;
+  /// the secure-storage key is this composition root's to drop). Null in
+  /// demo/tests where no live link is stood up.
+  StreamSubscription<PartnershipState>? _pairedSub;
+  bool _wasPaired = false;
+
+  /// Secure-storage ref of the session key currently in use, cached whenever a
+  /// durable partner is loaded so the key can be forgotten on unlink even after
+  /// the durable record itself has been cleared.
+  String? _sessionKeyRef;
+
   @override
   void initState() {
     super.initState();
@@ -335,8 +354,32 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
         clipKey == null) {
       return;
     }
+    unawaited(_activate(store, secureStore, deviceId, clipKey));
+  }
+
+  /// Stands up the coordinator once the durable partner has been loaded, so the
+  /// partner's signing key (persisted at pair time) is available across restart
+  /// for inbound author-verification. Runs after an async load, so it bails if
+  /// the host was disposed meanwhile.
+  Future<void> _activate(
+    final SettingsStore store,
+    final SecureStore secureStore,
+    final String deviceId,
+    final List<int> clipKey,
+  ) async {
+    final PairedPartnerRepository repo = PairedPartnerRepository(store);
+    final DurablePairedPartner? partner = await repo.load();
+    if (!mounted) {
+      return;
+    }
+    _sessionKeyRef = partner?.sharedSecretRef;
 
     final PartnershipCubit partnership = context.read<PartnershipCubit>();
+    _wasPaired = partnership.state.paired;
+    _pairedSub = partnership.stream.listen(
+      (final state) => _onPairedState(state, secureStore),
+    );
+
     final CoupleLinkCoordinator coordinator = CoupleLinkCoordinator(
       partnership: partnership,
       groundRules: context.read<GroundRulesCubit>(),
@@ -352,31 +395,31 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       clock: widget.clock,
       ledger: widget.ledger,
       keys: widget.keys,
-      // The partner's Ed25519 signing key is not persisted across restarts yet
-      // (see the device gap doc) → inbound author-verification is off; the
-      // AES-GCM session-key sealing remains the security boundary.
-      partnerSigningKeyBase64: null,
-      openTransport: () => _openTransport(partnership, deviceId),
-      sessionKey: () => _sessionKey(partnership, secureStore),
+      // The partner's Ed25519 signing key now persists across restarts (loaded
+      // above), so inbound author-verification is armed on an already-paired
+      // launch; null only until the first pairing of the session.
+      partnerSigningKeyBase64: partner?.signingPublicKeyBase64,
+      openTransport: () => _openTransport(repo, deviceId),
+      sessionKey: () => _sessionKey(repo, secureStore),
     )..start();
     _coordinator = coordinator;
   }
 
-  /// Opens the live BLE transport for the current partner. Fail-closed: if the
-  /// partner's device id isn't reachable (not persisted across restarts yet —
-  /// see MANUAL_TESTING_REQUIRED.md), this throws instead of touching the radio,
-  /// so no link (and no recording) can come up.
+  /// Opens the live BLE transport for the durable partner. Fail-closed: with no
+  /// persisted partner (never paired, or unlinked) this throws instead of
+  /// touching the radio, so no link (and no recording) can come up.
   Future<DisposableSyncTransport> _openTransport(
-    final PartnershipCubit partnership,
+    final PairedPartnerRepository repo,
     final String ownDeviceId,
-  ) {
-    final String? partnerId = partnership.state.scannedPartnerId;
+  ) async {
+    final DurablePairedPartner? partner = await repo.load();
+    final String? partnerId = partner?.partnerId;
     if (partnerId == null || partnerId.isEmpty) {
       throw StateError(
-        'No partner device id available — couple-sync link stays closed '
-        '(partner identity is not yet persisted across restarts).',
+        'No durable partner identity — couple-sync link stays closed.',
       );
     }
+    _sessionKeyRef = partner!.sharedSecretRef;
     return openBleTransport(
       role: pairingRoleFor(
         ownDeviceId: ownDeviceId,
@@ -386,29 +429,53 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
   }
 
   /// Loads the AES-256-GCM couple-sync session key persisted by
-  /// `QrPairingService.derivePairing` at pairing time. Fail-closed: no partner
-  /// id or no stored key ⇒ throws ⇒ no link, no recording (never a fabricated
-  /// key).
+  /// `QrPairingService.derivePairing` at pairing time, named by the durable
+  /// partner's [DurablePairedPartner.sharedSecretRef]. Fail-closed: no durable
+  /// partner or no stored key ⇒ throws ⇒ no link, no recording (never a
+  /// fabricated key).
   Future<List<int>> _sessionKey(
-    final PartnershipCubit partnership,
+    final PairedPartnerRepository repo,
     final SecureStore secureStore,
   ) async {
-    final String? partnerId = partnership.state.scannedPartnerId;
-    if (partnerId == null || partnerId.isEmpty) {
-      throw StateError('No partner device id — cannot load couple-sync key.');
+    final DurablePairedPartner? partner = await repo.load();
+    if (partner == null) {
+      throw StateError('No durable partner — cannot load couple-sync key.');
     }
-    final String ref = '${QrPairingService.sharedSecretRefPrefix}$partnerId';
-    final String? stored = await secureStore.read(ref);
+    _sessionKeyRef = partner.sharedSecretRef;
+    final String? stored = await secureStore.read(partner.sharedSecretRef);
     if (stored == null || stored.isEmpty) {
-      throw StateError('No persisted session key for partner $partnerId.');
+      throw StateError(
+        'No persisted session key for partner ${partner.partnerId}.',
+      );
     }
     return base64Url.decode(stored);
+  }
+
+  /// On the paired→unpaired edge, forgets the persisted session key so a severed
+  /// link truly drops the partner's key material (the cubit already cleared the
+  /// durable partner record). Uses the cached ref because the record may already
+  /// be gone by the time this fires.
+  void _onPairedState(final PartnershipState state, final SecureStore secureStore) {
+    if (state.paired == _wasPaired) {
+      return;
+    }
+    _wasPaired = state.paired;
+    if (state.paired) {
+      return;
+    }
+    final String? ref = _sessionKeyRef;
+    _sessionKeyRef = null;
+    if (ref != null && ref.isNotEmpty) {
+      unawaited(secureStore.delete(ref));
+    }
   }
 
   @override
   void dispose() {
     // Tears down the coordinator and the live link. StatefulWidget.dispose is
     // synchronous, so this fire-and-forgets the async teardown.
+    unawaited(_pairedSub?.cancel());
+    _pairedSub = null;
     unawaited(_coordinator?.dispose());
     _coordinator = null;
     super.dispose();

@@ -89,12 +89,18 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] **Composition-root activation:** the `CoupleLinkCoordinator` is stood up by
       `CoupleLinkHost` and follows the pairing lifecycle — pairing in-session
       brings the couple link (and recording pipeline) up; unlinking tears it down.
-- [ ] **Known device gap (fail-closed):** partner identity is not yet persisted
-      across restarts (see MANDATORY_INTEGRATION_SETUP §5d.2). Verify that a
-      returning *paired* user relaunching the app does **not crash** — the link
-      simply stays closed (a logged "couple-sync link stays closed" skip) until
-      the couple re-pairs in that session. Confirm recording never runs without a
-      real session key (no fabricated crypto).
+- [ ] **Survives restart:** after pairing, **force-quit and relaunch** the app.
+      Verify the returning *paired* user's couple link re-establishes
+      automatically (no re-pair needed) — the `PairedPartnerRepository` supplies
+      the partner device id, session-key reference, and Ed25519 signing key across
+      restart, so recording capture and clip mirroring resume, and inbound partner
+      clips are **author-verified** (a stranger's frames are rejected). Confirm
+      recording never runs without a real persisted session key (no fabricated
+      crypto), and that with **no** stored partner (never paired, or after unlink)
+      the link stays fail-closed rather than crashing.
+- [ ] **Unlink drops the partner:** unlink, then relaunch. Verify the durable
+      partner record is gone (link stays closed) and the `saferyes_session_key_*`
+      entry has been forgotten from the keychain.
 
 ## 9. Encrypted persistence (SQLCipher, real device)
 - [ ] Change persisted settings — a Profile preference (language / drill nudge),
