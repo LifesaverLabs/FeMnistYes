@@ -6,24 +6,33 @@
 /// Recording is **off by default and fail-closed**: NOTHING in the recording
 /// pipeline — not the sealing ceremony, not even the ephemeral pre-roll ring
 /// buffer — may start unless [RecordingConsentGate.evaluate] returns
-/// [RecordingEligibility.allowed]. That requires, simultaneously:
+/// [RecordingEligibility.allowed]. That requires **every partner's recording
+/// consent**, accepted in the ordinary course of registration (the terms &
+/// conditions that require consent to conflict recording).
 ///
-///  1. an **active partnered link** (paired AND the couple-sync link
-///     currently established) — so a clip can only ever be captured while the
-///     partner's device is present to receive its equal copy; and
-///  2. **every partner's recording consent** accepted in the ordinary course
-///     of registration (the terms & conditions that require consent to
-///     conflict recording).
+/// Consent is **durable** — captured once and stored (the partner's copy
+/// exchanged and signed when the pairing was established, which required both
+/// to register and consent to paired recording) — so authorization does **not**
+/// depend on the partner's device being present or connected at recording time.
+/// A conflict is exactly when the other party's app may be closed or out of
+/// range; conditioning recording on their live presence would let them disable
+/// it simply by leaving. Presence/connectivity matters only for *replicating* a
+/// sealed clip to the partner, which happens whenever the link is next
+/// available (§5) — it never blocks capture.
 ///
-/// Any one of these missing → recording is fully inert (no audio is buffered
-/// or captured).
+/// **Deleted-app revocation gap.** If a partner deletes the app, their consent
+/// is effectively revoked but there is **no signal** — they are simply gone —
+/// so this gate cannot detect it and would still authorize the remaining user.
+/// Because it cannot be closed technically, the mitigation is contractual: the
+/// terms oblige each partner to **periodically re-confirm** with the other that
+/// mutual yellow/red-recording consent still stands. [RecordingConsent.
+/// isReaffirmationDue] drives the app-side reminder for that obligation. It is a
+/// reminder only — staleness never blocks the gate (that would re-introduce a
+/// presence-style dependency), it prompts the user to meet their T&C duty.
 library;
 
 /// Why recording is not permitted right now. Null reason ⇒ permitted.
 enum RecordingBlockReason {
-  /// Not paired, or the couple-sync link is not currently established.
-  noActiveLink,
-
   /// This device's user has not accepted the conflict-recording terms.
   localConsentMissing,
 
@@ -39,6 +48,7 @@ class RecordingConsent {
     required this.accepted,
     required this.termsVersion,
     this.acceptedAt,
+    this.lastReaffirmedAt,
   });
 
   /// Whether the conflict-recording terms were affirmatively accepted.
@@ -50,9 +60,26 @@ class RecordingConsent {
 
   final DateTime? acceptedAt;
 
+  /// When the user last re-confirmed with their partner that mutual yellow/red
+  /// recording consent still stands (the T&C obligation). Null ⇒ not reaffirmed
+  /// since [acceptedAt].
+  final DateTime? lastReaffirmedAt;
+
   /// Granted when accepted against at least [requiredVersion] (when supplied).
   bool isGrantedFor([final String? requiredVersion]) =>
       accepted && (requiredVersion == null || termsVersion == requiredVersion);
+
+  /// Whether a periodic re-confirmation prompt is due — the app-side nudge for
+  /// the T&C obligation to check the partner still accepts mutual recording,
+  /// compensating for the app's inability to detect a deleted-app "revoke".
+  /// Reminder only: this never blocks [RecordingConsentGate.evaluate].
+  bool isReaffirmationDue({
+    required final Duration interval,
+    required final DateTime now,
+  }) {
+    final DateTime? since = lastReaffirmedAt ?? acceptedAt;
+    return since == null || now.difference(since) >= interval;
+  }
 }
 
 /// The result of a gate check.
@@ -75,19 +102,14 @@ class RecordingConsentGate {
   /// When set, a partner's consent must match this exact terms version.
   final String? requiredTermsVersion;
 
-  /// Returns [RecordingEligibility.allowed] only when the link is active AND
-  /// both this user and the partner have granted recording consent. Checked in
-  /// a fixed order so the surfaced reason is stable and actionable.
+  /// Returns [RecordingEligibility.allowed] only when both this user and the
+  /// partner have granted recording consent. Does NOT depend on the partner
+  /// being present or connected — consent is durable from registration.
+  /// Checked in a fixed order so the surfaced reason is stable and actionable.
   RecordingEligibility evaluate({
-    required final bool linkActive,
     required final RecordingConsent? localConsent,
     required final RecordingConsent? partnerConsent,
   }) {
-    if (!linkActive) {
-      return const RecordingEligibility.blocked(
-        RecordingBlockReason.noActiveLink,
-      );
-    }
     if (localConsent == null ||
         !localConsent.isGrantedFor(requiredTermsVersion)) {
       return const RecordingEligibility.blocked(

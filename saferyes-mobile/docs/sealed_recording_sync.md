@@ -10,14 +10,16 @@ silently destroy it.
 
 > **Hard invariant (fail-closed).** Conflict recording is **off by default**.
 > Nothing in the pipeline — not the sealing ceremony, not even the ephemeral
-> ~10s pre-roll buffer — may run unless *all* of the following hold at once:
-> (1) an **active partnered link** — paired AND the couple-sync link currently
-> established, which means **both partners' devices are present** and connected;
-> and (2) **every partner has accepted the conflict-recording terms** in the
-> ordinary course of registration. The moment any condition drops (a partner
-> leaves or disconnects, the link fails, consent is absent or revoked),
-> recording de-authorizes and buffering stops. Enforced by the single
-> `RecordingConsentGate` predicate (§3.0); every entry point checks it.
+> ~10s pre-roll buffer — may run unless **every partner has accepted the
+> conflict-recording terms** in the ordinary course of registration. That
+> consent is **durable** (captured once, stored; the partner's exchanged and
+> signed when the pairing was established), so authorization does **not** depend
+> on the partner's device being present or connected when recording is needed.
+> A conflict is exactly when the other party's app may be closed or out of
+> range; requiring their live presence would let them disable recording just by
+> leaving. Enforced by the single `RecordingConsentGate` predicate (§3.0).
+> Presence/connectivity affects only *when a sealed clip replicates* to the
+> partner (§5) — never whether it can be captured.
 
 ## 1. Why this exists
 
@@ -53,7 +55,7 @@ working as designed).
 
 | # | Threat (by the adversary partner) | Mitigation |
 |---|-----------------------------------|------------|
-| T1 | **Withholding** — keep the only copy, refuse to share | A clip is not "sealed" until it has **replicated to both phones**; capture-side shows "sealing…" until the partner acks (§5). |
+| T1 | **Withholding** — keep the only copy, refuse to share | Replication is automatic and **resumes on every reconnect**, so a clip mirrors to the partner as soon as the link is next up; the sealing device's ledger proves the clip's existence meanwhile. (Residual: a party who captures then stays permanently offline/unpaired keeps a sole copy — accepted trade-off for not gating capture on presence; see §3.0.) |
 | T2 | **Unilateral delete** — erase it from both | Delete is **two-party**: a delete request must be confirmed on the *other* device before either copy is destroyed (already modeled in `ClipCubit`). |
 | T3 | **Silent vanish** — make it look like it never existed | Each phone keeps an **independent** `AuditLedger` entry (`clipSealed`) hash-chained + device-signed; a clip that was ever sealed leaves a permanent, tamper-evident mark even after a legitimate two-party delete (`clipDeleted`), so "gone" is provable and distinguishable from "never existed". |
 | T4 | **Tamper** — edit the audio, then re-share | The clip's SHA-256 is fixed at seal time and written into the ledger + the replication manifest, signed with the sealing device's Ed25519 key; the receiving phone recomputes the hash and rejects a mismatch. |
@@ -67,44 +69,66 @@ working as designed).
 
 `RecordingConsentGate.evaluate(...)` is the one predicate that authorizes
 recording, and it must be checked before the pre-roll buffer is even started.
-It returns *allowed* only when, simultaneously:
+It returns *allowed* only when **both partners have granted conflict-recording
+consent** — this user's and the partner's, accepted at registration (the
+partner's exchanged, signed, when the pairing was established). A required
+terms-version bump can re-gate stale consent. Fail-closed: either consent
+missing ⇒ no audio is buffered or captured.
 
-- **link active + both present** — the couple is paired AND the couple-sync link
-  is currently established. A live BLE link *is* mutual presence: it exists only
-  while both devices are in range and connected, so "both partners present" and
-  "active link" are the same condition. If the partner's device isn't
-  connected, the reason is `noActiveLink` and recording is inert.
-- **both consented** — this user's and the partner's conflict-recording consent
-  (accepted at registration; the partner's is exchanged, signed, when the link
-  is established). A version bump can re-gate stale consent.
+The gate does **not** require the partner to be present or connected. Consent is
+durable — persisted from registration — so a party can record even when the
+other's app is closed or out of range.
 
-Fail-closed: any missing condition ⇒ no audio is buffered or captured.
+#### Why presence is NOT a precondition (a deliberate change)
 
-#### Connectivity reality — can we authorize with only one app active?
+An earlier draft gated recording on a live BLE link ("both present"). That is
+**wrong for the protective use case**: a conflict is precisely when the other
+party's app may be closed or absent, and requiring their live presence would let
+an abusive partner **disable recording simply by closing the app or walking
+away.** The person who needs the record must not depend on the other's device
+state. So capture is gated on *durable mutual consent*, not presence.
 
-**No.** BLE needs the peer to be advertising/connectable, and data sync needs a
-live connection between the two apps:
+Presence/connectivity still matters, but only for **replication timing**, never
+for capture:
 
-- **Partner app fully closed/terminated** → it isn't advertising, so there is
-  *nothing to detect*. The active phone cannot establish proximity, cannot sync
-  the consent attestation, and cannot replicate a clip. The gate returns
-  `noActiveLink` and recording stays off. (Correct: with the partner device
-  absent, a clip couldn't be equally delivered anyway.)
-- **Partner app backgrounded but running** → *degraded and platform-dependent.*
-  Android can hold a BLE link via a foreground service (persistent
-  notification). iOS background BLE is restricted — advertising is limited
-  (name dropped, service UUID in the overflow area), scanning needs explicit
-  service UUIDs, throughput is low and timing unreliable, and the app can be
-  suspended. Good enough, at best, for coarse proximity — **not** for reliable
-  large-clip replication.
+- **Partner app closed / out of range at capture time** → the clip is sealed
+  locally now (consent is already on file) and marked `localOnly` /
+  `replicating`; it replicates to the partner **when the link is next available**
+  (§5), reaching `mirrored` then.
+- **BLE for replication** is still two-app, live-connection work: a fully-closed
+  partner app advertises nothing, and iOS background BLE is too degraded for
+  large-clip transfer — so the mirrored copy may lag until both apps are next
+  connected. That lag is acceptable; blocking capture on it is not.
 
-Design consequence: because recording requires both apps live and connected
-*and* replicate-before-seal (§5), **conflict recording is a foreground,
-in-session capability** — authorized only while both partners have the app open
-in an active, connected session (which is already the state during use). Outside
-that — one app closed, backgrounded on iOS, or the link dropped — recording is
-de-authorized. This is not a limitation to engineer around; it is the privacy
-and equal-ownership posture working as intended.
+Residual asymmetry (accepted trade-off): a clip captured while offline lives on
+one phone until it syncs, so "equal ownership" is *eventually* consistent, not
+instantaneous. We prioritize the protective party's ability to capture over
+guaranteed-immediate mirroring. The local `AuditLedger` still records the seal,
+so the clip's existence is provable on the capturing device from the moment it
+is sealed.
+
+#### Deleted-app revocation & the re-confirmation obligation
+
+Authorization rests on the two partners having **linked in the past** — which
+required both to complete registration and consent to paired yellow/red
+recording; the partner's signed consent was exchanged at pairing and stored. It
+does not require them to be linked *now*.
+
+That creates one gap the app cannot close technically: **if a partner deletes
+the app, their consent is effectively revoked, but there is no signal** — the
+device is simply gone, so nothing tells the remaining user's app that consent
+lapsed, and the gate would still authorize a recording. There is no reliable
+"they uninstalled" event to detect.
+
+Because it can't be solved in code, it is solved in the **terms & conditions**:
+each partner accepts an **ongoing obligation to periodically re-confirm** with
+the other that mutual yellow/red-recording consent still stands. The app
+operationalizes that duty with a **reminder**, not a block:
+`RecordingConsent.isReaffirmationDue(interval, now)` marks when a re-confirmation
+prompt is due (using `lastReaffirmedAt`, falling back to `acceptedAt`). Staleness
+**never** blocks the gate — that would smuggle a presence-style dependency back
+in — it simply nudges the user to meet their obligation. The re-confirmation
+cadence and the exact clause wording are §9 items for legal.
 
 ### 3.1 When and what
 
@@ -161,19 +185,23 @@ The audio bytes are **not** a field on the model — they live in the encrypted
 blob store keyed by `cipherRef`, so the metadata can be listed, ledgered, and
 reasoned about without decrypting the media.
 
-## 5. Sealing ceremony (both phones end up equal)
+## 5. Sealing ceremony (seal now, mirror when able)
 
-1. Yellow/red fires → the in-memory rolling buffer is frozen.
+1. Yellow/red fires → the rolling buffer's lead + tail are spliced (§3.1).
 2. Sealing device: encrypt bytes → SQLCipher blob store (`cipherRef`); compute
    `sha256`; build the `SealedRecording`; sign it; append `clipSealed` to the
-   **local** ledger. State = `replicating` ("Sealing…").
-3. Replicate to the partner (§6). The partner: verifies signature + rehashes the
-   received bytes against `sha256`, stores the blob, appends its **own**
-   `clipSealed` ledger entry, and acks.
+   **local** ledger. **The clip is now fully sealed on this phone** —
+   independent of any connectivity. `replication = localOnly`.
+3. Replicate to the partner (§6) whenever the link is available — immediately if
+   connected now, otherwise on next reconnect. `replication = replicating`
+   while in flight. The partner verifies signature + rehashes the received
+   bytes against `sha256`, stores the blob, appends its **own** `clipSealed`
+   ledger entry, and acks.
 4. On ack, both devices mark the clip `mirrored` ("Sealed & held by both").
-5. If the partner is out of range, the clip stays `replicating` and the transfer
-   resumes on reconnect — the sealing phone holds it meanwhile, and the UI is
-   honest that the partner does **not** yet have a copy (T1).
+5. Until then the UI is honest per copy: this phone shows the clip is sealed
+   and whether the partner has it yet (`localOnly` → "not yet on your partner's
+   phone"). Replication is automatic and resumes on reconnect (§6); capture
+   never waited on it.
 
 ## 6. Replication transport (stub: `RecordingReplicator`)
 
@@ -215,8 +243,9 @@ Under `lib/features/recordings/` (pure contracts + model; **no** audio I/O, BLE,
 or capture — analyzer-clean, unit-tested for the model):
 
 - `consent/recording_consent_gate.dart` — `RecordingConsentGate` (the §3.0
-  fail-closed authorization predicate) + `RecordingConsent` + block reasons.
-  Fully unit-tested truth table.
+  fail-closed authorization predicate) + `RecordingConsent` (with
+  `isReaffirmationDue` for the periodic re-confirmation reminder) + block
+  reasons. Fully unit-tested truth table.
 - `models/sealed_recording.dart` — the immutable model + `RecordingTrigger` /
   `ReplicationState` enums + `leadMs` provenance + JSON round-trip.
 - `capture/rolling_audio_buffer.dart` — `RollingAudioBuffer` interface (the ~10s
@@ -229,15 +258,21 @@ or capture — analyzer-clean, unit-tested for the model):
 
 ## 9. Open decisions (need product/legal sign-off before build)
 
-*Decided:* recording is hard-gated (§3.0) — off unless an active partnered link
-(both present + connected) AND every partner has accepted the conflict-recording
-terms at registration. What remains:
+*Decided:* recording is hard-gated (§3.0) — off unless every partner has
+accepted the conflict-recording terms at registration (durable consent; **no**
+live-presence requirement, so a party can record when the other is absent).
+What remains:
 
 1. **Terms wording & capture point** — the exact conflict-recording clause in the
    registration T&C, the required terms version, and confirming consent is
-   captured/exchanged/revoked as §3.0 assumes (partner's signed attestation at
-   link time).
-2. **Jurisdiction gating** — does the legality engine block or merely disclose in
+   captured/exchanged as §3.0 assumes (partner's signed attestation at link
+   time).
+2. **Re-confirmation obligation & cadence** — the T&C clause obliging each
+   partner to periodically re-confirm mutual yellow/red-recording consent (the
+   deleted-app-revocation mitigation), and the interval that drives
+   `isReaffirmationDue` (e.g. every N days). Confirm reminder-not-block is the
+   right posture.
+3. **Jurisdiction gating** — does the legality engine block or merely disclose in
    one-party vs two-party-consent states?
 3. **Retention window** — default length and whether it's user-adjustable.
 4. **Buffer length** — defaults set (~10s pre-roll ring + ~30s tail); exact

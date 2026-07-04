@@ -11,9 +11,8 @@ void main() {
       RecordingConsent(accepted: true, termsVersion: v);
   const declined = RecordingConsent(accepted: false, termsVersion: 'v1');
 
-  test('permitted only when link is active AND both partners consent', () {
+  test('permitted when both partners consent — no presence required', () {
     final e = gate.evaluate(
-      linkActive: true,
       localConsent: granted(),
       partnerConsent: granted(),
     );
@@ -21,61 +20,60 @@ void main() {
     expect(e.blockedBy, isNull);
   });
 
-  test('no active link (partner not present) blocks — fail closed', () {
-    // Even with both consents on file, an inactive link blocks recording.
-    final e = gate.evaluate(
-      linkActive: false,
-      localConsent: granted(),
-      partnerConsent: granted(),
-    );
-    expect(e.allowed, isFalse);
-    expect(e.blockedBy, RecordingBlockReason.noActiveLink);
-  });
-
   test('missing local consent blocks', () {
     expect(
-      gate
-          .evaluate(
-            linkActive: true,
-            localConsent: null,
-            partnerConsent: granted(),
-          )
-          .blockedBy,
+      gate.evaluate(localConsent: null, partnerConsent: granted()).blockedBy,
       RecordingBlockReason.localConsentMissing,
     );
     expect(
-      gate
-          .evaluate(
-            linkActive: true,
-            localConsent: declined,
-            partnerConsent: granted(),
-          )
-          .blockedBy,
+      gate.evaluate(localConsent: declined, partnerConsent: granted()).blockedBy,
       RecordingBlockReason.localConsentMissing,
     );
   });
 
   test('missing partner consent blocks', () {
     expect(
-      gate
-          .evaluate(
-            linkActive: true,
-            localConsent: granted(),
-            partnerConsent: null,
-          )
-          .blockedBy,
+      gate.evaluate(localConsent: granted(), partnerConsent: null).blockedBy,
       RecordingBlockReason.partnerConsentMissing,
     );
   });
 
-  test('link checked before consent — surfaced reason is stable', () {
-    // Nothing on file at all: the actionable first failure is the link.
-    final e = gate.evaluate(
-      linkActive: false,
-      localConsent: null,
-      partnerConsent: null,
-    );
-    expect(e.blockedBy, RecordingBlockReason.noActiveLink);
+  group('reaffirmation reminder (T&C periodic re-confirm obligation)', () {
+    final now = DateTime(2026, 7, 3);
+    const interval = Duration(days: 30);
+
+    test('due when never reaffirmed and acceptance is older than the interval', () {
+      final consent = RecordingConsent(
+        accepted: true,
+        termsVersion: 'v1',
+        acceptedAt: now.subtract(const Duration(days: 31)),
+      );
+      expect(consent.isReaffirmationDue(interval: interval, now: now), isTrue);
+    });
+
+    test('not due when reaffirmed within the interval', () {
+      final consent = RecordingConsent(
+        accepted: true,
+        termsVersion: 'v1',
+        acceptedAt: now.subtract(const Duration(days: 400)),
+        lastReaffirmedAt: now.subtract(const Duration(days: 5)),
+      );
+      expect(consent.isReaffirmationDue(interval: interval, now: now), isFalse);
+    });
+
+    test('due status NEVER blocks the gate (reminder only)', () {
+      // Stale-but-accepted consent on both sides still permits recording.
+      final stale = RecordingConsent(
+        accepted: true,
+        termsVersion: 'v1',
+        acceptedAt: now.subtract(const Duration(days: 999)),
+      );
+      expect(stale.isReaffirmationDue(interval: interval, now: now), isTrue);
+      expect(
+        gate.evaluate(localConsent: stale, partnerConsent: stale).allowed,
+        isTrue,
+      );
+    });
   });
 
   test('a required terms-version bump re-gates stale consent', () {
@@ -83,22 +81,14 @@ void main() {
     // Both accepted only v1 → blocked until re-consent to v2.
     expect(
       strict
-          .evaluate(
-            linkActive: true,
-            localConsent: granted(),
-            partnerConsent: granted(),
-          )
+          .evaluate(localConsent: granted(), partnerConsent: granted())
           .blockedBy,
       RecordingBlockReason.localConsentMissing,
     );
     // Both on v2 → allowed.
     expect(
       strict
-          .evaluate(
-            linkActive: true,
-            localConsent: granted('v2'),
-            partnerConsent: granted('v2'),
-          )
+          .evaluate(localConsent: granted('v2'), partnerConsent: granted('v2'))
           .allowed,
       isTrue,
     );

@@ -50,14 +50,20 @@ mise run android  # run on Android
   (https://www.projectcallisto.org) rather than building anonymous reporting
   in this first version.
 - **Conflict recording is hard-gated (fail-closed)**: audio recording of a
-  session (sealed around a yellow/red safeword) is OFF unless an active
-  partnered link is established — both partners' devices present and connected —
-  AND every partner has accepted the conflict-recording terms at registration.
-  No active consented link ⇒ no recording, not even the ephemeral pre-roll
-  buffer. It is equally owned (replicate-before-seal, two-party delete, per-phone
-  ledger). Design + threat model: `docs/sealed_recording_sync.md`; enforced by
-  `RecordingConsentGate`. Not yet wired to real capture — do not enable capture
-  without product/legal sign-off on the remaining items in that doc's §9.
+  session (sealed around a yellow/red safeword) is OFF unless **both partners
+  have accepted the conflict-recording terms** — which requires them to have
+  linked over the app in the past (registration + consent to paired recording).
+  Consent is durable; recording does **NOT** require the partner to be present
+  or connected at capture time (that would let an abuser disable it by leaving).
+  No mutual consent ⇒ no recording, not even the ephemeral pre-roll buffer. A
+  deleted app silently "revokes" consent with no detectable signal, so the T&C
+  oblige each partner to periodically re-confirm (app reminder via
+  `RecordingConsent.isReaffirmationDue`, never a gate block). Clips are equally
+  owned (seal locally now, mirror to the partner when next connected, two-party
+  delete, per-phone ledger). Design + threat model:
+  `docs/sealed_recording_sync.md`; enforced by `RecordingConsentGate`. Not yet
+  wired to real capture — do not enable capture without product/legal sign-off
+  on the remaining items in that doc's §9.
 
 ## Layout
 
