@@ -51,8 +51,11 @@ mise run android  # run on Android
   in this first version.
 - **Conflict recording is hard-gated (fail-closed)**: audio recording of a
   session (sealed around a yellow/red safeword) is OFF unless **both partners
-  have accepted the conflict-recording terms** — which requires them to have
-  linked over the app in the past (registration + consent to paired recording).
+  have accepted the conflict-recording terms**. That consent is NOT a separate
+  opt-in — it is a strict, always-present requirement of BOTH the general Terms &
+  Conditions AND the Privacy Policy (the sole exception being the mutual opt-out
+  below), so accepting the terms at registration IS the consent. It requires the
+  partners to have linked over the app in the past.
   Consent is durable; recording does **NOT** require the partner to be present
   or connected at capture time (that would let an abuser disable it by leaving).
   No mutual consent ⇒ no recording, not even the ephemeral pre-roll buffer. A

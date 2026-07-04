@@ -7,14 +7,17 @@
 /// sealing ceremony, not even the ephemeral pre-roll ring buffer — may start
 /// unless [RecordingConsentGate.evaluate] returns
 /// [RecordingEligibility.allowed]. That requires **every partner's recording
-/// consent**, accepted in the ordinary course of registration (the terms &
-/// conditions that require consent to conflict recording).
+/// consent**. Consent is not a separate opt-in: it is a **strict, always-
+/// present requirement of both the general Terms & Conditions and the Privacy
+/// Policy**, which every user must accept to use the app — so accepting the
+/// terms at registration *is* the recording consent (carry that document
+/// version as [RecordingConsent.termsVersion]).
 ///
-/// The standing term for every link is that recording is **on** (all users
-/// agree to it at registration). A couple may, by mutual and freely given
-/// agreement, disable it for *their* link ([RecordingLinkAgreement]) — but
-/// neither party can do that alone, and the app should gently **encourage
-/// keeping it on** (it is a safety feature) rather than nudge people to drop it.
+/// The standing term for every link is therefore that recording is **on**. The
+/// *only* exception is a couple, by mutual and freely given agreement,
+/// disabling it for *their* link ([RecordingLinkAgreement]) — neither party can
+/// do that alone, and the app should gently **encourage keeping it on** (it is
+/// a safety feature) rather than nudge people to drop it.
 ///
 /// Consent is **durable** — captured once and stored (the partner's copy
 /// exchanged and signed when the pairing was established, which required both

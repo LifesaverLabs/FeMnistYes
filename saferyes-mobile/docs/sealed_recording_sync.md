@@ -74,10 +74,18 @@ working as designed).
 `RecordingConsentGate.evaluate(...)` is the one predicate that authorizes
 recording, and it must be checked before the pre-roll buffer is even started.
 It returns *allowed* only when **both partners have granted conflict-recording
-consent** — this user's and the partner's, accepted at registration (the
-partner's exchanged, signed, when the pairing was established). A required
-terms-version bump can re-gate stale consent. Fail-closed: either consent
-missing ⇒ no audio is buffered or captured.
+consent**. Consent is **not a separate opt-in**: conflict-recording consent is a
+**strict, always-present requirement of both the general Terms & Conditions and
+the Privacy Policy** — every user must accept them to use the app, so accepting
+the terms at registration *is* the consent (the app carries that document
+version as `RecordingConsent.termsVersion`; the partner's acceptance is
+exchanged, signed, when the pairing is established). A terms/privacy-policy
+version bump can re-gate stale consent until re-accepted. Fail-closed: either
+consent missing ⇒ no audio is buffered or captured.
+
+The only way recording is *not* in force is the couple's mutual per-link opt-out
+below — the T&C and Privacy Policy both carry the recording requirement "always,
+except where the two parties mutually agree to disable it."
 
 The gate does **not** require the partner to be present or connected. Consent is
 durable — persisted from registration — so a party can record even when the
@@ -309,10 +317,15 @@ accepted the conflict-recording terms at registration (durable consent; **no**
 live-presence requirement, so a party can record when the other is absent).
 What remains:
 
-1. **Terms wording & capture point** — the exact conflict-recording clause in the
-   registration T&C, the required terms version, and confirming consent is
-   captured/exchanged as §3.0 assumes (partner's signed attestation at link
-   time).
+1. **Terms wording & capture point** — the conflict-recording clause must appear
+   in **both** the general Terms & Conditions **and** the Privacy Policy as a
+   strict, always-present requirement (except the mutual opt-out). Consent is
+   captured by accepting those documents at registration — **not** a separate
+   opt-in checkbox. (Onboarding today has a distinct `recordingConsent` toggle on
+   the "How" step; that should be reframed as *informational acknowledgement*
+   since a separately-declinable recording consent contradicts "strict
+   requirement." — pending reconciliation.) Also set the required document
+   version and confirm the partner's signed acceptance is exchanged at link time.
 2. **Re-confirmation obligation & cadence** — the T&C clause obliging each
    partner to periodically re-confirm mutual yellow/red-recording consent (the
    deleted-app-revocation mitigation), and the interval that drives
