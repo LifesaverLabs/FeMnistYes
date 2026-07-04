@@ -9,6 +9,7 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/sti/cubit/sti_copy.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
+import 'package:saferyes/features/sti/health/consumer_health_consent.dart';
 import 'package:saferyes/features/sti/health/health_records_service.dart';
 import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
@@ -30,9 +31,11 @@ class StiCubit extends Cubit<StiState> {
     this.healthAppName = stiHealthAppIos,
     final StiTimerStart? startTimer,
     final HealthRecordsService? health,
+    final ConsumerHealthConsentRepository? healthConsent,
     final SettingsStore? store,
   }) : _startTimer = startTimer ?? Timer.new,
        _health = health ?? const UnavailableHealthRecordsService(),
+       _healthConsent = healthConsent,
        _store = store,
        super(const StiState()) {
     if (store != null) {
@@ -45,6 +48,7 @@ class StiCubit extends Cubit<StiState> {
 
   final StiTimerStart _startTimer;
   final HealthRecordsService _health;
+  final ConsumerHealthConsentRepository? _healthConsent;
   Timer? _parseTimer;
 
   final SettingsStore? _store;
@@ -189,6 +193,19 @@ class StiCubit extends Cubit<StiState> {
   /// nothing is on file, it stays on the connect step rather than showing
   /// anything fabricated.
   Future<void> connectHealthRecords() async {
+    // MHMDA: reading health records is "collecting consumer health data", which
+    // requires a separate, explicit, opt-in consent — never bundled into the
+    // Terms. Gate on it before touching any records (see COMPLIANCE.md).
+    final ConsumerHealthConsentRepository? consent = _healthConsent;
+    if (consent != null && !(await consent.collectConsent()).isCurrent) {
+      if (!isClosed) {
+        emit(state.copyWith(
+          homeVerifyStage: HomeVerifyStage.connect,
+          needsHealthConsent: true,
+        ));
+      }
+      return;
+    }
     if (!await _health.isAvailable()) {
       if (!isClosed) {
         healthImport();
@@ -211,6 +228,30 @@ class StiCubit extends Cubit<StiState> {
           r.toPanelEntry((final DateTime d) => DateFormat.yMMM().format(d));
     }
     emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
+  }
+
+  /// Records the separate, explicit MHMDA consent to COLLECT consumer health
+  /// data, then proceeds to read the records. The UI must present this as its
+  /// own affirmative opt-in step (copy owned by legal — see COMPLIANCE.md).
+  Future<void> grantHealthCollectConsent() async {
+    await _healthConsent?.grantCollect();
+    if (!isClosed) {
+      emit(state.copyWith(needsHealthConsent: false));
+    }
+    await connectHealthRecords();
+  }
+
+  /// Withdraws the collect consent (MHMDA/CPRA right) AND deletes the health
+  /// data that was imported from records — leaving any user-entered results.
+  Future<void> withdrawHealthConsent() async {
+    await _healthConsent?.withdrawCollect();
+    final next = Map<StiPanel, PanelEntry>.of(state.panels)
+      ..removeWhere(
+        (final _, final PanelEntry e) => e.kind == PanelSourceKind.records,
+      );
+    if (!isClosed) {
+      emit(state.copyWith(panels: next, needsHealthConsent: false));
+    }
   }
 
   /// Imports hiv/ct/gc/syph as illustrative verified records (demo fallback,

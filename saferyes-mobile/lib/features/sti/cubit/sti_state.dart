@@ -20,6 +20,7 @@ class StiState extends Equatable {
     this.uploadedReportFile = '',
     this.appointment,
     this.appointmentEdit = false,
+    this.needsHealthConsent = false,
   });
 
   static const Object _unset = Object();
@@ -36,6 +37,10 @@ class StiState extends Equatable {
   final String uploadedReportFile;
   final Appointment? appointment;
   final bool appointmentEdit;
+
+  /// The consumer-health-data collect consent is required before reading health
+  /// records (MHMDA). Set when the verify flow needs the explicit consent step.
+  final bool needsHealthConsent;
 
   // ── Flow flags ─────────────────────────────────────────────────────────
 
@@ -181,6 +186,7 @@ class StiState extends Equatable {
     final String? uploadedReportFile,
     final Object? appointment = _unset,
     final bool? appointmentEdit,
+    final bool? needsHealthConsent,
   }) => StiState(
     step: step ?? this.step,
     done: done ?? this.done,
@@ -196,6 +202,7 @@ class StiState extends Equatable {
         ? this.appointment
         : appointment as Appointment?,
     appointmentEdit: appointmentEdit ?? this.appointmentEdit,
+    needsHealthConsent: needsHealthConsent ?? this.needsHealthConsent,
   );
 
   @override
@@ -212,5 +219,6 @@ class StiState extends Equatable {
     uploadedReportFile,
     appointment,
     appointmentEdit,
+    needsHealthConsent,
   ];
 }

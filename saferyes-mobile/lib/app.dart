@@ -73,6 +73,7 @@ import 'package:saferyes/features/session/screens/start_sheet.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/shell/root_shell.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
+import 'package:saferyes/features/sti/health/consumer_health_consent.dart';
 import 'package:saferyes/features/sti/health/health_records_service.dart';
 import 'package:saferyes/features/sti/screens/sti_disclosure_screen.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
@@ -265,7 +266,15 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(create: (_) => BirthControlCubit(store: settingsStore)),
           BlocProvider(create: (_) => MorningAfterCubit()),
           BlocProvider(
-            create: (_) => StiCubit(store: settingsStore, health: healthRecords),
+            create: (_) => StiCubit(
+              store: store,
+              health: healthRecords,
+              // MHMDA: separate, explicit, recorded consent gates the health
+              // records read (null in demo/tests → gate skipped).
+              healthConsent: store == null
+                  ? null
+                  : ConsumerHealthConsentRepository(store, clock: clock),
+            ),
           ),
           BlocProvider(create: (_) => BondCubit(store: settingsStore)),
           BlocProvider(

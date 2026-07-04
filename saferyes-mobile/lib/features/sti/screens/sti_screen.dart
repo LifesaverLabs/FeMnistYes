@@ -335,12 +335,59 @@ class _Verify extends StatelessWidget {
     ),
   ];
 
-  List<Widget> _connect(final AppLocalizations l10n) => [
-    Text(l10n.stiConnectProviderIos, style: SyType.body.copyWith(height: 1.5)),
+  List<Widget> _connect(final AppLocalizations l10n) {
+    // MHMDA: reading records requires a separate, explicit opt-in consent step.
+    if (cubit.state.needsHealthConsent) {
+      return _healthConsent(l10n);
+    }
+    return [
+      Text(l10n.stiConnectProviderIos, style: SyType.body.copyWith(height: 1.5)),
+      const SizedBox(height: 18),
+      FilledButton(
+        onPressed: cubit.connectHealthRecords,
+        child: Text(l10n.stiVerifyConnectCta),
+      ),
+    ];
+  }
+
+  // The consumer-health-data COLLECT consent step (Washington My Health My Data
+  // Act — a separate, specific, informed, opt-in affirmative act, NOT bundled
+  // into the Terms). See COMPLIANCE.md.
+  // TODO(legal): this copy is a placeholder — counsel must provide/approve the
+  // exact wording (naming the categories, purposes, sources, and recipients).
+  List<Widget> _healthConsent(final AppLocalizations l10n) => [
+    Text(
+      'Read your STI test results from ${cubit.healthAppName}?',
+      style: SyType.body.copyWith(height: 1.5, fontWeight: FontWeight.w600),
+    ),
+    const SizedBox(height: 10),
+    Text(
+      'With your consent, Safer Yes reads only your STI/STD test results — HIV, '
+      'chlamydia, gonorrhea, syphilis, hepatitis B and C, herpes, and '
+      'trichomoniasis — to confirm your testing. They stay on this phone, are '
+      'never sold or uploaded, and this is separate from the app’s Terms. You '
+      'can withdraw consent and delete this data at any time.',
+      style: SyType.body.copyWith(height: 1.5),
+    ),
     const SizedBox(height: 18),
     FilledButton(
-      onPressed: cubit.connectHealthRecords,
-      child: Text(l10n.stiVerifyConnectCta),
+      onPressed: cubit.grantHealthCollectConsent,
+      child: const Text('I consent — read my results'),
+    ),
+    const SizedBox(height: 12),
+    GestureDetector(
+      onTap: cubit.backToMine,
+      behavior: HitTestBehavior.opaque,
+      child: Text(
+        'Not now',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          color: SyColors.sage,
+        ),
+      ),
     ),
   ];
 
