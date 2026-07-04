@@ -1,5 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +10,10 @@ import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
 
 class _Harness {
-  final StiCubit cubit = StiCubit();
+  _Harness({final StiTimerStart? startTimer})
+    : cubit = StiCubit(startTimer: startTimer);
+
+  final StiCubit cubit;
 
   Widget build() => BlocProvider.value(
     value: cubit,
@@ -84,5 +89,54 @@ void main() {
     await h.tap(tester, 'Start — about 10 minutes');
     await h.tap(tester, "I've had partners");
     expect(find.textContaining('get tested again'), findsOneWidget);
+  });
+
+  testWidgets('verify → search health records reaches the verified panel', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    addTearDown(h.cubit.close);
+    await tester.pumpWidget(h.build());
+    await h.tap(tester, 'open');
+    await h.tap(tester, 'Start — about 10 minutes');
+
+    // Enter the verify sub-flow from the mine step.
+    expect(find.text('Your status — private for now'), findsOneWidget);
+    await h.tap(tester, 'Verify from my medical records');
+    expect(find.text('Pull from your health records'), findsOneWidget);
+
+    // Import via the health-records search (no parse timer involved).
+    await h.tap(tester, 'Search Apple Health');
+    expect(find.text('Use these results'), findsOneWidget);
+    expect(find.text('HIV'), findsOneWidget);
+    expect(find.text('Chlamydia'), findsOneWidget);
+
+    // Accepting the panel returns to the mine step.
+    await h.tap(tester, 'Use these results');
+    expect(find.text('Your status — private for now'), findsOneWidget);
+  });
+
+  testWidgets('verify → upload PDF parses immediately into the panel', (
+    final tester,
+  ) async {
+    final h = _Harness(
+      startTimer: (final d, final cb) {
+        cb();
+        return Timer(Duration.zero, () {})..cancel();
+      },
+    );
+    addTearDown(h.cubit.close);
+    await tester.pumpWidget(h.build());
+    await h.tap(tester, 'open');
+    await h.tap(tester, 'Start — about 10 minutes');
+
+    await h.tap(tester, 'Verify from my medical records');
+    await h.tap(tester, 'Or upload a lab report instead');
+    expect(find.text('Choose a PDF'), findsOneWidget);
+
+    // Picking a PDF starts the (immediate) parse and lands on the panel.
+    await h.tap(tester, 'Choose a PDF');
+    expect(find.text('Use these results'), findsOneWidget);
+    expect(find.text('HIV'), findsOneWidget);
   });
 }

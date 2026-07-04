@@ -42,8 +42,9 @@ class StiScreen extends StatelessWidget {
           cubit.toTalk();
         case StiStep.finish:
           cubit.toSatisfy();
-        case StiStep.intro:
         case StiStep.verify:
+          cubit.backToMine();
+        case StiStep.intro:
         case StiStep.none:
           cubit.dismiss();
           Navigator.of(context).pop();
@@ -76,7 +77,8 @@ class StiScreen extends StatelessWidget {
                   cubit.complete();
                   Navigator.of(context).pop();
                 }),
-                StiStep.intro || StiStep.verify || StiStep.none => _Intro(cubit: cubit),
+                StiStep.verify => _Verify(cubit: cubit, state: state),
+                StiStep.intro || StiStep.none => _Intro(cubit: cubit),
               },
             ],
           ),
@@ -180,12 +182,232 @@ class _Mine extends StatelessWidget {
             child: Text(stiMineCelNoWarning, style: SyType.body.copyWith(fontSize: 13, color: SyColors.goldText, height: 1.5)),
           ),
         ],
+        const SizedBox(height: 18),
+        GestureDetector(
+          onTap: cubit.openVerify,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: SyColors.card,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: SyColors.divider, width: 1.5),
+            ),
+            child: Row(
+              children: [
+                const Icon(Symbols.clinical_notes, size: 20, color: SyColors.sage),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    stiMineVerifyTitle,
+                    style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: SyColors.ink),
+                  ),
+                ),
+                const Icon(Symbols.chevron_right, size: 20, color: SyColors.muted),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.mineReady ? cubit.mineNext : null,
           child: const Text(stiMineContinue),
         ),
       ],
+    );
+  }
+}
+
+// ── Verify (spec 05 §9.3) ──────────────────────────────────────────────────
+
+class _Verify extends StatelessWidget {
+  const _Verify({required this.cubit, required this.state});
+
+  final StiCubit cubit;
+  final StiState state;
+
+  @override
+  Widget build(final BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(stiVerifyTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        const SizedBox(height: 16),
+        ...switch (state.homeVerifyStage) {
+          HomeVerifyStage.idle => _idle(),
+          HomeVerifyStage.connect => _connect(),
+          HomeVerifyStage.upload => _upload(),
+          HomeVerifyStage.parsing => _parsing(),
+          HomeVerifyStage.panel => _panel(),
+        },
+      ],
+    );
+  }
+
+  List<Widget> _idle() => [
+    FilledButton(
+      onPressed: cubit.healthImport,
+      child: Text('$stiVerifySearchCta${cubit.healthAppName}'),
+    ),
+    const SizedBox(height: 14),
+    GestureDetector(
+      onTap: cubit.uploadOpen,
+      behavior: HitTestBehavior.opaque,
+      child: Text(
+        stiVerifyUploadLink,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.sage),
+      ),
+    ),
+  ];
+
+  List<Widget> _connect() => [
+    Text(stiConnectProviderIos, style: SyType.body.copyWith(height: 1.5)),
+    const SizedBox(height: 18),
+    FilledButton(
+      onPressed: cubit.healthImport,
+      child: const Text(stiVerifyConnectCta),
+    ),
+  ];
+
+  List<Widget> _upload() => [
+    _PickCard(
+      icon: Symbols.picture_as_pdf,
+      title: stiVerifyPickPdfTitle,
+      sub: stiVerifyPickPdfSub,
+      onTap: () => cubit.chooseUpload(UploadSource.files),
+    ),
+    const SizedBox(height: 10),
+    _PickCard(
+      icon: Symbols.photo_camera,
+      title: stiVerifyPickPhotoTitle,
+      sub: stiVerifyPickPhotoSub,
+      onTap: () => cubit.chooseUpload(UploadSource.photos),
+    ),
+  ];
+
+  List<Widget> _parsing() => [
+    const SizedBox(height: 24),
+    const Center(child: CircularProgressIndicator(color: SyColors.sage)),
+    const SizedBox(height: 18),
+    Text(
+      stiVerifyParsingTitle,
+      textAlign: TextAlign.center,
+      style: SyType.heading.copyWith(fontSize: 17),
+    ),
+  ];
+
+  List<Widget> _panel() => [
+    Text(state.verifiedTitle, style: SyType.heading.copyWith(fontSize: 18)),
+    const SizedBox(height: 6),
+    Text(state.verifiedSummary, style: SyType.caption.copyWith(fontSize: 12.5)),
+    if (state.provenanceBadgeLabel.isNotEmpty) ...[
+      const SizedBox(height: 10),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(999)),
+          child: Text(
+            state.provenanceBadgeLabel,
+            style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w700, color: SyColors.sageDeep),
+          ),
+        ),
+      ),
+    ],
+    const SizedBox(height: 14),
+    for (final row in state.panelRows) _PanelRowTile(row: row),
+    const SizedBox(height: 18),
+    FilledButton(
+      onPressed: cubit.backToMine,
+      child: const Text(stiVerifyUsePanelCta),
+    ),
+  ];
+}
+
+class _PickCard extends StatelessWidget {
+  const _PickCard({required this.icon, required this.title, required this.sub, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String sub;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(final BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: SyColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: SyColors.divider, width: 1.5),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 22, color: SyColors.sage),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontFamily: SyType.sans, fontSize: 15, fontWeight: FontWeight.w700, color: SyColors.ink)),
+                  const SizedBox(height: 3),
+                  Text(sub, style: SyType.caption.copyWith(height: 1.4)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PanelRowTile extends StatelessWidget {
+  const _PanelRowTile({required this.row});
+
+  final PanelRow row;
+
+  @override
+  Widget build(final BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: SyColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: SyColors.divider),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              row.ok ? Symbols.check_circle : Symbols.do_not_disturb_on,
+              size: 20,
+              fill: 1,
+              color: row.ok ? SyColors.sage : SyColors.mutedLight,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(row.label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: SyColors.ink)),
+                  const SizedBox(height: 2),
+                  Text(row.sourceLabel, style: SyType.caption.copyWith(fontSize: 11.5)),
+                ],
+              ),
+            ),
+            Text(
+              row.statusShort,
+              style: TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: row.ok ? SyColors.sageDeep : SyColors.muted),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
