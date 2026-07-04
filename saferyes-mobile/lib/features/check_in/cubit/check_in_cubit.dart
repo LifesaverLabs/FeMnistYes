@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_copy.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
 
@@ -12,8 +13,34 @@ import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
 ///
 /// The begin events return the `sessionKind` string the caller should start
 /// a session with — SessionCubit is deliberately not a dependency here.
+///
+/// When a [SettingsStore] is supplied, the durable [CheckInState.preppedConsentSaved]
+/// flag is hydrated on construction and persisted on change (the transient
+/// wizard/nav fields are never stored). With no store the cubit runs purely
+/// in-memory.
 class CheckInCubit extends Cubit<CheckInState> {
-  CheckInCubit() : super(const CheckInState());
+  CheckInCubit({final SettingsStore? store})
+    : _store = store,
+      super(const CheckInState()) {
+    if (store != null) {
+      _hydrate(store);
+    }
+  }
+
+  final SettingsStore? _store;
+
+  static const String _keyPreppedConsentSaved = 'checkIn.preppedConsentSaved';
+
+  Future<void> _hydrate(final SettingsStore store) async {
+    final bool saved = await store.getBool(
+      _keyPreppedConsentSaved,
+      fallback: state.preppedConsentSaved,
+    );
+    if (isClosed) {
+      return;
+    }
+    emit(state.copyWith(preppedConsentSaved: saved));
+  }
 
   // ── Standard flow ──────────────────────────────────────────────────────
 
@@ -156,20 +183,23 @@ class CheckInCubit extends Cubit<CheckInState> {
   // ── Prepped consent (spec 07 §4.8) ─────────────────────────────────────
 
   /// From either flow; closes both, keeps consent prepped.
-  void savePreppedConsent() => emit(
-    state.copyWith(
-      standardOpen: false,
-      fullOpen: false,
-      standardStep: 1,
-      fullStep: 1,
-      preppedConsentSaved: true,
-      soberYou: false,
-      soberPartner: false,
-      fullSoberYou: false,
-      fullSoberPartner: false,
-      feeling: Feeling.none,
-    ),
-  );
+  void savePreppedConsent() {
+    emit(
+      state.copyWith(
+        standardOpen: false,
+        fullOpen: false,
+        standardStep: 1,
+        fullStep: 1,
+        preppedConsentSaved: true,
+        soberYou: false,
+        soberPartner: false,
+        fullSoberYou: false,
+        fullSoberPartner: false,
+        feeling: Feeling.none,
+      ),
+    );
+    _store?.setBool(_keyPreppedConsentSaved, value: state.preppedConsentSaved);
+  }
 
   /// Opens the fresh re-sign confirmation.
   void beginPreppedConsent() => emit(state.copyWith(freshSignOpen: true));
@@ -177,10 +207,13 @@ class CheckInCubit extends Cubit<CheckInState> {
   /// Consumes the prep and returns the session kind.
   String freshSign() {
     emit(state.copyWith(freshSignOpen: false, preppedConsentSaved: false));
+    _store?.setBool(_keyPreppedConsentSaved, value: state.preppedConsentSaved);
     return sessionKindPrepped;
   }
 
   /// The prep is discarded.
-  void notTonight() =>
-      emit(state.copyWith(freshSignOpen: false, preppedConsentSaved: false));
+  void notTonight() {
+    emit(state.copyWith(freshSignOpen: false, preppedConsentSaved: false));
+    _store?.setBool(_keyPreppedConsentSaved, value: state.preppedConsentSaved);
+  }
 }

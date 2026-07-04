@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/demo/demo_partner.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/journal/cubit/journal_copy.dart';
 import 'package:saferyes/features/journal/models/journal_entry.dart';
 import 'package:saferyes/features/journal/models/journal_note.dart';
@@ -17,21 +18,47 @@ part 'journal_state.dart';
 /// The prototype has no auto-relock, but the design README/ARCHITECTURE call
 /// for the journal to re-lock after 2 minutes away — implemented via
 /// [onAppBackgrounded]/[onAppResumed] with an injectable [autoRelockAfter].
+///
+/// When a [SettingsStore] is supplied, the durable [JournalState.practice] flag
+/// is hydrated on construction and persisted on change; all other fields (lock,
+/// notes, manage/toast state) are transient and never stored. With no store the
+/// cubit runs purely in-memory.
 class JournalCubit extends Cubit<JournalState> {
   JournalCubit({
     required final Clock clock,
     this.autoRelockAfter = const Duration(minutes: 2),
     final List<JournalEntry>? entries,
     final Map<String, JournalNote>? notes,
+    final SettingsStore? store,
   }) : _clock = clock,
+       _store = store,
        super(
          JournalState(
            entries: entries ?? defaultJournalEntries,
            notes: notes ?? defaultNoteSeed(),
          ),
-       );
+       ) {
+    if (store != null) {
+      _hydrate(store);
+    }
+  }
 
   final Clock _clock;
+
+  final SettingsStore? _store;
+
+  static const String _keyPractice = 'journal.practice';
+
+  Future<void> _hydrate(final SettingsStore store) async {
+    final bool practice = await store.getBool(
+      _keyPractice,
+      fallback: state.practice,
+    );
+    if (isClosed) {
+      return;
+    }
+    emit(state.copyWith(practice: practice));
+  }
 
   /// How long the app may stay backgrounded before the journal re-locks.
   final Duration autoRelockAfter;
@@ -69,7 +96,10 @@ class JournalCubit extends Cubit<JournalState> {
   // ── Practice toggle (spec 07 §4.3) ─────────────────────────────────────
 
   /// `togglePractice` flips `practice`.
-  void togglePractice() => emit(state.copyWith(practice: !state.practice));
+  void togglePractice() {
+    emit(state.copyWith(practice: !state.practice));
+    _store?.setBool(_keyPractice, value: state.practice);
+  }
 
   // ── Manage entries / partner-scoped delete (spec 07 §4.13, 03 §10) ─────
 

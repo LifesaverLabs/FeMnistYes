@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/demo/demo_partner.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/legality.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_copy.dart';
@@ -19,25 +20,84 @@ typedef StateCodeProvider = String? Function();
 ///
 /// Bond severance on unlink is communicated via the returned [UnlinkOutcome]
 /// — this cubit never imports BondCubit.
+///
+/// When a [SettingsStore] is supplied, the durable plan/billing/pairing state
+/// ([PartnershipState.plan], [PartnershipState.paired],
+/// [PartnershipState.trialActive], [PartnershipState.billCycle]) is hydrated
+/// on construction — overriding the scenario defaults — and persisted whenever
+/// a mutator changes it. The transient pairing-flow and bundle fields are
+/// never stored. With no store the cubit runs purely in-memory.
 class PartnershipCubit extends Cubit<PartnershipState> {
   PartnershipCubit({
     final Scenario scenario = Scenario.subscriber,
     final Clock clock = const SystemClock(),
     final AgeProvider? myAge,
     final StateCodeProvider? myStateCode,
+    final SettingsStore? store,
   }) : _clock = clock,
        _myAge = myAge,
        _myStateCode = myStateCode,
+       _store = store,
        super(
          PartnershipState(
            plan: defaultPlanFor(scenario),
            paired: scenario != Scenario.newUser,
          ),
-       );
+       ) {
+    if (store != null) {
+      _hydrate(store);
+    }
+  }
 
   final Clock _clock;
   final AgeProvider? _myAge;
   final StateCodeProvider? _myStateCode;
+  final SettingsStore? _store;
+
+  static const String _keyPlan = 'partnership.plan';
+  static const String _keyPaired = 'partnership.paired';
+  static const String _keyTrialActive = 'partnership.trialActive';
+  static const String _keyBillCycle = 'partnership.billCycle';
+
+  /// Hydrate the durable fields, overriding the scenario defaults resolved at
+  /// construction with any persisted values (a persisted plan wins).
+  Future<void> _hydrate(final SettingsStore store) async {
+    final String? planName = await store.getString(_keyPlan);
+    final PlanRole plan = PlanRole.values.asNameMap()[planName] ?? state.plan;
+    final bool paired = await store.getBool(_keyPaired, fallback: state.paired);
+    final bool trialActive = await store.getBool(
+      _keyTrialActive,
+      fallback: state.trialActive,
+    );
+    final String? cycleName = await store.getString(_keyBillCycle);
+    final BillCycle billCycle =
+        BillCycle.values.asNameMap()[cycleName] ?? state.billCycle;
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        plan: plan,
+        paired: paired,
+        trialActive: trialActive,
+        billCycle: billCycle,
+      ),
+    );
+  }
+
+  /// Persist the durable plan/billing/pairing fields (fire-and-forget, matching
+  /// the store's other cubits). No-op without a store.
+  void _persistDurable() {
+    final SettingsStore? store = _store;
+    if (store == null) {
+      return;
+    }
+    store
+      ..setString(_keyPlan, state.plan.name)
+      ..setBool(_keyPaired, value: state.paired)
+      ..setBool(_keyTrialActive, value: state.trialActive)
+      ..setString(_keyBillCycle, state.billCycle.name);
+  }
 
   /// Scenario → default plan (spec 07 §0).
   static PlanRole defaultPlanFor(final Scenario scenario) => switch (scenario) {
@@ -148,23 +208,29 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     if (obResume && needs) {
       // Fresh user: link made; the couple decides who pays at the trial gate.
       emit(state.copyWith(paired: true, pairingScreen: PairingScreen.none));
+      _persistDurable();
       return MatchConfirmOutcome.resumeTrial;
     }
     if (obResume && state.plan == PlanRole.secondary) {
       // Already covered by partner: nothing to buy — finish onboarding.
       emit(state.copyWith(paired: true, pairingScreen: PairingScreen.none));
+      _persistDurable();
       return MatchConfirmOutcome.resumeDone;
     }
     // Existing subscriber (or standalone re-pair): enfold partner.
     emit(state.copyWith(paired: true, pairingScreen: PairingScreen.license));
+    _persistDurable();
     return MatchConfirmOutcome.license;
   }
 
   // ── Couples license (spec 07 §4.20) ────────────────────────────────────
 
-  void confirmLicense() => emit(
-    state.copyWith(plan: PlanRole.primary, pairingScreen: PairingScreen.done),
-  );
+  void confirmLicense() {
+    emit(
+      state.copyWith(plan: PlanRole.primary, pairingScreen: PairingScreen.done),
+    );
+    _persistDurable();
+  }
 
   void toLicensePick() =>
       emit(state.copyWith(pairingScreen: PairingScreen.licensepick));
@@ -172,13 +238,22 @@ class PartnershipCubit extends Cubit<PartnershipState> {
   void licenseBack() =>
       emit(state.copyWith(pairingScreen: PairingScreen.license));
 
-  void pickMeForLicense() => emit(
-    state.copyWith(plan: PlanRole.primary, pairingScreen: PairingScreen.done),
-  );
+  void pickMeForLicense() {
+    emit(
+      state.copyWith(plan: PlanRole.primary, pairingScreen: PairingScreen.done),
+    );
+    _persistDurable();
+  }
 
-  void pickPartnerForLicense() => emit(
-    state.copyWith(plan: PlanRole.secondary, pairingScreen: PairingScreen.done),
-  );
+  void pickPartnerForLicense() {
+    emit(
+      state.copyWith(
+        plan: PlanRole.secondary,
+        pairingScreen: PairingScreen.done,
+      ),
+    );
+    _persistDurable();
+  }
 
   String get unlinkLicenseLine => state.plan == PlanRole.secondary
       ? kUnlinkLicenseSecondary
@@ -212,6 +287,7 @@ class PartnershipCubit extends Cubit<PartnershipState> {
         plan: lapsed ? PlanRole.lapsed : state.plan,
       ),
     );
+    _persistDurable();
     return UnlinkOutcome(severBond: true, planLapsed: lapsed);
   }
 
@@ -239,19 +315,33 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   // ── Plan & billing (spec 07 §4.21) ─────────────────────────────────────
 
-  void billSetAnnual() => emit(state.copyWith(billCycle: BillCycle.annual));
+  void billSetAnnual() {
+    emit(state.copyWith(billCycle: BillCycle.annual));
+    _persistDurable();
+  }
 
-  void billSetMonthly() => emit(state.copyWith(billCycle: BillCycle.monthly));
+  void billSetMonthly() {
+    emit(state.copyWith(billCycle: BillCycle.monthly));
+    _persistDurable();
+  }
 
   /// Restart a plan as primary (lapsed/secondary views' `planStartOwn`).
-  void planStartOwn() => emit(state.copyWith(plan: PlanRole.primary));
+  void planStartOwn() {
+    emit(state.copyWith(plan: PlanRole.primary));
+    _persistDurable();
+  }
 
   /// Onboarding trial gate: subscribe — start the 7-day trial as primary.
-  void startTrialAsPrimary() =>
-      emit(state.copyWith(plan: PlanRole.primary, trialActive: true));
+  void startTrialAsPrimary() {
+    emit(state.copyWith(plan: PlanRole.primary, trialActive: true));
+    _persistDurable();
+  }
 
   /// Onboarding trial gate: the partner subscribes instead.
-  void becomeSecondary() => emit(state.copyWith(plan: PlanRole.secondary));
+  void becomeSecondary() {
+    emit(state.copyWith(plan: PlanRole.secondary));
+    _persistDurable();
+  }
 
   String get planCycleLabel => state.billCycle == BillCycle.annual
       ? kPlanCycleAnnual
