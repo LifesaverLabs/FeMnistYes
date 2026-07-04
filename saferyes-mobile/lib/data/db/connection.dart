@@ -51,7 +51,7 @@ class DatabasePasswordProvider {
 Future<AppDatabase> openEncryptedAppDatabase({
   final DatabasePasswordProvider? passwordProvider,
 }) async {
-  const int schemaVersion = 1;
+  const int schemaVersion = 2;
   final String password =
       await (passwordProvider ?? DatabasePasswordProvider()).getPassword();
 
@@ -65,13 +65,36 @@ Future<AppDatabase> openEncryptedAppDatabase({
     onConfigure: (final sqflite.Database db) =>
         db.execute('PRAGMA foreign_keys = ON'),
     onCreate: (final sqflite.Database db, final int version) async {
-      // Matches the drift-generated `Settings` schema (see app_database.dart).
-      await db.execute(
-        'CREATE TABLE IF NOT EXISTS "settings" '
-        '("key" TEXT NOT NULL, "value" TEXT NOT NULL, PRIMARY KEY ("key"));',
-      );
+      await _createSettings(db);
+      await _createRecordings(db);
+    },
+    onUpgrade: (final sqflite.Database db, final int from, final int to) async {
+      // v1 → v2 adds the sealed conflict-recording tables.
+      if (from < 2) {
+        await _createRecordings(db);
+      }
     },
   );
 
   return AppDatabase(SqlCipherExecutor(db, schemaVersion: schemaVersion));
+}
+
+// The device DDL must match the drift-generated schema (app_database.dart).
+Future<void> _createSettings(final sqflite.Database db) => db.execute(
+  'CREATE TABLE IF NOT EXISTS "settings" '
+  '("key" TEXT NOT NULL, "value" TEXT NOT NULL, PRIMARY KEY ("key"));',
+);
+
+Future<void> _createRecordings(final sqflite.Database db) async {
+  await db.execute(
+    'CREATE TABLE IF NOT EXISTS "recording_metas" '
+    '("id" TEXT NOT NULL, "link_id" TEXT NOT NULL, '
+    '"cipher_ref" TEXT NOT NULL, "meta_json" TEXT NOT NULL, '
+    'PRIMARY KEY ("id"));',
+  );
+  await db.execute(
+    'CREATE TABLE IF NOT EXISTS "recording_blobs" '
+    '("cipher_ref" TEXT NOT NULL, "bytes" BLOB NOT NULL, '
+    'PRIMARY KEY ("cipher_ref"));',
+  );
 }
