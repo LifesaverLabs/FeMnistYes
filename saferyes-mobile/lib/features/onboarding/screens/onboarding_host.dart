@@ -126,7 +126,13 @@ class OnboardingGate extends StatelessWidget {
         break;
     }
     await flow;
-    onboarding.resumeFromPairing(needsTrial: partnership.state.trialNeeded);
+    // Linked → continue to the trial/done gate; closed without linking →
+    // back to the pair step so they can retry or pick "pair later".
+    if (partnership.state.paired) {
+      onboarding.resumeFromPairing(needsTrial: partnership.state.trialNeeded);
+    } else {
+      onboarding.resumeToPairStep();
+    }
   }
 }
 

@@ -391,6 +391,18 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     ),
   );
 
+  /// Re-enters onboarding at the pair step after the user closed the real
+  /// pairing flow WITHOUT linking. They can retry pairing or explicitly choose
+  /// "pair later" ([toTrial]) — a cancelled attempt never silently skips ahead.
+  void resumeToPairStep() => emit(
+    state.copyWith(
+      onboard: true,
+      step: OnboardingStep.pair,
+      pairSubStep: PairSubStep.ask,
+      resumeAfterPairing: false,
+    ),
+  );
+
   /// Share fallback: the invite link was copied — show the toast for 1800 ms.
   void showInviteCopiedToast() {
     _inviteTimer?.cancel();

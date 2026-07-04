@@ -100,6 +100,18 @@ void main() {
     expect(cubit.state.step, OnboardingStep.trial);
     await cubit.close();
   });
+
+  test('resumeToPairStep returns to the pair step (cancelled pairing)', () async {
+    final OnboardingCubit cubit = build();
+    await _settle();
+    cubit.pairQr();
+    cubit.resumeToPairStep();
+    expect(cubit.state.onboard, isTrue);
+    expect(cubit.state.step, OnboardingStep.pair);
+    expect(cubit.state.pairSubStep, PairSubStep.ask);
+    expect(cubit.state.resumeAfterPairing, isFalse);
+    await cubit.close();
+  });
 }
 
 final DateTime _now = DateTime(2026, 7, 4);
