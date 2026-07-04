@@ -7,6 +7,7 @@ import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/couple_link_manager.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/recordings/capture/clip_cipher.dart';
@@ -45,6 +46,7 @@ class CoupleLink {
     required final String deviceId,
     required final String Function() newId,
     required final Clock clock,
+    final FlicConfigRepository? flicConfig,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
@@ -64,6 +66,7 @@ class CoupleLink {
       groundRules: groundRules,
       bond: bond,
       session: session,
+      flicConfig: flicConfig,
       keys: keys,
       partnerSigningKeyBase64: partnerSigningKeyBase64,
       onConnected: _attachRecording,

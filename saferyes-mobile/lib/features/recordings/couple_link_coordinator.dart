@@ -7,6 +7,7 @@ import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/couple_link.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
@@ -46,6 +47,7 @@ class CoupleLinkCoordinator {
     required final String deviceId,
     required final String Function() newId,
     required final Clock clock,
+    final FlicConfigRepository? flicConfig,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
@@ -55,6 +57,7 @@ class CoupleLinkCoordinator {
        _groundRules = groundRules,
        _bond = bond,
        _session = session,
+       _flicConfig = flicConfig,
        _buildBuffer = buildBuffer,
        _recordingStore = recordingStore,
        _authorization = authorization,
@@ -73,6 +76,7 @@ class CoupleLinkCoordinator {
   final GroundRulesCubit _groundRules;
   final BondCubit _bond;
   final SessionCubit _session;
+  final FlicConfigRepository? _flicConfig;
   final RollingAudioBuffer Function() _buildBuffer;
   final RecordingStore _recordingStore;
   final RecordingAuthorization _authorization;
@@ -125,6 +129,7 @@ class CoupleLinkCoordinator {
       groundRules: _groundRules,
       bond: _bond,
       session: _session,
+      flicConfig: _flicConfig,
       buildBuffer: _buildBuffer,
       recordingStore: _recordingStore,
       authorization: _authorization,

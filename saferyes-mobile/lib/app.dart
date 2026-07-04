@@ -22,6 +22,7 @@ import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
@@ -110,6 +111,7 @@ class SaferYesApp extends StatelessWidget {
     this.healthRecords,
     this.healthDocumentImport,
     this.flicButton,
+    this.flicConfig,
   });
 
   final Clock clock;
@@ -177,6 +179,10 @@ class SaferYesApp extends StatelessWidget {
   /// Flic 2 bystander button (single = start session, double = end, hold = SOS).
   /// Null → no button (demo / tests); `main` injects [PlatformFlicButtonService].
   final FlicButtonService? flicButton;
+
+  /// The couple's Flic-button config, couple-synced so both phones know the
+  /// buttons at both bed locations. Shared with [flicButton]; `main` builds one.
+  final FlicConfigRepository? flicConfig;
 
   @override
   Widget build(final BuildContext context) {
@@ -344,6 +350,7 @@ class SaferYesApp extends StatelessWidget {
                 clipKey: clipKey,
                 ledger: ledger,
                 clock: clock,
+                flicConfig: flicConfig,
                 child: const RootShellHost(),
               ),
             ),
@@ -390,6 +397,7 @@ class CoupleLinkHost extends StatefulWidget {
     this.deviceId,
     this.clipKey,
     this.ledger,
+    this.flicConfig,
   });
 
   final Widget child;
@@ -400,6 +408,7 @@ class CoupleLinkHost extends StatefulWidget {
   final String? deviceId;
   final List<int>? clipKey;
   final AuditLedger? ledger;
+  final FlicConfigRepository? flicConfig;
 
   @override
   State<CoupleLinkHost> createState() => _CoupleLinkHostState();
@@ -465,6 +474,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       groundRules: context.read<GroundRulesCubit>(),
       bond: context.read<BondCubit>(),
       session: context.read<SessionCubit>(),
+      flicConfig: widget.flicConfig,
       recordingStore: DriftRecordingStore(store.db),
       authorization: RecordingAuthorization(RecordingConsentRepository(store)),
       buildBuffer: buildMicRollingBuffer,

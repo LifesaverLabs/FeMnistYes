@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:flic_button/flic_button.dart';
 
+import 'package:saferyes/data/services/flic/flic_config.dart';
+
 /// What a Flic 2 button press maps to (product spec):
 /// - **single** press → start a session (consent → listening mode)
 /// - **double** press → end the session
@@ -62,8 +64,17 @@ class NoopFlicButtonService implements FlicButtonService {
 }
 
 /// Real Flic 2 integration over the `flic_button` plugin.
+///
+/// When a [FlicConfigRepository] is provided, a newly paired button is recorded
+/// there (which couple-syncs it to the partner), and on [start] the service also
+/// tries to listen to every button the couple knows — its own plus the
+/// partner's — so a phone at either bed can pick up that bed's button.
 class PlatformFlicButtonService extends Flic2Listener
     implements FlicButtonService {
+  PlatformFlicButtonService({final FlicConfigRepository? config})
+    : _config = config;
+
+  final FlicConfigRepository? _config;
   final StreamController<FlicAction> _controller =
       StreamController<FlicAction>.broadcast();
   FlicButtonPlugin? _plugin;
@@ -78,9 +89,16 @@ class PlatformFlicButtonService extends Flic2Listener
   Future<void> start() async {
     final FlicButtonPlugin plugin = _ensurePlugin();
     await plugin.invokation;
-    // Reconnect + listen to any button already paired.
+    // Reconnect + listen to any button already paired on this device.
     for (final Flic2Button button in await plugin.getFlic2Buttons()) {
       await plugin.listenToFlic2Button(button.uuid);
+    }
+    // Also try the couple's buttons (own + partner's, from the synced config).
+    final FlicConfigRepository? config = _config;
+    if (config != null) {
+      for (final FlicButtonRef ref in await config.allButtons()) {
+        await plugin.listenToFlic2Button(ref.uuid);
+      }
     }
   }
 
@@ -94,8 +112,10 @@ class PlatformFlicButtonService extends Flic2Listener
   // ── Flic2Listener ──────────────────────────────────────────────────────────
   @override
   void onButtonFound(final Flic2Button button) {
-    // A newly scanned button — start listening to its presses.
+    // A newly scanned button — start listening + record it (which couple-syncs
+    // it to the partner).
     _plugin?.listenToFlic2Button(button.uuid);
+    unawaited(_config?.addMyButton(FlicButtonRef(uuid: button.uuid)));
   }
 
   @override

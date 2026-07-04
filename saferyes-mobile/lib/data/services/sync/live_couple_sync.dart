@@ -1,5 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/flic/flic_sync_handler.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/message_framing.dart';
@@ -28,6 +30,7 @@ class LiveCoupleSync {
     required final GroundRulesCubit groundRules,
     required final BondCubit bond,
     required final SessionCubit session,
+    final FlicConfigRepository? flicConfig,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
   }) {
@@ -43,6 +46,8 @@ class LiveCoupleSync {
         GroundRulesSyncHandler(groundRules),
         BondSyncHandler(bond),
         SessionSyncHandler(session),
+        // Share the couple's Flic buttons across both bed locations.
+        if (flicConfig != null) FlicSyncHandler(flicConfig),
       ],
     );
     return LiveCoupleSync._(service, coordinator);

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/live_couple_sync.dart';
+import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
@@ -25,6 +26,7 @@ class CoupleLinkManager {
     required final GroundRulesCubit groundRules,
     required final BondCubit bond,
     required final SessionCubit session,
+    final FlicConfigRepository? flicConfig,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final void Function(CoupleSyncService service)? onConnected,
@@ -34,6 +36,7 @@ class CoupleLinkManager {
        _groundRules = groundRules,
        _bond = bond,
        _session = session,
+       _flicConfig = flicConfig,
        _keys = keys,
        _partnerSigningKeyBase64 = partnerSigningKeyBase64,
        _onConnected = onConnected,
@@ -44,6 +47,7 @@ class CoupleLinkManager {
   final GroundRulesCubit _groundRules;
   final BondCubit _bond;
   final SessionCubit _session;
+  final FlicConfigRepository? _flicConfig;
   final EcdhKeyService? _keys;
   final String? _partnerSigningKeyBase64;
   final void Function(CoupleSyncService service)? _onConnected;
@@ -76,6 +80,7 @@ class CoupleLinkManager {
       groundRules: _groundRules,
       bond: _bond,
       session: _session,
+      flicConfig: _flicConfig,
       keys: _keys,
       partnerSigningKeyBase64: _partnerSigningKeyBase64,
     );
