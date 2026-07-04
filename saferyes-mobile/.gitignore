@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Shared sherpa-onnx ML models (~96MB) are synced from safeword-mobile via
+# `mise run models` (scripts/sync_models.sh) rather than committed twice.
+assets/models/sherpa_onnx/
+
+# Firebase config: client config (shipped in the app binary, not a hard
+# secret), but kept out of git by convention. Each developer supplies their own.
+ios/Runner/GoogleService-Info.plist
+android/app/google-services.json
