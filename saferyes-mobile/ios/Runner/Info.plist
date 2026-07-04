@@ -8,24 +8,6 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Safer Yes</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Safer Yes listens for your safewords during a session so either of you can pause or stop everything hands-free. Audio is processed on this phone and never uploaded.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Safer Yes recognizes your safewords on-device. Nothing you say leaves this phone.</string>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Safer Yes uses Bluetooth to pair with your partner's phone and keep your session in sync nearby — your data syncs phone-to-phone, not through the cloud.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Safer Yes uses the camera only to scan your partner's pairing QR code.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Face ID keeps your journal private and confirms it's really you before sensitive actions like ending a session or unlinking.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Safer Yes captures the precise location of your safe places so 911 responders can find you — floor, unit, and entry details included. Locations stay on your phone.</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>audio</string>
-		<string>bluetooth-central</string>
-		<string>bluetooth-peripheral</string>
-	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -44,6 +26,18 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Safer Yes uses Bluetooth to pair with your partner's phone and keep your session in sync nearby — your data syncs phone-to-phone, not through the cloud.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Safer Yes uses the camera only to scan your partner's pairing QR code.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID keeps your journal private and confirms it's really you before sensitive actions like ending a session or unlinking.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Safer Yes captures the precise location of your safe places so 911 responders can find you — floor, unit, and entry details included. Locations stay on your phone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Safer Yes listens for your safewords during a session so either of you can pause or stop everything hands-free. Audio is processed on this phone and never uploaded.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Safer Yes recognizes your safewords on-device. Nothing you say leaves this phone.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -67,6 +61,13 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>bluetooth-central</string>
+		<string>bluetooth-peripheral</string>
+		<string>processing</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
