@@ -103,4 +103,19 @@ class GroundRulesCubit extends Cubit<GroundRulesState> {
   /// Sexes come from the two account profiles (spec 07 §4.19).
   void setSexes({required final Sex mySex, required final Sex partnerSex}) =>
       emit(state.copyWith(mySex: mySex, partnerSex: partnerSex));
+
+  /// Applies the partner's synced rule set over the pairing channel (couple
+  /// sync). Replaces the local rules (and confirm stamp when supplied)
+  /// without re-opening the editor or flagging unsent local changes.
+  void applyRemoteRules(
+    final List<String> rules, {
+    final String? stamp,
+  }) => emit(
+    state.copyWith(
+      rules: List<String>.unmodifiable(rules),
+      confirmStamp: stamp ?? state.confirmStamp,
+      hasUnsentChanges: false,
+      awaitingPartner: false,
+    ),
+  );
 }
