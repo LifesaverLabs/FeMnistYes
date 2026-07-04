@@ -1,5 +1,8 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,6 +12,7 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/health/consumer_health_consent.dart';
+import 'package:saferyes/features/sti/health/consumer_health_consent_terms.dart';
 import 'package:saferyes/features/sti/health/health_records_service.dart';
 import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
@@ -36,6 +40,28 @@ void main() {
   });
 
   tearDown(() => db.close());
+
+  group('consent version is derived from the disclosed material', () {
+    test('version = SHA-256 of the categories + disclosure (no hardcoded bump)', () {
+      final String canonical = jsonEncode(<String, Object?>{
+        'categories': ConsumerHealthConsentTerms.categories,
+        'disclosure': ConsumerHealthConsentTerms.disclosure,
+      });
+      final String expected =
+          'chc-${sha256.convert(utf8.encode(canonical)).toString().substring(0, 16)}';
+      expect(ConsumerHealthConsentTerms.version, expected);
+      expect(kConsumerHealthConsentVersion, expected);
+      // Deterministic + stable across calls.
+      expect(ConsumerHealthConsentTerms.version, ConsumerHealthConsentTerms.version);
+    });
+
+    test('categories track the panel model (adding a panel would re-version)', () {
+      expect(
+        ConsumerHealthConsentTerms.categories,
+        StiPanel.values.map((final StiPanel p) => p.label).toList(),
+      );
+    });
+  });
 
   group('ConsumerHealthConsentRepository', () {
     test('starts ungranted; grant records version + timestamp', () async {

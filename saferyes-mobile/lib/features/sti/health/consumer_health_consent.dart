@@ -2,12 +2,13 @@
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
+import 'package:saferyes/features/sti/health/consumer_health_consent_terms.dart';
 
-/// The current consumer-health-data consent version. **Bump this** whenever the
-/// disclosed data categories, sources, purposes, or recipients change — a new
-/// version invalidates prior consent and requires the consumer to re-consent
-/// (Washington My Health My Data Act; see COMPLIANCE.md).
-const String kConsumerHealthConsentVersion = '2026-07-04';
+/// The current consumer-health-data consent version — **derived** from the
+/// disclosed categories + disclosure ([ConsumerHealthConsentTerms.version]), so
+/// it changes automatically whenever the substance changes. No manual bump; it
+/// can't drift out of sync with what the consumer is shown (see COMPLIANCE.md).
+String get kConsumerHealthConsentVersion => ConsumerHealthConsentTerms.version;
 
 /// A recorded consumer-health-data consent: whether it was granted, the policy
 /// version consented to, and when. [isCurrent] is the gate the app checks —

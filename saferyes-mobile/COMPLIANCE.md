@@ -49,10 +49,14 @@ a likely "vendor of personal health records" under the HBNR, and it processes
   before **collecting** consumer health data, and a **separate and distinct**
   consent before **sharing** it. Not bundled into general terms.
 - **CODE ADDED:** `ConsumerHealthConsentRepository` records a **collect** consent
-  and a distinct **share** consent, each versioned + timestamped + withdrawable,
-  in the encrypted store. The STI health-records read is **gated** on collect
-  consent (`StiCubit.connectHealthRecords` no longer reads without it). Sharing
-  STI status with a partner is gated on share consent.
+  and a distinct **share** consent, each timestamped + withdrawable, in the
+  encrypted store. Consent is **versioned by a SHA-256 of the disclosed material**
+  (`ConsumerHealthConsentTerms` = the data categories + the disclosure copy), so
+  any substantive change **auto-invalidates prior consent and forces re-consent**
+  — no manual version bump, and the version can't drift from what the consumer is
+  shown. The STI health-records read is **gated** on collect consent
+  (`StiCubit.connectHealthRecords` no longer reads without it). Sharing STI status
+  with a partner is gated on share consent.
 - **LEGAL TODO:** the exact consent-screen wording (must name the data categories,
   purposes, and that it's separate from the T&C) — provide the copy; wire it into
   the consent step widget (`ConsumerHealthConsentGate`, scaffolded, marked TODO).

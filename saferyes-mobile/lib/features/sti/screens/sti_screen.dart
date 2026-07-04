@@ -10,6 +10,7 @@ import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
+import 'package:saferyes/features/sti/health/consumer_health_consent_terms.dart';
 import 'package:saferyes/features/sti/screens/sti_appointment_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
@@ -361,12 +362,15 @@ class _Verify extends StatelessWidget {
       style: SyType.body.copyWith(height: 1.5, fontWeight: FontWeight.w600),
     ),
     const SizedBox(height: 10),
+    // The exact categories + disclosure hashed into the consent version, so
+    // what the consumer sees is what's recorded (ConsumerHealthConsentTerms).
     Text(
-      'With your consent, Safer Yes reads only your STI/STD test results — HIV, '
-      'chlamydia, gonorrhea, syphilis, hepatitis B and C, herpes, and '
-      'trichomoniasis — to confirm your testing. They stay on this phone, are '
-      'never sold or uploaded, and this is separate from the app’s Terms. You '
-      'can withdraw consent and delete this data at any time.',
+      ConsumerHealthConsentTerms.categories.join(' · '),
+      style: SyType.caption.copyWith(fontWeight: FontWeight.w600),
+    ),
+    const SizedBox(height: 8),
+    Text(
+      ConsumerHealthConsentTerms.disclosure,
       style: SyType.body.copyWith(height: 1.5),
     ),
     const SizedBox(height: 18),
