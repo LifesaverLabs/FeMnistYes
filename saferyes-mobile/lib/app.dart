@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/ledger/audit_ledger.dart';
+import 'package:saferyes/data/ledger/secure_ledger_signer.dart';
 import 'package:saferyes/data/ledger/settings_ledger_store.dart';
 import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
@@ -146,12 +147,18 @@ class SaferYesApp extends StatelessWidget {
     final SettingsStore? store = settingsStore;
     // One durable, device-signed audit ledger for the whole app (SOS events,
     // sealed clips). Backed by the encrypted settings store; null (unrecorded)
-    // in demo/tests with no store. The Secure-Enclave signer is a documented
-    // device gap (see MANDATORY_INTEGRATION_SETUP.md) — records are hash-chained
-    // and durable now, device-key-signed once that signer lands.
+    // in demo/tests with no store. Records are hash-chained AND signed by a
+    // hardware-held EC P-256 key (iOS Secure Enclave / Android Keystore) via
+    // SecureLedgerSigner, so an exported ledger verifies offline
+    // (LedgerSignatureVerifier). Signing fails soft if the platform channel is
+    // absent — the chain stays tamper-evident.
     final AuditLedger? ledger = store == null
         ? null
-        : AuditLedger(store: SettingsBackedLedgerStore(store), clock: clock);
+        : AuditLedger(
+            store: SettingsBackedLedgerStore(store),
+            signer: const SecureLedgerSigner(),
+            clock: clock,
+          );
     return Provider<Clock>.value(
       value: clock,
       child: Provider<AuthService>.value(

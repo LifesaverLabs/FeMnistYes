@@ -69,6 +69,14 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] Export the audit ledger (Profile → Privacy) and verify the chain
       validates; tamper with the DB file on a rooted/jailbroken test device and
       verify validation fails.
+- [ ] **Device signature (Secure Enclave / Keystore):** on a real device, confirm
+      exported records carry a non-empty `signature` and a `publicKey`, and that
+      `AuditLedger.verifySignatures()` returns true (and flips to false if a
+      record's payload/signature is altered). Cross-check offline: feed the
+      exported `publicKey` + a record's `signature` to `openssl dgst -sha256
+      -verify` over that record's `hash` — it must validate. On a StrongBox
+      device (Pixel 3+/flagship) confirm key generation still succeeds (it falls
+      back to the TEE automatically where StrongBox is absent).
 
 ## 8. Firebase auth (after MANDATORY_INTEGRATION_SETUP §2)
 - [ ] Apple sign-in on iOS; Google sign-in on Android; email path.

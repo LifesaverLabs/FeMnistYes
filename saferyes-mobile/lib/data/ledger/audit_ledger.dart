@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
 
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/ledger/ledger_signature.dart';
 
 /// Every important step the app records. The ledger is append-only,
 /// hash-chained, and device-key-signed so records are tamper-evident and
@@ -258,6 +259,28 @@ class AuditLedger {
       expectedPrev = r.hash;
     }
     return LedgerVerification.ok(length: records.length);
+  }
+
+  /// Verifies each record's device signature over its hash against this
+  /// device's public key — the authorship attestation that complements [verify]
+  /// (which checks the hash chain). Returns false if the ledger is unsigned
+  /// (empty public key, e.g. [NullSigner]) or any record's signature fails, so
+  /// a chain rewritten by something that isn't this device's key is detectable.
+  Future<bool> verifySignatures() async {
+    final String pub = await _signer.publicKey();
+    if (pub.isEmpty) {
+      return false;
+    }
+    for (final AuditRecord r in await _store.all()) {
+      if (!LedgerSignatureVerifier.verify(
+        message: r.hash,
+        signatureBase64: r.signature,
+        publicKeyBase64: pub,
+      )) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// Exports the whole chain as JSON for external verification.

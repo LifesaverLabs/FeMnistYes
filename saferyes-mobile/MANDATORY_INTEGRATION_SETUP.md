@@ -295,17 +295,31 @@ and started on device** from the composition root, not just built in isolation:
   record (cubit) and forgets the session key (host), so a severed link drops the
   partner + key material.
 
-**One remaining device-only gap** (fail-closed today; wire before shipping):
+**AuditLedger device signer — implemented (hardware-backed, verify on device).**
+The ledger is now signed by a hardware-held key via `SecureLedgerSigner`
+(`lib/data/ledger/secure_ledger_signer.dart`), wired at `lib/app.dart` as
+`AuditLedger(store: …, signer: const SecureLedgerSigner(), clock: …)`:
 
-1. **AuditLedger device signer.** The ledger uses the default `NullSigner`, so
-   records are durable and hash-chained but **not yet device-key-signed** (the
-   `signature` field is empty). Implement a Secure-Enclave / StrongBox
-   `LedgerSigner` (the design references `biometric_signature`) and pass it as
-   `AuditLedger(store: …, signer: SecureEnclaveSigner(), clock: …)` in
-   `lib/app.dart`. Until then `AuditLedger.verify()` still validates the chain;
-   only the exported public-key signature check is unavailable.
+- **Key** — a non-exportable **EC P-256** private key generated once in the iOS
+  **Secure Enclave** (`ios/Runner/LedgerSignerPlugin.swift`) or the Android
+  **Keystore** — **StrongBox** when the device has it, otherwise the TEE
+  (`android/.../LedgerSigner.kt`). Both are available on every iOS and Android
+  phone in use today (Secure Enclave = A7+/iOS 9+; Keystore EC = API 23+, and
+  StrongBox is used only when present). Signing is **silent** (no biometric
+  prompt) so it can sign every SOS / sealed-clip event.
+- **Format** — DER ECDSA over `SHA-256(hash-hex)` with an X9.62 uncompressed
+  public key: the standard output of both platforms, verifiable offline by the
+  pure-Dart `LedgerSignatureVerifier` (`AuditLedger.verifySignatures()` /
+  `export()`) **and** any standard tool (`openssl dgst -sha256 -verify`). The
+  verifier is proven against an OpenSSL known-answer vector in
+  `test/data/ledger/ledger_signature_test.dart`.
+- **Fail-soft** — if the platform channel is ever absent, signing returns an
+  empty signature (the hash chain stays tamper-evident) rather than crashing.
+  The simulator (no Secure Enclave) falls back to a software keychain key so the
+  flow works in development.
 
-Verify on two physical phones (MANUAL_TESTING_REQUIRED §4, §7, §8b).
+No developer action is required beyond verifying on hardware
+(MANUAL_TESTING_REQUIRED §7): the signer is wired and active on device.
 
 ## 6. On-device encrypted database (SQLCipher)
 
