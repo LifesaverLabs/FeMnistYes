@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:intl/intl.dart';
 
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/sti/cubit/sti_copy.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
@@ -14,18 +15,74 @@ typedef StiTimerStart =
     Timer Function(Duration duration, void Function() callback);
 
 /// Cubit for the STI conversation flow (spec 07 §4.6, spec 05 §4/§9/§10).
+///
+/// When a [SettingsStore] is supplied, the durable saved outcome of the
+/// conversation — whether the topic is sealed ([StiState.done]) plus the
+/// user's saved "mine" answers ([StiState.lastTested], [StiState.celibacy])
+/// and the chosen sharing level ([StiState.shareLevel]) — is hydrated on
+/// construction and persisted on change. Transient step/verify-flow fields
+/// (step, sub-flow stages, upload/parse timers) are never stored. With no
+/// store the cubit runs purely in-memory.
 class StiCubit extends Cubit<StiState> {
   StiCubit({
     this.healthAppName = stiHealthAppIos,
     final StiTimerStart? startTimer,
+    final SettingsStore? store,
   }) : _startTimer = startTimer ?? Timer.new,
-       super(const StiState());
+       _store = store,
+       super(const StiState()) {
+    if (store != null) {
+      _hydrate(store);
+    }
+  }
 
   /// Platform health source: [stiHealthAppAndroid] or [stiHealthAppIos].
   final String healthAppName;
 
   final StiTimerStart _startTimer;
   Timer? _parseTimer;
+
+  final SettingsStore? _store;
+
+  static const String _keyDone = 'sti.done';
+  static const String _keyLastTested = 'sti.lastTested';
+  static const String _keyCelibacy = 'sti.celibacy';
+  static const String _keyShareLevel = 'sti.shareLevel';
+
+  Future<void> _hydrate(final SettingsStore store) async {
+    final bool done = await store.getBool(_keyDone, fallback: state.done);
+    final String? lastTested = await store.getString(_keyLastTested);
+    final String? celibacy = await store.getString(_keyCelibacy);
+    final String? shareLevel = await store.getString(_keyShareLevel);
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        done: done,
+        lastTested: _byName(LastTested.values, lastTested, state.lastTested),
+        celibacy: _byName(Celibacy.values, celibacy, state.celibacy),
+        shareLevel: _byName(ShareLevel.values, shareLevel, state.shareLevel),
+      ),
+    );
+  }
+
+  /// Resolves an enum by its [Enum.name], falling back when unset/unknown.
+  static T _byName<T extends Enum>(
+    final List<T> values,
+    final String? name,
+    final T fallback,
+  ) {
+    if (name == null) {
+      return fallback;
+    }
+    for (final value in values) {
+      if (value.name == name) {
+        return value;
+      }
+    }
+    return fallback;
+  }
 
   @override
   Future<void> close() {
@@ -51,15 +108,22 @@ class StiCubit extends Cubit<StiState> {
   void toFinish() => emit(state.copyWith(step: StiStep.finish));
 
   /// Seals the topic.
-  void complete() => emit(state.copyWith(step: StiStep.none, done: true));
+  void complete() {
+    emit(state.copyWith(step: StiStep.none, done: true));
+    _store?.setBool(_keyDone, value: state.done);
+  }
 
   // ── Mine step ──────────────────────────────────────────────────────────
 
-  void lastTestedTap(final LastTested value) =>
-      emit(state.copyWith(lastTested: value));
+  void lastTestedTap(final LastTested value) {
+    emit(state.copyWith(lastTested: value));
+    _store?.setString(_keyLastTested, state.lastTested.name);
+  }
 
-  void celibacyTap(final Celibacy value) =>
-      emit(state.copyWith(celibacy: value));
+  void celibacyTap(final Celibacy value) {
+    emit(state.copyWith(celibacy: value));
+    _store?.setString(_keyCelibacy, state.celibacy.name);
+  }
 
   /// Guarded on both questions being answered.
   void mineNext() {
@@ -71,8 +135,10 @@ class StiCubit extends Cubit<StiState> {
 
   // ── Share step ─────────────────────────────────────────────────────────
 
-  void shareLevelTap(final ShareLevel value) =>
-      emit(state.copyWith(shareLevel: value));
+  void shareLevelTap(final ShareLevel value) {
+    emit(state.copyWith(shareLevel: value));
+    _store?.setString(_keyShareLevel, state.shareLevel.name);
+  }
 
   /// Guarded on a level being chosen.
   void shareNext() {

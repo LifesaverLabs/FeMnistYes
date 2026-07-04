@@ -137,6 +137,7 @@ class SaferYesApp extends StatelessWidget {
             create: (_) => SessionCubit(
               clock: clock,
               tickerEnabled: enableSessionTicker,
+              store: settingsStore,
               // Real sherpa listening on device; simulated in demo/tests
               // (MANUAL_TESTING_REQUIRED §1).
               listening: listeningService ?? SimulatedListeningService(),
@@ -148,12 +149,12 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(create: (_) => ClipCubit()),
           BlocProvider(create: (_) => PlacesCubit(clock: clock)),
           BlocProvider(create: (_) => CheckInCubit(store: settingsStore)),
-          BlocProvider(create: (_) => ClosenessCubit()),
+          BlocProvider(create: (_) => ClosenessCubit(store: settingsStore)),
           BlocProvider(create: (_) => ConsentPulseCubit(store: settingsStore)),
           BlocProvider(create: (_) => GroundRulesCubit(store: settingsStore)),
           BlocProvider(create: (_) => BirthControlCubit(store: settingsStore)),
           BlocProvider(create: (_) => MorningAfterCubit()),
-          BlocProvider(create: (_) => StiCubit()),
+          BlocProvider(create: (_) => StiCubit(store: settingsStore)),
           BlocProvider(create: (_) => BondCubit(store: settingsStore)),
           BlocProvider(create: (_) => SafetyCubit(store: settingsStore)),
           BlocProvider(create: (_) => TrainingCubit()),

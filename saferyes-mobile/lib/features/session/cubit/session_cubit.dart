@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:bloc/bloc.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/session/cubit/session_copy.dart';
@@ -18,15 +19,26 @@ export 'package:saferyes/features/session/cubit/session_state.dart';
 class SessionCubit extends Cubit<SessionState> {
   /// [tickerEnabled] lets tests drive [tick] manually instead of relying on
   /// the periodic 1 s [Timer].
+  ///
+  /// When a [SettingsStore] is supplied, the durable user settings — practice
+  /// mode, and whether/how long the pre-session safety timer runs — are
+  /// hydrated on construction and persisted on change. In-session/transient
+  /// state (active, flash, grade, speaker, timers-in-progress, etc.) is never
+  /// stored. With no store the cubit runs purely in-memory.
   SessionCubit({
     required final Clock clock,
     final bool tickerEnabled = true,
     final ListeningService? listening,
+    final SettingsStore? store,
   }) : _clock = clock,
        _listening = listening,
+       _store = store,
        super(SessionState.initial(clock.now())) {
     if (tickerEnabled) {
       _ticker = Timer.periodic(const Duration(seconds: 1), (final _) => tick());
+    }
+    if (store != null) {
+      _hydrate(store);
     }
   }
 
@@ -41,7 +53,40 @@ class SessionCubit extends Cubit<SessionState> {
 
   final Clock _clock;
   final ListeningService? _listening;
+  final SettingsStore? _store;
   Timer? _ticker;
+
+  static const String _keyPractice = 'session.practice';
+  static const String _keySafetyTimerEnabled = 'session.safetyTimerEnabled';
+  static const String _keySafetyTimerDurationMinutes =
+      'session.safetyTimerDurationMinutes';
+
+  /// Loads the durable settings from [store] and folds them into the initial
+  /// state (transient/in-session fields are untouched).
+  Future<void> _hydrate(final SettingsStore store) async {
+    final bool practice = await store.getBool(
+      _keyPractice,
+      fallback: state.practice,
+    );
+    final bool safetyTimerEnabled = await store.getBool(
+      _keySafetyTimerEnabled,
+      fallback: state.safetyTimerEnabled,
+    );
+    final int safetyTimerDurationMinutes = await store.getInt(
+      _keySafetyTimerDurationMinutes,
+      fallback: state.safetyTimerDurationMinutes,
+    );
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        practice: practice,
+        safetyTimerEnabled: safetyTimerEnabled,
+        safetyTimerDurationMinutes: safetyTimerDurationMinutes,
+      ),
+    );
+  }
   StreamSubscription<SafewordDetection>? _detectionSub;
 
   /// Broadcasts locally-originated safewords (spoken on THIS phone) so the
@@ -124,7 +169,10 @@ class SessionCubit extends Cubit<SessionState> {
   void startPrepped() => _start(SessionCopy.kindPrepped);
 
   /// `togglePractice`.
-  void togglePractice() => emit(state.copyWith(practice: !state.practice));
+  void togglePractice() {
+    emit(state.copyWith(practice: !state.practice));
+    _store?.setBool(_keyPractice, value: state.practice);
+  }
 
   /// `end3` — ends the session, returning the bond-counting outcome computed
   /// from the pre-reset state (THE BOND COUNTING RULE, spec 07 §4.2). The UI
@@ -295,8 +343,10 @@ class SessionCubit extends Cubit<SessionState> {
   // ── Safety timer (spec 07 §2.1–2.3, §4.22) ────────────────────────────────
 
   /// `stToggle` — arm/disarm the timer for the next session.
-  void toggleSafetyTimer() =>
-      emit(state.copyWith(safetyTimerEnabled: !state.safetyTimerEnabled));
+  void toggleSafetyTimer() {
+    emit(state.copyWith(safetyTimerEnabled: !state.safetyTimerEnabled));
+    _store?.setBool(_keySafetyTimerEnabled, value: state.safetyTimerEnabled);
+  }
 
   /// `stPick60` / `stPick120` / `stPick180`.
   void pickDuration(final int minutes) {
@@ -305,6 +355,7 @@ class SessionCubit extends Cubit<SessionState> {
       'Safety-timer duration must be 60, 120 or 180 minutes',
     );
     emit(state.copyWith(safetyTimerDurationMinutes: minutes));
+    _store?.setInt(_keySafetyTimerDurationMinutes, minutes);
   }
 
   /// The 1 s safety-timer tick (spec 07 §2.1). Public so tests can drive it
