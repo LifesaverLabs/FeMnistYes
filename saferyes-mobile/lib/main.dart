@@ -6,7 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:saferyes/app.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
+import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
+import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 
+/// Device entry point: wires the real platform implementations. Widget tests
+/// construct [SaferYesApp] directly and get the simulated/local fallbacks.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -20,5 +24,13 @@ Future<void> main() async {
     // No Firebase config — keep the local fallback.
   }
 
-  runApp(SaferYesApp(authService: authService));
+  runApp(
+    SaferYesApp(
+      authService: authService,
+      // Real on-device safeword detection (needs `mise run models` + mic
+      // permission) and real Face ID / fingerprint confirmation.
+      listeningService: SherpaListeningService(),
+      biometricAuthenticator: LocalAuthAuthenticator(),
+    ),
+  );
 }

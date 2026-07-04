@@ -8,6 +8,7 @@ import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/listening_service.dart';
+import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
@@ -61,6 +62,8 @@ class SaferYesApp extends StatelessWidget {
     this.scenario = Scenario.subscriber,
     this.enableSessionTicker = true,
     this.authService,
+    this.listeningService,
+    this.biometricAuthenticator,
   });
 
   final Clock clock;
@@ -70,6 +73,14 @@ class SaferYesApp extends StatelessWidget {
   /// Authentication backend. Null falls back to [LocalAuthService] (demo /
   /// tests); the device entry point (`main`) injects [FirebaseAuthService].
   final AuthService? authService;
+
+  /// On-device safeword listening. Null falls back to the simulated service
+  /// (demo / tests); `main` injects the real `SherpaListeningService`.
+  final ListeningService? listeningService;
+
+  /// Real OS biometric prompt. Null runs the simulated gate scan (demo /
+  /// tests); `main` injects `LocalAuthAuthenticator`.
+  final BiometricAuthenticator? biometricAuthenticator;
 
   @override
   Widget build(final BuildContext context) {
@@ -106,9 +117,9 @@ class SaferYesApp extends StatelessWidget {
             create: (_) => SessionCubit(
               clock: clock,
               tickerEnabled: enableSessionTicker,
-              // Silent in the demo; swap for SherpaListeningService on device
+              // Real sherpa listening on device; simulated in demo/tests
               // (MANUAL_TESTING_REQUIRED §1).
-              listening: SimulatedListeningService(),
+              listening: listeningService ?? SimulatedListeningService(),
             ),
           ),
           BlocProvider(create: (_) => JournalCubit(clock: clock)),
@@ -125,7 +136,10 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(create: (_) => SafetyCubit()),
           BlocProvider(create: (_) => TrainingCubit()),
           BlocProvider(create: (_) => SecurityCubit()),
-          BlocProvider(create: (_) => BiometricGateCubit()),
+          BlocProvider(
+            create: (_) =>
+                BiometricGateCubit(authenticator: biometricAuthenticator),
+          ),
           BlocProvider(create: (_) => ProfileCubit()),
         ],
         child: MaterialApp(
