@@ -1,11 +1,14 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
+import 'package:saferyes/features/partnership/screens/plan_card_labels.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 void main() {
   // The prototype's pinned "now" (spec 07 §4.5).
@@ -328,10 +331,17 @@ void main() {
   });
 
   group('plan string derivations (spec 07 §4.21)', () {
+    late AppLocalizations l10n;
+    setUpAll(() async {
+      l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    });
+    String planTitle(final PartnershipCubit c) => planCardTitle(c.state, l10n);
+    String planRole(final PartnershipCubit c) => planCardRole(c.state, l10n);
+
     test('primary annual', () {
       final PartnershipCubit c = build();
-      expect(c.planTitle, 'Safer Yes Plus · Couples');
-      expect(c.planRole, 'You’re the primary subscriber');
+      expect(planTitle(c), 'Safer Yes Plus · Couples');
+      expect(planRole(c), 'You’re the primary subscriber');
       expect(c.planPriceLine, r'$18 / year · renews Jul 2027');
       expect(c.planCycleLabel, 'Annual Plan');
       expect(
@@ -359,7 +369,7 @@ void main() {
       final PartnershipCubit c = build(scenario: Scenario.newUser)
         ..startTrialAsPrimary();
       expect(c.state.trialActive, isTrue);
-      expect(c.planRole, 'Free trial — 6 days left');
+      expect(planRole(c), 'Free trial — 6 days left');
       expect(c.planPriceLine, r'Free until Jul 9, then $18 / year');
       c.billSetMonthly();
       expect(c.planPriceLine, r'Free until Jul 9, then $3 / month');
@@ -367,19 +377,19 @@ void main() {
 
     test('secondary — paired and unpaired partner naming', () {
       final PartnershipCubit paired = build(scenario: Scenario.covered);
-      expect(paired.planTitle, 'Safer Yes Plus · Couples');
-      expect(paired.planRole, 'Covered under Partner’s plan — free');
+      expect(planTitle(paired), 'Safer Yes Plus · Couples');
+      expect(planRole(paired), 'Covered under Partner’s plan — free');
       expect(paired.planPriceLine, r'$0 — your partner covers the couple');
 
       final PartnershipCubit unpaired = build(scenario: Scenario.newUser)
         ..becomeSecondary();
-      expect(unpaired.planRole, 'Covered under your partner’s plan — free');
+      expect(planRole(unpaired), 'Covered under your partner’s plan — free');
     });
 
     test('lapsed', () {
       final PartnershipCubit c = build(scenario: Scenario.covered)..unlink();
-      expect(c.planTitle, 'Free coverage ended');
-      expect(c.planRole, 'Your relationship coverage has ended');
+      expect(planTitle(c), 'Free coverage ended');
+      expect(planRole(c), 'Your relationship coverage has ended');
       expect(c.planPriceLine, r'$18 / year, or $3 / month');
       c.planStartOwn();
       expect(c.state.plan, PlanRole.primary);
@@ -387,8 +397,8 @@ void main() {
 
     test('none', () {
       final PartnershipCubit c = build(scenario: Scenario.newUser);
-      expect(c.planTitle, 'No active plan');
-      expect(c.planRole, 'Start a plan to use Safer Yes');
+      expect(planTitle(c), 'No active plan');
+      expect(planRole(c), 'Start a plan to use Safer Yes');
       expect(c.planPriceLine, r'$18 / year, or $3 / month');
     });
   });

@@ -8,6 +8,8 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
+import 'package:saferyes/features/partnership/screens/plan_card_labels.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// The flows a Profile row can open (wired to real screens in later slices).
 enum ProfileFlow {
@@ -34,6 +36,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(final BuildContext context) {
     final onboarding = context.watch<OnboardingCubit>();
     final partnership = context.watch<PartnershipCubit>();
+    final l10n = AppLocalizations.of(context);
     final String name = onboarding.accountName;
     final String email = onboarding.state.accountEmail ?? 'jess@example.com';
 
@@ -51,8 +54,8 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _PlanCard(
-            title: partnership.planTitle,
-            role: partnership.planRole,
+            title: planCardTitle(partnership.state, l10n),
+            role: planCardRole(partnership.state, l10n),
             onTap: () => _open(ProfileFlow.plan),
           ),
           const SizedBox(height: 16),

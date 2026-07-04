@@ -299,6 +299,10 @@
   "kPlanCycleMonthly": "Monthly Subscription",
   "kPlanRoleLapsed": "Your relationship coverage has ended",
   "kPlanRoleNone": "Start a plan to use Safer Yes",
+  "kPlanRoleSecondary": "Covered under {partnerName}’s plan — free",
+  "@kPlanRoleSecondary": {
+    "placeholders": { "partnerName": {} }
+  },
   "kPlanRolePrimary": "You’re the primary subscriber",
   "kPlanRolePrimaryTrial": "Free trial — 6 days left",
   "kPlanTitleCouples": "Safer Yes Plus · Couples",

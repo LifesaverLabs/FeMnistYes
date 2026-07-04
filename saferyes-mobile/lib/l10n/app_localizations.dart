@@ -1852,6 +1852,12 @@ abstract class AppLocalizations {
   /// **'Start a plan to use Safer Yes'**
   String get kPlanRoleNone;
 
+  /// No description provided for @kPlanRoleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered under {partnerName}’s plan — free'**
+  String kPlanRoleSecondary(Object partnerName);
+
   /// No description provided for @kPlanRolePrimary.
   ///
   /// In en, this message translates to:

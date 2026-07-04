@@ -9,6 +9,7 @@ import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/profile/screens/profile_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   _Harness(final Scenario scenario) {
@@ -31,7 +32,11 @@ class _Harness {
       BlocProvider.value(value: partnership),
       BlocProvider.value(value: onboarding),
     ],
-    child: MaterialApp(home: Scaffold(body: ProfileScreen(onOpenFlow: onOpenFlow))),
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: ProfileScreen(onOpenFlow: onOpenFlow)),
+    ),
   );
 }
 

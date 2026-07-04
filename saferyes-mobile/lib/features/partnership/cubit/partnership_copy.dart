@@ -53,17 +53,8 @@ const String kDoneCoveragePrimary =
 const String kPlanCycleAnnual = 'Annual Plan';
 const String kPlanCycleMonthly = 'Monthly Subscription';
 
-const String kPlanTitleCouples = 'Safer Yes Plus · Couples';
-const String kPlanTitleLapsed = 'Free coverage ended';
-const String kPlanTitleNone = 'No active plan';
-
-const String kPlanRolePrimaryTrial = 'Free trial — 6 days left';
-const String kPlanRolePrimary = 'You’re the primary subscriber';
-const String kPlanRoleLapsed = 'Your relationship coverage has ended';
-const String kPlanRoleNone = 'Start a plan to use Safer Yes';
-
-String planRoleSecondary(final String partnerName) =>
-    'Covered under $partnerName’s plan — free';
+// The plan-card title/role (incl. the ICU secondary-partner line) moved to
+// app_en.arb, resolved in `plan_card_labels.dart`.
 
 const String kPriceLinePrimaryAnnual = r'$18 / year · renews Jul 2027';
 const String kPriceLinePrimaryMonthly = r'$3 / month · renews Aug 2';

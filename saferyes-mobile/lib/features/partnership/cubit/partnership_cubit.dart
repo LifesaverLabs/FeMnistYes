@@ -348,21 +348,8 @@ class PartnershipCubit extends Cubit<PartnershipState> {
       ? kPlanCycleAnnual
       : kPlanCycleMonthly;
 
-  String get planTitle => switch (state.plan) {
-    PlanRole.primary || PlanRole.secondary => kPlanTitleCouples,
-    PlanRole.lapsed => kPlanTitleLapsed,
-    PlanRole.none => kPlanTitleNone,
-  };
-
-  String get planRole => switch (state.plan) {
-    PlanRole.primary =>
-      state.trialActive ? kPlanRolePrimaryTrial : kPlanRolePrimary,
-    PlanRole.secondary => planRoleSecondary(
-      state.paired ? kDemoPartnerName : 'your partner',
-    ),
-    PlanRole.lapsed => kPlanRoleLapsed,
-    PlanRole.none => kPlanRoleNone,
-  };
+  // The profile plan-card title/role moved to `plan_card_labels.dart`
+  // (localized via AppLocalizations, which needs a BuildContext).
 
   String get planPriceLine => switch (state.plan) {
     PlanRole.primary when state.trialActive =>

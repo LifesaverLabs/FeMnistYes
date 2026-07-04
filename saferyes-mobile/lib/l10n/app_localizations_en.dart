@@ -987,6 +987,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kPlanRoleNone => 'Start a plan to use Safer Yes';
 
   @override
+  String kPlanRoleSecondary(Object partnerName) {
+    return 'Covered under $partnerName’s plan — free';
+  }
+
+  @override
   String get kPlanRolePrimary => 'You’re the primary subscriber';
 
   @override
