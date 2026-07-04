@@ -5,7 +5,7 @@ import 'package:saferyes/features/sti/health/platform_health_records_service.dar
 import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
 /// Reads the user's STD test results from the platform health-records store —
-/// Apple Health (HealthKit clinical records) on iOS, CommonHealth on Android.
+/// Apple Health (HealthKit clinical records) on iOS, Health Connect on Android.
 ///
 /// The STI feature talks only to this seam. The default
 /// [UnavailableHealthRecordsService] reports no access (demo / tests / platforms

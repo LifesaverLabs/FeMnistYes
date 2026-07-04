@@ -1,5 +1,6 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -459,7 +460,9 @@ class _Verify extends StatelessWidget {
     }
     return [
       Text(
-        l10n.stiConnectProviderIos,
+        defaultTargetPlatform == TargetPlatform.iOS
+            ? l10n.stiConnectProviderIos
+            : l10n.stiConnectProviderAndroid,
         style: SyType.body.copyWith(height: 1.5),
       ),
       const SizedBox(height: 18),

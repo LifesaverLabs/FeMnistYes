@@ -602,21 +602,26 @@ void main() {
 
   group('android health source', () {
     blocTest<StiCubit, StiState>(
-      'imports carry the CommonHealth source on Android',
+      'imports carry the Health Connect source on Android',
       build: () => StiCubit(
         healthAppName: stiHealthAppAndroid,
         startTimer: (final d, final cb) => _FakeTimer(),
       ),
       act: (final cubit) => cubit.healthImport(),
       verify: (final cubit) =>
-          expect(cubit.state.panels[StiPanel.hiv]!.source, 'CommonHealth'),
+          expect(cubit.state.panels[StiPanel.hiv]!.source, 'Health Connect'),
     );
+
+    test('android names Google Health Connect, not Apple Health', () {
+      expect(stiHealthAppAndroid, 'Health Connect');
+      expect(stiHealthAppIos, 'Apple Health');
+    });
 
     test('connect provider copy is platform-worded', () {
       expect(
         stiConnectProviderAndroid,
-        'CommonHealth connects to thousands of US clinics, labs, and health '
-        'systems.',
+        'Health Connect reads lab results the health apps and providers on '
+        'your Android phone share with it.',
       );
       expect(
         stiConnectProviderIos,

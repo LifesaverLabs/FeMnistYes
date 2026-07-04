@@ -109,7 +109,7 @@ Future<void> main() async {
       // audio session, and a full-screen / time-sensitive alert that surfaces a
       // safeword heard while backgrounded (MANUAL_TESTING_REQUIRED §1b).
       sessionForeground: PlatformSessionForegroundService(),
-      // Reads STD test results from Apple Health (clinical records) / CommonHealth
+      // Reads STD test results from Apple Health (clinical records) / Health Connect
       // for the STI verify flow (MANDATORY_INTEGRATION_SETUP §1c).
       healthRecords: PlatformHealthRecordsService(),
       // Imports STD results from an uploaded FHIR export / photo of a lab report.

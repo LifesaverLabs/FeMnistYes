@@ -7,7 +7,7 @@ import 'package:saferyes/features/sti/health/sti_loinc.dart';
 import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
 /// Parses FHIR R4 resources from Apple Health (HealthKit clinical records) or
-/// CommonHealth into normalized [StiTestResult]s for the eight tracked panels.
+/// Health Connect into normalized [StiTestResult]s for the eight tracked panels.
 ///
 /// Handles `Observation` and `DiagnosticReport` resources (and unwraps a
 /// `Bundle`), identifying the panel by LOINC code first ([StiLoinc]) then by the

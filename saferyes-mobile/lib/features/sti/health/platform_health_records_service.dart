@@ -8,7 +8,7 @@ import 'package:saferyes/features/sti/health/health_records_service.dart';
 import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
 /// Device [HealthRecordsService]: fetches the user's clinical lab records over a
-/// platform channel — iOS HealthKit clinical records / Android CommonHealth —
+/// platform channel — iOS HealthKit clinical records / Android Health Connect —
 /// and runs them through [FhirStiParser] on-device.
 ///
 /// The native side only *retrieves* FHIR resources (as JSON strings); all
@@ -31,7 +31,7 @@ class PlatformHealthRecordsService implements HealthRecordsService {
 
   /// The health app the records come from, for display/provenance.
   String get _sourceName =>
-      _platform == TargetPlatform.iOS ? 'Apple Health' : 'CommonHealth';
+      _platform == TargetPlatform.iOS ? 'Apple Health' : 'Health Connect';
 
   @override
   Future<bool> isAvailable() => _invokeBool('isAvailable');

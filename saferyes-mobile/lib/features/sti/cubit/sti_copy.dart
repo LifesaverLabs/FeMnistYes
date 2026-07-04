@@ -20,15 +20,17 @@ import 'package:saferyes/features/sti/cubit/sti_state.dart' show StiState;
 const String stiResultDate = 'Apr 18';
 
 /// Platform health app names (spec 05 §9.2). These flow into `PanelEntry.source`
-/// as data, not as translatable copy.
-const String stiHealthAppAndroid = 'CommonHealth';
+/// as data, not as translatable copy. Android reads Google Health Connect
+/// (Medical Records / FHIR lab results); iOS reads Apple Health clinical records.
+const String stiHealthAppAndroid = 'Health Connect';
 const String stiHealthAppIos = 'Apple Health';
 
-/// Connect-step provider text (spec 07 §4.6). The iOS wording is rendered via
-/// `AppLocalizations.stiConnectProviderIos`; both are retained as spec-verbatim
-/// guard constants.
+/// Connect-step provider text (spec 07 §4.6). Rendered per-platform via
+/// `AppLocalizations.stiConnectProviderIos` / `stiConnectProviderAndroid`; both
+/// are retained here as guard constants.
 const String stiConnectProviderAndroid =
-    'CommonHealth connects to thousands of US clinics, labs, and health systems.';
+    'Health Connect reads lab results the health apps and providers on your '
+    'Android phone share with it.';
 const String stiConnectProviderIos =
     'Health Records works with most US hospitals, labs, and patient portals.';
 

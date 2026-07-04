@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -95,6 +96,7 @@ import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/screens/start_sheet.dart';
 import 'package:saferyes/features/shell/cubit/nav_cubit.dart';
 import 'package:saferyes/features/shell/root_shell.dart';
+import 'package:saferyes/features/sti/cubit/sti_copy.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/health/consumer_health_consent.dart';
 import 'package:saferyes/features/sti/health/health_document_import_service.dart';
@@ -202,7 +204,7 @@ class SaferYesApp extends StatelessWidget {
   /// [PlatformSessionForegroundService].
   final SessionForegroundService? sessionForeground;
 
-  /// Reads STD test results from Apple Health / CommonHealth for the STI verify
+  /// Reads STD test results from Apple Health / Health Connect for the STI verify
   /// flow. Null → the unavailable stub (demo / tests fall back to illustrative
   /// panels); `main` injects [PlatformHealthRecordsService].
   final HealthRecordsService? healthRecords;
@@ -355,6 +357,12 @@ class SaferYesApp extends StatelessWidget {
                   store: store,
                   health: healthRecords,
                   documentImport: healthDocumentImport,
+                  // Name the platform's real health source: Google Health Connect
+                  // on Android, Apple Health on iOS (the default was iOS-only, so
+                  // Android showed "Apple Health" incorrectly).
+                  healthAppName: defaultTargetPlatform == TargetPlatform.iOS
+                      ? stiHealthAppIos
+                      : stiHealthAppAndroid,
                   // MHMDA: separate, explicit, recorded consent gates the health
                   // records read (null in demo/tests → gate skipped).
                   healthConsent: store == null

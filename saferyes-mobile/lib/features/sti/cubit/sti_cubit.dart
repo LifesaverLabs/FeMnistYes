@@ -193,7 +193,7 @@ class StiCubit extends Cubit<StiState> {
   );
 
   /// Reads the user's real STD test results from the platform health records
-  /// (Apple Health clinical records / CommonHealth) and fills the verified
+  /// (Apple Health clinical records / Health Connect) and fills the verified
   /// panels from them — HIV, chlamydia, gonorrhea, syphilis, Hep B/C, HSV,
   /// trichomoniasis, whatever is on file. When no records platform is available
   /// (demo / tests / unsupported) it falls back to the illustrative

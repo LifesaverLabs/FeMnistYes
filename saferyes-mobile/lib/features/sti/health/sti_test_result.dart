@@ -23,7 +23,7 @@ enum StiResultInterpretation {
 
 /// One STD test result identified in the user's health records — the normalized
 /// output of [FhirStiParser] over an Apple Health (HealthKit clinical records) /
-/// CommonHealth FHIR resource.
+/// Health Connect FHIR resource.
 ///
 /// It carries the [interpretation] for completeness; the STI feature's on-device
 /// model ([PanelEntry]) only records that a result is on file for a [panel] and
@@ -49,7 +49,7 @@ class StiTestResult extends Equatable {
   final String loincCode;
 
   /// The reporting source — the performing lab/org when present, else the
-  /// health app the record came from ("Apple Health" / "CommonHealth").
+  /// health app the record came from ("Apple Health" / "Health Connect").
   final String source;
 
   /// Projects this result into the STI feature's [PanelEntry] (source + date).

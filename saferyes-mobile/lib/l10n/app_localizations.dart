@@ -2539,7 +2539,7 @@ abstract class AppLocalizations {
   /// No description provided for @stiConnectProviderAndroid.
   ///
   /// In en, this message translates to:
-  /// **'CommonHealth connects to thousands of US clinics, labs, and health systems.'**
+  /// **'Health Connect reads lab results the health apps and providers on your Android phone share with it.'**
   String get stiConnectProviderAndroid;
 
   /// No description provided for @stiConnectProviderIos.
@@ -2575,7 +2575,7 @@ abstract class AppLocalizations {
   /// No description provided for @stiHealthAppAndroid.
   ///
   /// In en, this message translates to:
-  /// **'CommonHealth'**
+  /// **'Health Connect'**
   String get stiHealthAppAndroid;
 
   /// No description provided for @stiHealthAppIos.

@@ -1361,7 +1361,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stiConnectProviderAndroid =>
-      'CommonHealth connects to thousands of US clinics, labs, and health systems.';
+      'Health Connect reads lab results the health apps and providers on your Android phone share with it.';
 
   @override
   String get stiConnectProviderIos =>
@@ -1383,7 +1383,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The talk everyone dreads —\ndone, once, forever';
 
   @override
-  String get stiHealthAppAndroid => 'CommonHealth';
+  String get stiHealthAppAndroid => 'Health Connect';
 
   @override
   String get stiHealthAppIos => 'Apple Health';
