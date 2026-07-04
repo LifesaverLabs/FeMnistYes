@@ -4,8 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
+import 'package:saferyes/data/services/dispatch/location_provider.dart';
 import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
+
+/// A [LocationProvider] that always returns the same (possibly null) fix.
+class _FixedLocationProvider implements LocationProvider {
+  const _FixedLocationProvider(this.fix);
+
+  final GpsFix? fix;
+
+  @override
+  Future<GpsFix?> currentFix() async => fix;
+}
 
 /// A [DispatchService] whose every call fails — for asserting the cubit records
 /// `dispatched: false` in the ledger.
@@ -102,6 +113,45 @@ void main() {
       expect(records.single.type, AuditEventType.sosStoodDown);
       expect(records.single.payload['dispatched'], isTrue);
       expect(records.single.payload['trustedContactAllClear'], isFalse);
+    });
+  });
+
+  group('GPS location enrichment (spec 06 §2.1)', () {
+    test('a captured fix is laid onto the dispatched place label', () async {
+      final cubit = SafetyCubit(
+        dispatch: dispatch,
+        location: const _FixedLocationProvider(
+          GpsFix(latitude: 37.42199, longitude: -122.08405, accuracyMeters: 8),
+        ),
+      );
+      await cubit.sosSend(location: const DispatchLocation(label: 'Home'));
+
+      final DispatchLocation sent = dispatch.calls.single.location!;
+      expect(sent.label, 'Home');
+      expect(sent.hasFix, isTrue);
+      expect(sent.latitude, 37.42199);
+      expect(sent.longitude, -122.08405);
+      expect(sent.toEmergencyText(), contains('GPS: 37.42199, -122.08405'));
+    });
+
+    test('with no fix the place label is dispatched unchanged', () async {
+      final cubit = SafetyCubit(
+        dispatch: dispatch,
+        location: const _FixedLocationProvider(null),
+      );
+      await cubit.sosQuiet(location: const DispatchLocation(label: 'Home'));
+
+      expect(
+        dispatch.calls.single.location,
+        const DispatchLocation(label: 'Home'),
+      );
+    });
+
+    test('the default provider (no injection) captures no fix', () async {
+      final cubit = SafetyCubit(dispatch: dispatch);
+      await cubit.sosCall911(location: const DispatchLocation(label: 'Home'));
+
+      expect(dispatch.calls.single.location?.hasFix, isFalse);
     });
   });
 

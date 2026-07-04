@@ -26,7 +26,6 @@ void main() {
     final first = SafetyCubit(store: store);
     await _settle();
     first
-      ..vpnToggle() // vpnOn: false → true
       ..trustedContactInvite()
       ..trustedContactLinkAccepted() // set: true, toggles → true
       ..trustedContactToggleAlarm(); // alarm true → false
@@ -34,7 +33,6 @@ void main() {
     await first.close();
 
     // Persisted to the store.
-    expect(await store.getBool('safety.vpnOn'), isTrue);
     expect(await store.getBool('safety.trustedContactSet'), isTrue);
     expect(await store.getString('safety.trustedContactOnAlarm'), 'false');
     expect(await store.getString('safety.trustedContactOnRed'), 'true');
@@ -43,7 +41,6 @@ void main() {
     // A fresh cubit hydrates from the store.
     final second = SafetyCubit(store: store);
     await _settle();
-    expect(second.state.vpnOn, isTrue);
     expect(second.state.trustedContactSet, isTrue);
     expect(second.state.trustedContactOnAlarm, isFalse);
     expect(second.state.alarmOn, isFalse);
@@ -80,16 +77,11 @@ void main() {
   test('without a store the cubit stays on its in-memory defaults', () async {
     final cubit = SafetyCubit();
     await _settle();
-    expect(cubit.state.vpnOn, isFalse);
     expect(cubit.state.trustedContactSet, isFalse);
     expect(cubit.state.trustedContactOnAlarm, isNull);
-    cubit
-      ..vpnToggle()
-      ..trustedContactToggleAlarm();
-    expect(cubit.state.vpnOn, isTrue);
+    cubit.trustedContactToggleAlarm();
     expect(cubit.state.trustedContactOnAlarm, isFalse);
     // Nothing was written.
-    expect(await store.getBool('safety.vpnOn'), isFalse);
     expect(await store.getString('safety.trustedContactOnAlarm'), isNull);
     await cubit.close();
   });

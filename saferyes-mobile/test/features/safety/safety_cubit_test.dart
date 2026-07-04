@@ -6,10 +6,9 @@ import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 
 void main() {
   group('SOS stage machine (spec 07 §4.23)', () {
-    test('initial: closed, no VPN', () {
+    test('initial: SOS closed', () {
       final s = SafetyCubit().state;
       expect(s.sos, 0);
-      expect(s.vpnOn, isFalse);
     });
 
     test('openSos → choice (1); closeSos → 0', () {
@@ -82,17 +81,6 @@ void main() {
       act: (final c) => c.sosFromStop(),
       verify: (final c) => expect(c.state.sosChoice, isTrue),
     );
-  });
-
-  group('VPN warning (spec 07 §4.23)', () {
-    // The verbatim VPN status lines are asserted in safety_screen_test, where
-    // the copy is resolved via AppLocalizations from the `vpnOn` flag.
-    test('toggle flips, clear forces off', () {
-      final cubit = SafetyCubit()..vpnToggle();
-      expect(cubit.state.vpnOn, isTrue);
-      cubit.vpnClear();
-      expect(cubit.state.vpnOn, isFalse);
-    });
   });
 
   group('emergency style & drill (spec 07 §4.15)', () {

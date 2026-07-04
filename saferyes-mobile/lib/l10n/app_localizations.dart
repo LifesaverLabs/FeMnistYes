@@ -946,12 +946,6 @@ abstract class AppLocalizations {
   /// **'Close — your partner can confirm later'**
   String get groundRulesSentCloseCta;
 
-  /// No description provided for @groundRulesSentSimulateCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulate your partner confirming'**
-  String get groundRulesSentSimulateCta;
-
   /// No description provided for @groundRulesSentTitle.
   ///
   /// In en, this message translates to:
@@ -2398,24 +2392,6 @@ abstract class AppLocalizations {
   /// **'Sharing your GPS location. Add a safe place for exact indoor directions.'**
   String get sosNoPlaceFallback;
 
-  /// No description provided for @sosVpnWarnBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off your VPN so 911 gets your real position.'**
-  String get sosVpnWarnBody;
-
-  /// No description provided for @sosVpnWarnButton.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'ve turned it off'**
-  String get sosVpnWarnButton;
-
-  /// No description provided for @sosVpnWarnTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'VPN is on — fix your location'**
-  String get sosVpnWarnTitle;
-
   /// No description provided for @standardBeginCta.
   ///
   /// In en, this message translates to:
@@ -3357,18 +3333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maya (sister) also gets a critical alert with your location.'**
   String get trustedContactSosAlertLine;
-
-  /// No description provided for @vpnOffStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'No VPN detected — location is accurate'**
-  String get vpnOffStatus;
-
-  /// No description provided for @vpnOnStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'VPN on — 911 location may be wrong'**
-  String get vpnOnStatus;
 
   /// No description provided for @sessionAlertRedTitle.
   ///

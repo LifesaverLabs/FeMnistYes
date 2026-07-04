@@ -36,7 +36,7 @@ class _Harness {
 }
 
 void main() {
-  testWidgets('editing gates send until a change, then confirms', (
+  testWidgets('editing gates send until a change, then shows the sent view', (
     final tester,
   ) async {
     final h = _Harness();
@@ -62,10 +62,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sent to your partner'), findsOneWidget);
 
-    await tester.tap(find.text('Simulate your partner confirming'));
+    // The partner confirms on their own phone over the couple-sync channel —
+    // there is no self-serve confirm affordance here, only a close.
+    expect(find.text('Simulate your partner confirming'), findsNothing);
+    await tester.tap(find.text('Close — your partner can confirm later'));
     await tester.pumpAndSettle();
-    expect(h.cubit.state.confirmStamp, 'today');
-    expect(h.cubit.state.awaitingPartner, isFalse);
     expect(find.text('open'), findsOneWidget); // popped back
   });
 

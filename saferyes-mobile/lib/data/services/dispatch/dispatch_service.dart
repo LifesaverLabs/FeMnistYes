@@ -35,6 +35,58 @@ class DispatchLocation {
   final double? longitude;
   final double? accuracyMeters;
 
+  /// Whether a GPS fix has been captured onto this location.
+  bool get hasFix => latitude != null && longitude != null;
+
+  /// A `maps.google.com` link to the captured fix, or null with no fix.
+  String? get mapsUrl =>
+      hasFix ? 'https://maps.google.com/?q=$latitude,$longitude' : null;
+
+  /// Returns a copy with a captured GPS fix laid over the existing place
+  /// details (label/address/entry/cross-street are preserved).
+  DispatchLocation withFix({
+    required final double latitude,
+    required final double longitude,
+    final double? accuracyMeters,
+  }) => DispatchLocation(
+    label: label,
+    address: address,
+    entry: entry,
+    crossStreet: crossStreet,
+    latitude: latitude,
+    longitude: longitude,
+    accuracyMeters: accuracyMeters,
+  );
+
+  /// The human-readable body handed to 911 / a trusted contact: the place,
+  /// its indoor directions, and — when captured — the exact GPS fix and a map
+  /// link. Safe to send over SMS or a share sheet.
+  String toEmergencyText() {
+    final StringBuffer b = StringBuffer('Emergency — I need help.')
+      ..write('\n')
+      ..write(label);
+    if (address != null) {
+      b.write('\n$address');
+    }
+    if (entry != null) {
+      b.write('\nEntry: $entry');
+    }
+    if (crossStreet != null) {
+      b.write('\nCross street: $crossStreet');
+    }
+    if (hasFix) {
+      b.write(
+        '\nGPS: ${latitude!.toStringAsFixed(5)}, '
+        '${longitude!.toStringAsFixed(5)}',
+      );
+      if (accuracyMeters != null) {
+        b.write(' (±${accuracyMeters!.round()} m)');
+      }
+      b.write('\n$mapsUrl');
+    }
+    return b.toString();
+  }
+
   @override
   bool operator ==(final Object other) =>
       other is DispatchLocation &&

@@ -90,9 +90,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.cubit.state.stage, ClipStage.delSent);
     expect(find.textContaining('waiting for your partner'), findsOneWidget);
+    // No self-serve confirm on this device — the partner confirms on their own
+    // phone and it arrives over couple-sync.
+    expect(find.text('Demo · simulate your partner confirming'), findsNothing);
 
-    // Partner confirms on their phone (demo affordance) → gone on both.
-    await tester.tap(find.text('Demo · simulate your partner confirming'));
+    // Partner confirms on their phone (couple-sync event) → gone on both.
+    h.cubit.partnerConfirm();
     await tester.pumpAndSettle();
     expect(h.cubit.state.stage, ClipStage.gone);
     expect(find.text('Deleted on both phones — nothing remains.'), findsOneWidget);

@@ -7,6 +7,7 @@ import 'package:equatable/equatable.dart';
 import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
+import 'package:saferyes/data/services/dispatch/location_provider.dart';
 import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/features/safety/cubit/safety_copy.dart';
@@ -33,10 +34,12 @@ class SafetyCubit extends Cubit<SafetyState> {
   SafetyCubit({
     final SettingsStore? store,
     final DispatchService? dispatch,
+    final LocationProvider? location,
     final TrustedContactInviteService? invite,
     final AuditLedger? ledger,
   }) : _store = store,
        _dispatch = dispatch ?? StubDispatchService(),
+       _location = location ?? const NoLocationProvider(),
        _invite = invite ?? const NoopTrustedContactInviteService(),
        _ledger = ledger,
        super(const SafetyState()) {
@@ -47,6 +50,7 @@ class SafetyCubit extends Cubit<SafetyState> {
 
   final SettingsStore? _store;
   final DispatchService _dispatch;
+  final LocationProvider _location;
   final TrustedContactInviteService _invite;
 
   /// The invite message shared with a prospective trusted contact.
@@ -58,14 +62,12 @@ class SafetyCubit extends Cubit<SafetyState> {
       'https://saferyes.app/trusted-contact';
   final AuditLedger? _ledger;
 
-  static const String _keyVpnOn = 'safety.vpnOn';
   static const String _keyTrustedSet = 'safety.trustedContactSet';
   static const String _keyOnAlarm = 'safety.trustedContactOnAlarm';
   static const String _keyOnRed = 'safety.trustedContactOnRed';
   static const String _keyOnWake = 'safety.trustedContactOnWake';
 
   Future<void> _hydrate(final SettingsStore store) async {
-    final bool vpnOn = await store.getBool(_keyVpnOn, fallback: state.vpnOn);
     final bool trustedContactSet = await store.getBool(
       _keyTrustedSet,
       fallback: state.trustedContactSet,
@@ -78,7 +80,6 @@ class SafetyCubit extends Cubit<SafetyState> {
     }
     emit(
       state.copyWith(
-        vpnOn: vpnOn,
         trustedContactSet: trustedContactSet,
         trustedContactOnAlarm: onAlarm,
         trustedContactOnRed: onRed,
@@ -114,10 +115,10 @@ class SafetyCubit extends Cubit<SafetyState> {
   void closeSos() => emit(state.copyWith(sos: 0));
 
   /// Silent "Alert Neighbor 911 quietly" (spec 06 §2.1) → alerted (stage 2).
-  /// Emits immediately, then dispatches the quiet raise.
+  /// Emits immediately, then captures a GPS fix and dispatches the quiet raise.
   Future<void> sosQuiet({final DispatchLocation? location}) async {
     emit(state.copyWith(sos: 2));
-    await _raiseAlert(quiet: true, location: location);
+    await _raiseAlert(quiet: true, location: await _withFix(location));
   }
 
   /// Overt "Call 911" (spec 06 §2.1) → alerted (stage 2). Its own handler —
@@ -125,17 +126,40 @@ class SafetyCubit extends Cubit<SafetyState> {
   /// the quiet/overt distinction the dispatch provider needs.
   Future<void> sosCall911({final DispatchLocation? location}) async {
     emit(state.copyWith(sos: 2));
-    await _raiseAlert(quiet: false, location: location);
+    await _raiseAlert(quiet: false, location: await _withFix(location));
   }
 
-  /// Deliver the user-sent text-to-911 (spec 06 §2.2) → tips (stage 3).
+  /// Deliver the user-sent text-to-911 (spec 06 §2.2) → tips (stage 3). The
+  /// place label is enriched with a live GPS fix so the 911 text carries exact
+  /// coordinates.
   Future<void> sosSend({final DispatchLocation? location}) async {
     emit(state.copyWith(sos: 3));
-    final DispatchResult res = await _dispatch.sendText911(location);
+    final DispatchResult res = await _dispatch.sendText911(
+      await _withFix(location),
+    );
     await _ledger?.record(AuditEventType.sosRaised, {
       'step': 'text911Sent',
       'dispatched': res.ok,
     });
+  }
+
+  /// Lays a live GPS fix onto the SOS place label so dispatch carries exact
+  /// coordinates. Fails soft: a null base stays null, and when no fix is
+  /// available (denied / unavailable / demo's [NoLocationProvider]) the original
+  /// place label is used unchanged.
+  Future<DispatchLocation?> _withFix(final DispatchLocation? base) async {
+    if (base == null) {
+      return null;
+    }
+    final GpsFix? fix = await _location.currentFix();
+    if (fix == null) {
+      return base;
+    }
+    return base.withFix(
+      latitude: fix.latitude,
+      longitude: fix.longitude,
+      accuracyMeters: fix.accuracyMeters,
+    );
   }
 
   void sosAlertedBack() => emit(state.copyWith(sos: 2));
@@ -191,18 +215,6 @@ class SafetyCubit extends Cubit<SafetyState> {
   /// From the red-stop screen straight into SOS (stage 1).
   /// (Session/bond resets are handled by their own cubits — spec 07 §4.2.)
   void sosFromStop() => emit(state.copyWith(sos: 1));
-
-  // ── VPN warning (spec 07 §4.23) ────────────────────────────────────────
-
-  void vpnToggle() {
-    emit(state.copyWith(vpnOn: !state.vpnOn));
-    _store?.setBool(_keyVpnOn, value: state.vpnOn);
-  }
-
-  void vpnClear() {
-    emit(state.copyWith(vpnOn: false));
-    _store?.setBool(_keyVpnOn, value: state.vpnOn);
-  }
 
   // ── Emergency style & stress response (spec 07 §4.15) ──────────────────
 

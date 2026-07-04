@@ -11,7 +11,6 @@ enum StressResponse { flight, fight, freeze, fawn }
 class SafetyState extends Equatable {
   const SafetyState({
     this.sos = 0,
-    this.vpnOn = false,
     this.style = EmergencyStyle.silent,
     this.stress = StressResponse.freeze,
     this.drillStep = 1,
@@ -26,9 +25,6 @@ class SafetyState extends Equatable {
   /// SOS flow stage: 0 closed · 1 choice · 2 alerted · 3 tips ·
   /// 4 stand-down ask · 5 stood down.
   final int sos;
-
-  /// VPN detected (location-accuracy warning).
-  final bool vpnOn;
 
   final EmergencyStyle style;
   final StressResponse stress;
@@ -52,7 +48,6 @@ class SafetyState extends Equatable {
 
   SafetyState copyWith({
     final int? sos,
-    final bool? vpnOn,
     final EmergencyStyle? style,
     final StressResponse? stress,
     final int? drillStep,
@@ -64,7 +59,6 @@ class SafetyState extends Equatable {
     final Object? trustedContactOnWake = _unset,
   }) => SafetyState(
     sos: sos ?? this.sos,
-    vpnOn: vpnOn ?? this.vpnOn,
     style: style ?? this.style,
     stress: stress ?? this.stress,
     drillStep: drillStep ?? this.drillStep,
@@ -90,8 +84,6 @@ class SafetyState extends Equatable {
   bool get sosTips => sos == 3;
   bool get sosStand => sos == 4;
   bool get sosStoodDown => sos == 5;
-
-  int get vpnStatusColor => vpnOn ? 0xFFBE5747 : 0xFF55875D;
 
   // ── Drill deriveds (spec 07 §4.15) ─────────────────────────────────────
 
@@ -138,7 +130,6 @@ class SafetyState extends Equatable {
   @override
   List<Object?> get props => [
     sos,
-    vpnOn,
     style,
     stress,
     drillStep,

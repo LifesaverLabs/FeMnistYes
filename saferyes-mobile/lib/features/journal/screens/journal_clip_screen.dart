@@ -17,7 +17,6 @@ const Color _clipMetaGold = Color(0xFF8A6A2C); // == SyColors.goldText
 const Color _chevronGold = Color(0xFFB99B57);
 const Color _rowMuted = Color(0xFF6C7264);
 const Color _keptChipBg = Color(0xFFF0E6CE);
-const Color _demoBorder = Color(0xFFE0CFA6);
 const Color _covText = Color(0xFF3E4A3F); // == SyColors.ink2
 const Color _covDivider = Color(0xFFEEF0E9); // == SyColors.sageTint2
 const Color _exceptionBg = Color(0xFFEAF0E6);
@@ -229,30 +228,15 @@ class _StateRow extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
           decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(12)),
-          child: Column(
+          // The partner confirms the deletion on their own phone; that
+          // acceptance arrives over the couple-sync channel and drives
+          // ClipCubit.partnerConfirm — no self-serve confirm on this device.
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Symbols.hourglass_top, size: 19, color: _clipMetaGold),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(l10n.clipDelSentRow, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: _rowMuted))),
-                ],
-              ),
-              const SizedBox(height: 9),
-              // Demo affordance — stands in for the partner confirming on their
-              // own phone (spec 07 §4.14; the state effect is the contract).
-              GestureDetector(
-                onTap: cubit.partnerConfirm,
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(8),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(border: Border.all(color: _demoBorder), borderRadius: BorderRadius.circular(10)),
-                  child: const Text('Demo · simulate your partner confirming', style: TextStyle(fontFamily: SyType.sans, fontSize: 11.5, fontWeight: FontWeight.w700, color: _clipMetaGold)),
-                ),
-              ),
+              const Icon(Symbols.hourglass_top, size: 19, color: _clipMetaGold),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l10n.clipDelSentRow, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: _rowMuted))),
             ],
           ),
         );

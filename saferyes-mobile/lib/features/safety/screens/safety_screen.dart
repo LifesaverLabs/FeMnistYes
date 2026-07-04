@@ -303,19 +303,6 @@ class _EmergencyCard extends StatelessWidget {
           ),
           const _Divider(),
           _Row(
-            icon: Symbols.vpn_lock,
-            iconColor: Color(safety.vpnStatusColor),
-            title: 'VPN & location',
-            sub: safety.vpnOn ? l10n.vpnOnStatus : l10n.vpnOffStatus,
-            subColor: Color(safety.vpnStatusColor),
-            trailing: _MiniToggle(
-              key: const ValueKey('vpnToggle'),
-              on: safety.vpnOn,
-              onTap: () => context.read<SafetyCubit>().vpnToggle(),
-            ),
-          ),
-          const _Divider(),
-          _Row(
             icon: Symbols.tune,
             title: 'Emergency style',
             sub: 'Silent alarm · coached separation · both',
@@ -375,34 +362,6 @@ class _StatusDot extends StatelessWidget {
     );
 }
 
-class _MiniToggle extends StatelessWidget {
-  const _MiniToggle({required this.on, required this.onTap, super.key});
-
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(final BuildContext context) => GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 44,
-        height: 26,
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: on ? SyColors.red : const Color(0xFFD4D9CE),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        alignment: on ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          width: 22,
-          height: 22,
-          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        ),
-      ),
-    );
-}
-
 // ── Drill promo (spec 01 §5.4) ─────────────────────────────────────────────
 
 class _DrillPromo extends StatelessWidget {
@@ -459,9 +418,7 @@ class _Row extends StatelessWidget {
     required this.sub,
     this.onTap,
     this.trailing,
-    this.iconColor = SyColors.sage,
     this.iconFill = false,
-    this.subColor,
   });
 
   final IconData icon;
@@ -469,9 +426,7 @@ class _Row extends StatelessWidget {
   final String sub;
   final VoidCallback? onTap;
   final Widget? trailing;
-  final Color iconColor;
   final bool iconFill;
-  final Color? subColor;
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
@@ -481,14 +436,14 @@ class _Row extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, size: 21, color: iconColor, fill: iconFill ? 1 : 0),
+            Icon(icon, size: 21, color: SyColors.sage, fill: iconFill ? 1 : 0),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: _title(14.5)),
-                  Text(sub, style: SyType.caption.copyWith(color: subColor ?? SyColors.muted)),
+                  Text(sub, style: SyType.caption.copyWith(color: SyColors.muted)),
                 ],
               ),
             ),

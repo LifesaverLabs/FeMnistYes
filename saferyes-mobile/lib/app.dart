@@ -16,6 +16,8 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/billing/billing_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart' show FirebaseAuthService;
+import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
+import 'package:saferyes/data/services/dispatch/location_provider.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
@@ -112,6 +114,8 @@ class SaferYesApp extends StatelessWidget {
     this.healthDocumentImport,
     this.flicButton,
     this.flicConfig,
+    this.dispatch,
+    this.location,
   });
 
   final Clock clock;
@@ -183,6 +187,16 @@ class SaferYesApp extends StatelessWidget {
   /// The couple's Flic-button config, couple-synced so both phones know the
   /// buttons at both bed locations. Shared with [flicButton]; `main` builds one.
   final FlicConfigRepository? flicConfig;
+
+  /// Emergency-dispatch backend for the SOS flow. Null falls back to the inert
+  /// [StubDispatchService] (demo / tests); `main` injects [PlatformDispatchService]
+  /// so "Call 911" dials and "Send the 911 text" opens a prefilled composer.
+  final DispatchService? dispatch;
+
+  /// Device GPS for SOS dispatch. Null falls back to [NoLocationProvider] (no
+  /// fix in demo / tests); `main` injects [GeolocatorLocationProvider] so the
+  /// 911 text carries exact coordinates.
+  final LocationProvider? location;
 
   @override
   Widget build(final BuildContext context) {
@@ -302,12 +316,17 @@ class SaferYesApp extends StatelessWidget {
           ),
           BlocProvider(create: (_) => BondCubit(store: settingsStore)),
           BlocProvider(
-            // Real SOS events append to the durable ledger. The `dispatch:`
-            // seam stays the default local stub — the real Neighbor 911 vendor
-            // integration is out of scope here (MANDATORY_INTEGRATION_SETUP.md).
+            // Real SOS events append to the durable ledger. On device the
+            // injected [PlatformDispatchService] dials/texts 911 and the
+            // [GeolocatorLocationProvider] captures the GPS fix embedded in that
+            // text; both are null in demo/tests (stub dispatch + no fix). The
+            // silent Neighbor 911 crowd raise stays a documented vendor seam
+            // (MANDATORY_INTEGRATION_SETUP.md).
             create: (_) => SafetyCubit(
               store: settingsStore,
               ledger: ledger,
+              dispatch: dispatch,
+              location: location,
               invite: const SharePlusTrustedContactInviteService(),
             ),
           ),

@@ -496,9 +496,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Close — your partner can confirm later';
 
   @override
-  String get groundRulesSentSimulateCta => 'Simulate your partner confirming';
-
-  @override
   String get groundRulesSentTitle => 'Sent to your partner';
 
   @override
@@ -1284,16 +1281,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sharing your GPS location. Add a safe place for exact indoor directions.';
 
   @override
-  String get sosVpnWarnBody =>
-      'Turn off your VPN so 911 gets your real position.';
-
-  @override
-  String get sosVpnWarnButton => 'I\'ve turned it off';
-
-  @override
-  String get sosVpnWarnTitle => 'VPN is on — fix your location';
-
-  @override
   String get standardBeginCta => 'Begin listening now';
 
   @override
@@ -1808,12 +1795,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trustedContactSosAlertLine =>
       'Maya (sister) also gets a critical alert with your location.';
-
-  @override
-  String get vpnOffStatus => 'No VPN detected — location is accurate';
-
-  @override
-  String get vpnOnStatus => 'VPN on — 911 location may be wrong';
 
   @override
   String get sessionAlertRedTitle => 'Red — everything stops';

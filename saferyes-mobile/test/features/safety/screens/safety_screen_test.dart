@@ -51,18 +51,4 @@ void main() {
     expect(find.text('On · gentle “Yes, yes” nudge every 5 min'), findsOneWidget);
     expect(find.text('Run the 30-second drill'), findsOneWidget);
   });
-
-  testWidgets('VPN toggle flips the location-accuracy status', (
-    final tester,
-  ) async {
-    final h = _Harness();
-    await tester.pumpWidget(h.build());
-
-    expect(find.text('No VPN detected — location is accurate'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('vpnToggle')));
-    await tester.tap(find.byKey(const ValueKey('vpnToggle')));
-    await tester.pump();
-    expect(h.safety.state.vpnOn, isTrue);
-    expect(find.text('VPN on — 911 location may be wrong'), findsOneWidget);
-  });
 }

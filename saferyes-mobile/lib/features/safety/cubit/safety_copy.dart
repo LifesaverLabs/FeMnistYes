@@ -5,10 +5,6 @@
 library;
 
 // SOS choice sheet (spec 06 §2.1).
-const String sosVpnWarnTitle = 'VPN is on — fix your location';
-const String sosVpnWarnBody =
-    'Turn off your VPN so 911 gets your real position.';
-const String sosVpnWarnButton = "I've turned it off";
 const String sosNoPlaceFallback =
     'Sharing your GPS location. Add a safe place for exact indoor directions.';
 

@@ -41,7 +41,7 @@ class GroundRulesScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
           child: switch (state.view) {
             GroundRulesView.edit => _Edit(cubit: cubit, state: state, onClose: close),
-            GroundRulesView.sent => _Sent(cubit: cubit, onClose: close),
+            GroundRulesView.sent => _Sent(onClose: close),
             GroundRulesView.infoChoking => _Info(
               onBack: cubit.infoBack,
               onAdd: cubit.addChoking,
@@ -247,9 +247,8 @@ class _SuggestionChip extends StatelessWidget {
 // ── Sent view (spec 03 §1.2) ───────────────────────────────────────────────
 
 class _Sent extends StatelessWidget {
-  const _Sent({required this.cubit, required this.onClose});
+  const _Sent({required this.onClose});
 
-  final GroundRulesCubit cubit;
   final VoidCallback onClose;
 
   @override
@@ -273,13 +272,9 @@ class _Sent extends StatelessWidget {
         const SizedBox(height: 10),
         Text(l10n.groundRulesSentBody, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 24),
-        FilledButton(
-          onPressed: () {
-            cubit.partnerConfirm();
-            Navigator.of(context).pop();
-          },
-          child: Text(l10n.groundRulesSentSimulateCta),
-        ),
+        // The partner confirms on their own phone; that acceptance arrives over
+        // the couple-sync channel and drives GroundRulesCubit.partnerConfirm —
+        // there is no self-serve "confirm" affordance on this device.
         TextButton(
           onPressed: onClose,
           child: Text(

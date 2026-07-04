@@ -10,6 +10,8 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
 import 'package:saferyes/data/services/billing/in_app_purchase_billing_service.dart';
+import 'package:saferyes/data/services/dispatch/geolocator_location_provider.dart';
+import 'package:saferyes/data/services/dispatch/platform_dispatch_service.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
@@ -103,6 +105,12 @@ Future<void> main() async {
       // Flic 2 bystander button: single = start session, double = end, hold = SOS.
       flicButton: PlatformFlicButtonService(config: flicConfig),
       flicConfig: flicConfig,
+      // Real emergency dispatch: "Call 911" dials, "Send the 911 text" opens a
+      // composer prefilled with the captured location, and the GPS fix embedded
+      // in it comes from the device (accurate regardless of any VPN). The silent
+      // Neighbor 911 crowd raise remains a documented vendor seam.
+      dispatch: const PlatformDispatchService(),
+      location: const GeolocatorLocationProvider(),
     ),
   );
 }
