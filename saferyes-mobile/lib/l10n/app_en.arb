@@ -563,5 +563,12 @@
   "trustedContactRowOff": "Off — add someone alerted if you raise an alarm",
   "trustedContactSosAlertLine": "Maya (sister) also gets a critical alert with your location.",
   "vpnOffStatus": "No VPN detected — location is accurate",
-  "vpnOnStatus": "VPN on — 911 location may be wrong"
+  "vpnOnStatus": "VPN on — 911 location may be wrong",
+  "sessionAlertRedTitle": "Red — everything stops",
+  "sessionAlertYellowTitle": "Yellow — time to pause",
+  "sessionAlertBody": "Tap to open Safer Yes",
+  "sessionListeningTitle": "Safer Yes is listening",
+  "sessionListeningBody": "Listening for your safewords · audio stays on this phone",
+  "sessionListeningChannelName": "Session listening",
+  "sessionListeningChannelDescription": "Shown while Safer Yes listens for your safewords."
 }

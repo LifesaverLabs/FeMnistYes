@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Real [SessionForegroundService] for device builds.
 ///
@@ -41,7 +42,16 @@ class PlatformSessionForegroundService implements SessionForegroundService {
   @override
   Future<void> start() async {
     await _guard(() => WakelockPlus.enable());
-    await _invoke('start');
+    final AppLocalizations l10n = await _localizations();
+    // The Android foreground-service notification is localised by passing the
+    // resolved strings down to the native service (a background service has no
+    // BuildContext of its own); iOS ignores them.
+    await _invoke('start', <String, Object?>{
+      'title': l10n.sessionListeningTitle,
+      'body': l10n.sessionListeningBody,
+      'channelName': l10n.sessionListeningChannelName,
+      'channelDescription': l10n.sessionListeningChannelDescription,
+    });
   }
 
   @override
@@ -61,12 +71,13 @@ class PlatformSessionForegroundService implements SessionForegroundService {
       return;
     }
     await _ensureNotifications();
+    final AppLocalizations l10n = await _localizations();
     final bool red = kind == SafewordKind.red;
     await _guard(
       () => _notifications.show(
         id: _alertNotificationId,
-        title: red ? 'Red — everything stops' : 'Yellow — time to pause',
-        body: 'Tap to open Safer Yes',
+        title: red ? l10n.sessionAlertRedTitle : l10n.sessionAlertYellowTitle,
+        body: l10n.sessionAlertBody,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             _androidChannelId,
@@ -108,14 +119,36 @@ class PlatformSessionForegroundService implements SessionForegroundService {
     _notificationsReady = true;
   }
 
-  Future<void> _invoke(final String method) async {
+  Future<void> _invoke(
+    final String method, [
+    final Map<String, Object?>? arguments,
+  ]) async {
     try {
-      await _channel.invokeMethod<void>(method);
+      await _channel.invokeMethod<void>(method, arguments);
     } on PlatformException {
       // Channel present but the call failed — keep the session running.
     } on MissingPluginException {
       // No native side (e.g. an unsupported platform) — degrade to no-op.
     }
+  }
+
+  /// Loads [AppLocalizations] for the device locale without a [BuildContext]
+  /// (a background service has none), falling back to the first supported
+  /// locale when the device's isn't supported.
+  Future<AppLocalizations> _localizations() async {
+    Locale resolved = AppLocalizations.supportedLocales.first;
+    for (final Locale device in _binding.platformDispatcher.locales) {
+      final bool supported = AppLocalizations.supportedLocales.any(
+        (final Locale l) => l.languageCode == device.languageCode,
+      );
+      if (supported) {
+        resolved = AppLocalizations.supportedLocales.firstWhere(
+          (final Locale l) => l.languageCode == device.languageCode,
+        );
+        break;
+      }
+    }
+    return AppLocalizations.delegate.load(resolved);
   }
 
   Future<void> _guard(final Future<void> Function() action) async {

@@ -44,8 +44,10 @@ real `PlatformSessionForegroundService`; demo/tests use the no-op default.
   bypass silent/DND entirely; that's an optional future upgrade requiring Apple
   approval.
 
-Verify the full flow on device (MANUAL_TESTING_REQUIRED §1b). Notification copy is
-currently English literals; localise via the ARB when convenient.
+Verify the full flow on device (MANUAL_TESTING_REQUIRED §1b). Notification copy
+lives in the ARB (`sessionAlert*` / `sessionListening*`) and is resolved for the
+device locale without a `BuildContext`; the Android foreground-service strings are
+passed down to the native service so they stay localised.
 
 ## 2. Firebase Auth (identity only — no data sync)
 

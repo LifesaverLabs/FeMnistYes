@@ -1814,4 +1814,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vpnOnStatus => 'VPN on — 911 location may be wrong';
+
+  @override
+  String get sessionAlertRedTitle => 'Red — everything stops';
+
+  @override
+  String get sessionAlertYellowTitle => 'Yellow — time to pause';
+
+  @override
+  String get sessionAlertBody => 'Tap to open Safer Yes';
+
+  @override
+  String get sessionListeningTitle => 'Safer Yes is listening';
+
+  @override
+  String get sessionListeningBody =>
+      'Listening for your safewords · audio stays on this phone';
+
+  @override
+  String get sessionListeningChannelName => 'Session listening';
+
+  @override
+  String get sessionListeningChannelDescription =>
+      'Shown while Safer Yes listens for your safewords.';
 }

@@ -30,8 +30,17 @@ class SessionForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        createChannel()
-        val notification = buildNotification()
+        // Localised copy comes from the Dart side (resolved from the ARB); fall
+        // back to English if a start ever arrives without extras.
+        val title = intent?.getStringExtra("title") ?: "Safer Yes is listening"
+        val body = intent?.getStringExtra("body")
+            ?: "Listening for your safewords · audio stays on this phone"
+        val channelName = intent?.getStringExtra("channelName") ?: "Session listening"
+        val channelDescription = intent?.getStringExtra("channelDescription")
+            ?: "Shown while Safer Yes listens for your safewords."
+
+        createChannel(channelName, channelDescription)
+        val notification = buildNotification(title, body)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 NOTIFICATION_ID,
@@ -44,14 +53,14 @@ class SessionForegroundService : Service() {
         return START_STICKY
     }
 
-    private fun createChannel() {
+    private fun createChannel(name: String, description: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Session listening",
+                name,
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Shown while Safer Yes listens for your safewords."
+                this.description = description
                 setShowBadge(false)
             }
             getSystemService(NotificationManager::class.java)
@@ -59,7 +68,7 @@ class SessionForegroundService : Service() {
         }
     }
 
-    private fun buildNotification(): Notification {
+    private fun buildNotification(title: String, body: String): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
         } else {
@@ -67,8 +76,8 @@ class SessionForegroundService : Service() {
             Notification.Builder(this)
         }
         return builder
-            .setContentTitle("Safer Yes is listening")
-            .setContentText("Listening for your safewords · audio stays on this phone")
+            .setContentTitle(title)
+            .setContentText(body)
             .setSmallIcon(applicationInfo.icon)
             .setOngoing(true)
             .build()

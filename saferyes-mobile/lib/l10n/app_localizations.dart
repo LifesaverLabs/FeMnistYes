@@ -3369,6 +3369,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VPN on — 911 location may be wrong'**
   String get vpnOnStatus;
+
+  /// No description provided for @sessionAlertRedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Red — everything stops'**
+  String get sessionAlertRedTitle;
+
+  /// No description provided for @sessionAlertYellowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow — time to pause'**
+  String get sessionAlertYellowTitle;
+
+  /// No description provided for @sessionAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open Safer Yes'**
+  String get sessionAlertBody;
+
+  /// No description provided for @sessionListeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safer Yes is listening'**
+  String get sessionListeningTitle;
+
+  /// No description provided for @sessionListeningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening for your safewords · audio stays on this phone'**
+  String get sessionListeningBody;
+
+  /// No description provided for @sessionListeningChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Session listening'**
+  String get sessionListeningChannelName;
+
+  /// No description provided for @sessionListeningChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown while Safer Yes listens for your safewords.'**
+  String get sessionListeningChannelDescription;
 }
 
 class _AppLocalizationsDelegate
