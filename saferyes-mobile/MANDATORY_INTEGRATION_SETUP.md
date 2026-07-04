@@ -35,9 +35,18 @@ journal, or session data ever leaves the phone.
 5. Run `flutterfire configure` (or copy the generated `firebase_options.dart`)
    for the `app.saferyes.mobile` apps.
 
-Until this is done the app runs in local-identity mode: onboarding's sign-in
-buttons create a local profile only (clearly marked in code:
-`AuthService.localFallback`).
+Auth is behind the `AuthService` seam (`lib/data/services/auth/auth_service.dart`).
+Until Firebase is wired the app uses `LocalAuthService`, which creates an
+on-device profile only. To go live, add a `FirebaseAuthService` implementing the
+same interface and inject it at the composition root. It needs:
+
+- **Email** — Firebase email-link (passwordless) sign-in (the onboarding form
+  collects name + email, no password).
+- **Google** — `google_sign_in` → `FirebaseAuth.signInWithCredential`.
+- **Apple** — add the `sign_in_with_apple` package → OAuth credential →
+  `signInWithCredential`.
+
+Sign-out already maps cleanly to `FirebaseAuth.instance.signOut()`.
 
 ## 3. Apple / Google sign-in native config
 
