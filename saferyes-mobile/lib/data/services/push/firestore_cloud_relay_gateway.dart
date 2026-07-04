@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:saferyes/data/services/push/cloud_relay_transport.dart';
@@ -18,12 +19,37 @@ class FirestoreCloudRelayGateway implements CloudRelayGateway {
   FirestoreCloudRelayGateway({
     required final String linkId,
     final FirebaseFirestore? firestore,
-  }) : _relay = (firestore ?? FirebaseFirestore.instance)
+    final FirebaseAuth? auth,
+  }) : _pairing = (firestore ?? FirebaseFirestore.instance)
            .collection('pairings')
-           .doc(linkId)
-           .collection('relay');
+           .doc(linkId),
+       _auth = auth ?? FirebaseAuth.instance {
+    _relay = _pairing.collection('relay');
+    // Claim this phone's membership slot so the security rules admit its
+    // relay reads/writes (trust-on-first-use — see firestore.rules).
+    unawaited(_ensureMembership());
+  }
 
-  final CollectionReference<Map<String, dynamic>> _relay;
+  final DocumentReference<Map<String, dynamic>> _pairing;
+  final FirebaseAuth _auth;
+  late final CollectionReference<Map<String, dynamic>> _relay;
+
+  /// Adds this signed-in user's uid to `pairings/<linkId>.members` (capped at
+  /// two by the rules). Best-effort — a failure just means the cloud relay
+  /// stays unauthorised until the next link.
+  Future<void> _ensureMembership() async {
+    final String? uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      return;
+    }
+    try {
+      await _pairing.set(<String, Object?>{
+        'members': FieldValue.arrayUnion(<String>[uid]),
+      }, SetOptions(merge: true));
+    } on Object catch (e) {
+      debugPrint('[CloudRelay] membership registration failed: $e');
+    }
+  }
 
   @override
   Future<void> publish({

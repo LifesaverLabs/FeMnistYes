@@ -26,7 +26,7 @@ real `PlatformSessionForegroundService`; demo/tests use the no-op default.
 
 - **Android** — a foreground **microphone** service
   (`SessionForegroundService.kt`, started from `MainActivity` over the
-  `app.saferyes/session_service` channel) keeps the process alive so mic capture
+  `com.saferyes/session_service` channel) keeps the process alive so mic capture
   isn't suspended; a wakelock is held (`wakelock_plus`). On a yellow/red heard
   while backgrounded, a **full-screen-intent** notification launches the app over
   the lock screen (`MainActivity` is `showWhenLocked` + `turnScreenOn`) and the
@@ -60,7 +60,7 @@ trichomoniasis). Everything is processed on-device and never uploaded.
   identifies the eight panels by **LOINC code first, then result name**, reads the
   date, and classifies negative/positive/indeterminate. Unrelated labs are ignored.
 - `PlatformHealthRecordsService` fetches the raw FHIR over the
-  `app.saferyes/health_records` channel and runs the parser. `main` injects it;
+  `com.saferyes/health_records` channel and runs the parser. `main` injects it;
   `StiCubit.connectHealthRecords()` fills the verified panels from the results (and
   falls back to the illustrative demo panels only when no records platform exists).
 
@@ -113,16 +113,16 @@ stores **AES-256-GCM ciphertext the server cannot read**, and the FCM payload is
 content-free — no consent, journal, or session plaintext ever leaves the phone.
 
 1. Create a Firebase project (or add to the existing Lifesaver Labs project).
-2. Add an iOS app with bundle id `app.saferyes.mobile` → download
+2. Add an iOS app with bundle id `com.saferyes.mobile` → download
    `GoogleService-Info.plist` → place at `saferyes-mobile/ios/Runner/GoogleService-Info.plist`
    and add it to Xcode's Runner target (Copy Bundle Resources).
-3. Add an Android app with package `app.saferyes.mobile` → download
+3. Add an Android app with package `com.saferyes.mobile` → download
    `google-services.json` → place at `saferyes-mobile/android/app/google-services.json`.
 4. In Firebase console → Authentication, enable **Apple** and **Google** sign-in
    providers (the onboarding "Continue with Apple / Google" buttons) and
    **Email/Password** if you want the email path to be real.
 5. Run `flutterfire configure` (or copy the generated `firebase_options.dart`)
-   for the `app.saferyes.mobile` apps.
+   for the `com.saferyes.mobile` apps.
 
 Auth is behind the `AuthService` seam (`lib/data/services/auth/auth_service.dart`).
 `FirebaseAuthService` (`firebase_auth_service.dart`) is implemented and wired:
@@ -160,7 +160,7 @@ Finish the account/portal side on hardware:
    target (`DEVELOPMENT_TEAM`).
 2. **Apple Developer portal** — in *Certificates, Identifiers & Profiles*:
    - Enable the **Sign in with Apple** capability on the App ID
-     `app.saferyes.mobile`.
+     `com.saferyes.mobile`.
    - Create a **Services ID** (used as the Firebase OAuth "Service ID") and a
      **Sign in with Apple key** (`.p8`); note the Key ID and your Team ID.
    - Regenerate/download the provisioning profile so it carries the capability.
@@ -187,9 +187,12 @@ ciphertext.
 Developer steps (only you can do these):
 
 1. **Enable Cloud Messaging** (Firebase console → Cloud Messaging).
-2. **Enable Firestore** (Native mode). Add security rules so only the two
-   members of a pairing can read/write `pairings/<linkId>/relay/**` (gate on the
-   authed uid ↔ linkId membership).
+2. **Enable Firestore** (Native mode), then deploy the committed rules:
+   `firebase deploy --only firestore:rules` (uses `firestore.rules` +
+   `firebase.json`). They lock `pairings/<linkId>/relay/**` to the pairing's two
+   members: each phone claims a slot on `pairings/<linkId>.members` (auto, on
+   link-up — trust-on-first-use, since only the two paired phones know the
+   securely-exchanged linkId), and only those two uids may read/write the relay.
 3. **iOS APNs** — in Apple Developer, create an **APNs Auth Key** (`.p8`) and
    upload it in Firebase console → Cloud Messaging → *Apple app configuration*.
    Add the **Push Notifications** capability + Background Modes (Remote
