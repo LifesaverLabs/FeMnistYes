@@ -130,7 +130,8 @@ void main() {
       expect(s.satBothYes, isFalse);
       expect(s.satNeedsMore, isFalse);
       expect(s.satWaiting, isTrue);
-      expect(s.satMoreWho, '');
+      expect(s.satMoreBoth, isFalse);
+      expect(s.satMoreIncludesYou, isFalse);
     });
 
     test('yes / unanswered → still waiting', () {
@@ -158,36 +159,34 @@ void main() {
       final s = gate(SatAnswer.more, SatAnswer.none);
       expect(s.satNeedsMore, isTrue);
       expect(s.satWaiting, isFalse);
-      expect(s.satMoreWho, 'You');
-      expect(s.satMoreVerb, 'want');
+      expect(s.satMoreIncludesYou, isTrue);
+      expect(s.satMoreBoth, isFalse);
     });
 
     test("unanswered / more → needs more, 'Your partner wants'", () {
       final s = gate(SatAnswer.none, SatAnswer.more);
       expect(s.satNeedsMore, isTrue);
-      expect(s.satMoreWho, 'Your partner');
-      expect(s.satMoreVerb, 'wants');
+      expect(s.satMoreIncludesYou, isFalse);
+      expect(s.satMoreBoth, isFalse);
     });
 
     test("more / more → 'You both want'", () {
       final s = gate(SatAnswer.more, SatAnswer.more);
-      expect(s.satMoreWho, 'You both');
-      expect(s.satMoreVerb, 'want');
+      expect(s.satMoreBoth, isTrue);
+      expect(s.satMoreIncludesYou, isTrue);
     });
 
     test("yes / more → needs more, 'Your partner wants'", () {
       final s = gate(SatAnswer.yes, SatAnswer.more);
       expect(s.satBothYes, isFalse);
       expect(s.satNeedsMore, isTrue);
-      expect(s.satMoreWho, 'Your partner');
-      expect(s.satMoreVerb, 'wants');
+      expect(s.satMoreIncludesYou, isFalse);
     });
 
     test("more / yes → needs more, 'You want'", () {
       final s = gate(SatAnswer.more, SatAnswer.yes);
       expect(s.satNeedsMore, isTrue);
-      expect(s.satMoreWho, 'You');
-      expect(s.satMoreVerb, 'want');
+      expect(s.satMoreIncludesYou, isTrue);
     });
 
     blocTest<StiCubit, StiState>(
@@ -264,7 +263,6 @@ void main() {
           );
         }
         expect(s.provenance, PanelProvenance.records);
-        expect(s.provenanceBadgeLabel, 'Verified from records');
         expect(s.provenanceNote, stiProvNoteRecords);
         expect(s.panelHasMissing, isTrue);
         expect(s.missingLabels, [
@@ -274,7 +272,6 @@ void main() {
           'Trichomoniasis',
         ]);
         expect(s.panelMissingAre, "aren't");
-        expect(s.verifiedTitle, 'Verified — with gaps');
         expect(
           s.verifiedSummary,
           '4 of 8 verified · Hepatitis B, Hepatitis C, Herpes (HSV), '
@@ -334,7 +331,6 @@ void main() {
           ),
         );
         expect(s.provenance, PanelProvenance.document);
-        expect(s.provenanceBadgeLabel, 'From a document you uploaded');
         expect(s.provenanceNote, stiProvNoteDocument);
         expect(s.missingLabels, ['Herpes (HSV)']);
         expect(s.panelMissingAre, "isn't");
@@ -370,7 +366,6 @@ void main() {
         }
         expect(s.panels.containsKey(StiPanel.hsv), isFalse);
         expect(s.provenance, PanelProvenance.mixed);
-        expect(s.provenanceBadgeLabel, 'Records + uploaded report');
         expect(s.provenanceNote, '4 from records, 3 from an uploaded report.');
       },
     );
@@ -416,11 +411,10 @@ void main() {
       final s = StiState(panels: {for (final p in StiPanel.values) p: entry});
       expect(s.panelAllDone, isTrue);
       expect(s.panelHasMissing, isFalse);
-      expect(s.verifiedTitle, 'Verified status');
       expect(s.verifiedSummary, 'All 8 panels verified · Apr 18');
     });
 
-    test('panel rows derive the verbatim status and source strings', () {
+    test('panel rows carry the raw per-panel result (display resolved in UI)', () {
       const entry = PanelEntry(
         source: 'Apple Health',
         date: 'Apr 18',
@@ -435,16 +429,13 @@ void main() {
       final rows = s.panelRows;
       final hiv = rows.firstWhere((final r) => r.panel == StiPanel.hiv);
       expect(hiv.ok, isTrue);
-      expect(hiv.statusShort, 'Negative');
-      expect(hiv.status, 'Negative · Apr 18');
-      expect(hiv.sourceLabel, 'From records · Apple Health');
+      expect(hiv.entry, entry);
       final hepb = rows.firstWhere((final r) => r.panel == StiPanel.hepb);
-      expect(hepb.sourceLabel, 'From uploaded report');
+      expect(hepb.ok, isTrue);
+      expect(hepb.entry, doc);
       final hsv = rows.firstWhere((final r) => r.panel == StiPanel.hsv);
       expect(hsv.ok, isFalse);
-      expect(hsv.statusShort, 'Not on file');
-      expect(hsv.status, 'Not on file');
-      expect(hsv.sourceLabel, 'No result on file');
+      expect(hsv.entry, isNull);
       expect(hsv.label, 'Herpes (HSV)');
     });
 

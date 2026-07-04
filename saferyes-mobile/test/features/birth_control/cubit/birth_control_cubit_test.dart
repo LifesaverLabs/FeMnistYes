@@ -16,13 +16,7 @@ void main() {
       expect(n.annualFailureProbability, 0.85);
       expect(n.per10kText, '10,000');
       expect(n.nines, 0);
-      expect(n.ninesLabel, 'No nines yet');
       expect(n.meterFraction, 0);
-      expect(
-        n.verdict,
-        'No layers yet. With no method, typical couples see ~8,500 '
-        'pregnancies per 10,000 in a year.',
-      );
     });
 
     test('condoms alone: 87% reliable per year → 8,120 per 10k over 12y', () {
@@ -31,17 +25,11 @@ void main() {
       expect(n.per10kText, '8,120');
       expect(n.nines, 0);
       expect(n.reliability, '18.80%');
-      expect(
-        n.verdict,
-        'Layers multiply. Add another independent layer to climb toward '
-        'five nines.',
-      );
     });
 
     test('hormonal IUD + condoms → two nines', () {
       final n = FiveNines.fromSelection(const ['iudh', 'condom']);
       expect(n.nines, 2);
-      expect(n.ninesLabel, 'Two nines');
       expect(n.reliability, '99.688%');
       expect(n.togetherPercent, '99.69');
       expect(n.meterFraction, closeTo(0.4, 1e-12));
@@ -55,14 +43,8 @@ void main() {
         'spermicide',
       ]);
       expect(n.nines, 5);
-      expect(n.ninesLabel, 'Five nines ★');
       expect(n.per10kText, '<1');
       expect(n.meterFraction, 1);
-      expect(
-        n.verdict,
-        'Five nines of care — fewer than 1 surprise per 10,000 couples over '
-        '12 years.',
-      );
     });
 
     test('reliability digit count clamps between 2 and 5', () {

@@ -64,26 +64,25 @@ class PanelEntry extends Equatable {
   List<Object?> get props => [source, date, kind];
 }
 
-/// Derived per-row display data for the panel summary (spec 05 §9.3.5).
+/// Per-row source data for the panel summary (spec 05 §9.3.5). Display strings
+/// (status / source labels) are resolved from AppLocalizations in
+/// `sti_screen.dart`; this carries only the raw result for a single panel.
 class PanelRow extends Equatable {
-  const PanelRow({
-    required this.panel,
-    required this.ok,
-    required this.statusShort,
-    required this.status,
-    required this.sourceLabel,
-  });
+  const PanelRow({required this.panel, required this.entry});
 
   final StiPanel panel;
-  final bool ok;
-  final String statusShort;
-  final String status;
-  final String sourceLabel;
 
+  /// The verified result for this panel, or `null` when nothing is on file.
+  final PanelEntry? entry;
+
+  /// Whether a result is on file for this panel.
+  bool get ok => entry != null;
+
+  /// The medical panel name (e.g. "HIV") — a data label, not translated copy.
   String get label => panel.label;
 
   @override
-  List<Object?> get props => [panel, ok, statusShort, status, sourceLabel];
+  List<Object?> get props => [panel, entry];
 }
 
 /// Testing appointment `{booked, place, date, told}` (spec 07 §4.6).

@@ -4,24 +4,10 @@
 /// 07 §§4.13–4.14 (curly quotes, middots and em-dashes preserved).
 library;
 
-// ── Journal tab, locked state (spec 01 §6.1) ────────────────────────────────
-const String journalLockedTitle = 'Your journal is private';
-const String journalLockedBody =
-    'Sessions, notes and milestones stay on this phone, encrypted. '
-    'Only you can open them.';
-const String journalUnlockButton = 'Unlock — Face ID / fingerprint';
-
 // ── Journal tab, unlocked state (spec 01 §6.2) ──────────────────────────────
-const String journalTitle = 'Journal';
-const String journalOnDeviceOnly = 'On-device only';
-const String journalSyncChipLabel = 'In sync with your partner';
-const String journalManageEntriesLabel = 'Manage entries';
-const String journalTrendHeader = 'Score trend · with your partner';
-const String journalReflectionHeader = 'Reflection';
-const String journalReflectionBody =
-    "Three sessions this month, all ended green. Anything you'd like to "
-    'note for yourselves?';
-const String journalReflectionCta = 'Add a private note →';
+// journalLockedTitle/Body, journalUnlockButton, journalTitle, journalOnDeviceOnly,
+// journalSyncChipLabel, journalManageEntriesLabel, journalTrendHeader,
+// journalReflectionHeader/Body/Cta migrated to AppLocalizations (journal_screen).
 const String journalEntryFooter =
     'Entry sealed with cryptographic hashes · tamper-evident · '
     'on this phone only';

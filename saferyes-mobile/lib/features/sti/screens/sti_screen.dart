@@ -7,10 +7,10 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/domain/common.dart';
-import 'package:saferyes/features/sti/cubit/sti_copy.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Opens the guided STI conversation (spec 05 §9 / spec 07 §4.6). The verify /
 /// panels / appointment sub-flow is a later slice.
@@ -96,26 +96,29 @@ class _Intro extends StatelessWidget {
   final StiCubit cubit;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(stiIntroTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
+        Text(l10n.stiIntroTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
         const SizedBox(height: 10),
-        Text(stiIntroBody, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.stiIntroBody, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 16),
-        const _Bullet(stiIntroStep1),
-        const _Bullet(stiIntroStep2),
-        const _Bullet(stiIntroStep3),
+        _Bullet(l10n.stiIntroStep1),
+        _Bullet(l10n.stiIntroStep2),
+        _Bullet(l10n.stiIntroStep3),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(14)),
-          child: Text(stiIntroPrivacy, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
+          child: Text(l10n.stiIntroPrivacy, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
         ),
         const SizedBox(height: 22),
-        FilledButton(onPressed: cubit.toMine, child: const Text(stiIntroCta)),
+        FilledButton(onPressed: cubit.toMine, child: Text(l10n.stiIntroCta)),
       ],
     );
+  }
 }
 
 class _Bullet extends StatelessWidget {
@@ -149,32 +152,34 @@ class _Mine extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(stiMineTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.stiMineTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 16),
-        const _Label(stiMineLastPanelLabel),
+        _Label(l10n.stiMineLastPanelLabel),
         const SizedBox(height: 8),
         _ChipWrap(children: [
-          _Chip(label: stiMineChipRecent, selected: state.lastTested == LastTested.recent, onTap: () => cubit.lastTestedTap(LastTested.recent)),
-          _Chip(label: stiMineChipYear, selected: state.lastTested == LastTested.year, onTap: () => cubit.lastTestedTap(LastTested.year)),
-          _Chip(label: stiMineChipLonger, selected: state.lastTested == LastTested.longer, onTap: () => cubit.lastTestedTap(LastTested.longer)),
-          _Chip(label: stiMineChipNever, selected: state.lastTested == LastTested.never, onTap: () => cubit.lastTestedTap(LastTested.never)),
+          _Chip(label: l10n.stiMineChipRecent, selected: state.lastTested == LastTested.recent, onTap: () => cubit.lastTestedTap(LastTested.recent)),
+          _Chip(label: l10n.stiMineChipYear, selected: state.lastTested == LastTested.year, onTap: () => cubit.lastTestedTap(LastTested.year)),
+          _Chip(label: l10n.stiMineChipLonger, selected: state.lastTested == LastTested.longer, onTap: () => cubit.lastTestedTap(LastTested.longer)),
+          _Chip(label: l10n.stiMineChipNever, selected: state.lastTested == LastTested.never, onTap: () => cubit.lastTestedTap(LastTested.never)),
         ]),
         const SizedBox(height: 18),
-        const _Label(stiMineSinceLabel),
+        _Label(l10n.stiMineSinceLabel),
         const SizedBox(height: 8),
         _ChipWrap(children: [
-          _Chip(label: stiMineChipCelibate, selected: state.celibacy == Celibacy.yes, onTap: () => cubit.celibacyTap(Celibacy.yes)),
-          _Chip(label: stiMineChipPartners, selected: state.celibacy == Celibacy.no, onTap: () => cubit.celibacyTap(Celibacy.no)),
+          _Chip(label: l10n.stiMineChipCelibate, selected: state.celibacy == Celibacy.yes, onTap: () => cubit.celibacyTap(Celibacy.yes)),
+          _Chip(label: l10n.stiMineChipPartners, selected: state.celibacy == Celibacy.no, onTap: () => cubit.celibacyTap(Celibacy.no)),
         ]),
         if (state.celibacyWarn) ...[
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: SyColors.goldTint, borderRadius: BorderRadius.circular(14)),
-            child: Text(stiMineCelNoWarning, style: SyType.body.copyWith(fontSize: 13, color: SyColors.goldText, height: 1.5)),
+            child: Text(l10n.stiMineCelNoWarning, style: SyType.body.copyWith(fontSize: 13, color: SyColors.goldText, height: 1.5)),
           ),
         ],
         const SizedBox(height: 18),
@@ -188,17 +193,17 @@ class _Mine extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: SyColors.divider, width: 1.5),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Symbols.clinical_notes, size: 20, color: SyColors.sage),
-                SizedBox(width: 10),
+                const Icon(Symbols.clinical_notes, size: 20, color: SyColors.sage),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    stiMineVerifyTitle,
-                    style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: SyColors.ink),
+                    l10n.stiMineVerifyTitle,
+                    style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: SyColors.ink),
                   ),
                 ),
-                Icon(Symbols.chevron_right, size: 20, color: SyColors.muted),
+                const Icon(Symbols.chevron_right, size: 20, color: SyColors.muted),
               ],
             ),
           ),
@@ -206,10 +211,11 @@ class _Mine extends StatelessWidget {
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.mineReady ? cubit.mineNext : null,
-          child: const Text(stiMineContinue),
+          child: Text(l10n.stiMineContinue),
         ),
       ],
     );
+  }
 }
 
 // ── Verify (spec 05 §9.3) ──────────────────────────────────────────────────
@@ -221,101 +227,122 @@ class _Verify extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(stiVerifyTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.stiVerifyTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 16),
         ...switch (state.homeVerifyStage) {
-          HomeVerifyStage.idle => _idle(),
-          HomeVerifyStage.connect => _connect(),
-          HomeVerifyStage.upload => _upload(),
-          HomeVerifyStage.parsing => _parsing(),
-          HomeVerifyStage.panel => _panel(),
+          HomeVerifyStage.idle => _idle(l10n),
+          HomeVerifyStage.connect => _connect(l10n),
+          HomeVerifyStage.upload => _upload(l10n),
+          HomeVerifyStage.parsing => _parsing(l10n),
+          HomeVerifyStage.panel => _panel(l10n),
         },
       ],
     );
+  }
 
-  List<Widget> _idle() => [
+  List<Widget> _idle(final AppLocalizations l10n) => [
     FilledButton(
       onPressed: cubit.healthImport,
-      child: Text('$stiVerifySearchCta${cubit.healthAppName}'),
+      child: Text('${l10n.stiVerifySearchCta}${cubit.healthAppName}'),
     ),
     const SizedBox(height: 14),
     GestureDetector(
       onTap: cubit.uploadOpen,
       behavior: HitTestBehavior.opaque,
-      child: const Text(
-        stiVerifyUploadLink,
+      child: Text(
+        l10n.stiVerifyUploadLink,
         textAlign: TextAlign.center,
-        style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.sage),
+        style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.sage),
       ),
     ),
   ];
 
-  List<Widget> _connect() => [
-    Text(stiConnectProviderIos, style: SyType.body.copyWith(height: 1.5)),
+  List<Widget> _connect(final AppLocalizations l10n) => [
+    Text(l10n.stiConnectProviderIos, style: SyType.body.copyWith(height: 1.5)),
     const SizedBox(height: 18),
     FilledButton(
       onPressed: cubit.healthImport,
-      child: const Text(stiVerifyConnectCta),
+      child: Text(l10n.stiVerifyConnectCta),
     ),
   ];
 
-  List<Widget> _upload() => [
+  List<Widget> _upload(final AppLocalizations l10n) => [
     _PickCard(
       icon: Symbols.picture_as_pdf,
-      title: stiVerifyPickPdfTitle,
-      sub: stiVerifyPickPdfSub,
+      title: l10n.stiVerifyPickPdfTitle,
+      sub: l10n.stiVerifyPickPdfSub,
       onTap: () => cubit.chooseUpload(UploadSource.files),
     ),
     const SizedBox(height: 10),
     _PickCard(
       icon: Symbols.photo_camera,
-      title: stiVerifyPickPhotoTitle,
-      sub: stiVerifyPickPhotoSub,
+      title: l10n.stiVerifyPickPhotoTitle,
+      sub: l10n.stiVerifyPickPhotoSub,
       onTap: () => cubit.chooseUpload(UploadSource.photos),
     ),
   ];
 
-  List<Widget> _parsing() => [
+  List<Widget> _parsing(final AppLocalizations l10n) => [
     const SizedBox(height: 24),
     const Center(child: CircularProgressIndicator(color: SyColors.sage)),
     const SizedBox(height: 18),
     Text(
-      stiVerifyParsingTitle,
+      l10n.stiVerifyParsingTitle,
       textAlign: TextAlign.center,
       style: SyType.heading.copyWith(fontSize: 17),
     ),
   ];
 
-  List<Widget> _panel() => [
-    Text(state.verifiedTitle, style: SyType.heading.copyWith(fontSize: 18)),
-    const SizedBox(height: 6),
-    Text(state.verifiedSummary, style: SyType.caption.copyWith(fontSize: 12.5)),
-    if (state.provenanceBadgeLabel.isNotEmpty) ...[
-      const SizedBox(height: 10),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(999)),
-          child: Text(
-            state.provenanceBadgeLabel,
-            style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w700, color: SyColors.sageDeep),
+  List<Widget> _panel(final AppLocalizations l10n) {
+    final String? badge = _provenanceBadge(l10n, state.provenance);
+    return [
+      Text(
+        state.panelHasMissing ? l10n.stiVerTitleGaps : l10n.stiVerTitleClean,
+        style: SyType.heading.copyWith(fontSize: 18),
+      ),
+      const SizedBox(height: 6),
+      Text(state.verifiedSummary, style: SyType.caption.copyWith(fontSize: 12.5)),
+      if (badge != null) ...[
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(999)),
+            child: Text(
+              badge,
+              style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w700, color: SyColors.sageDeep),
+            ),
           ),
         ),
+      ],
+      const SizedBox(height: 14),
+      for (final row in state.panelRows) _PanelRowTile(row: row),
+      const SizedBox(height: 18),
+      FilledButton(
+        onPressed: cubit.backToMine,
+        child: Text(l10n.stiVerifyUsePanelCta),
       ),
-    ],
-    const SizedBox(height: 14),
-    for (final row in state.panelRows) _PanelRowTile(row: row),
-    const SizedBox(height: 18),
-    FilledButton(
-      onPressed: cubit.backToMine,
-      child: const Text(stiVerifyUsePanelCta),
-    ),
-  ];
+    ];
+  }
 }
+
+/// Sage provenance badge shown above a verified panel; null when nothing is
+/// verified (spec 05 §9.3.5 / 07 §4.6).
+String? _provenanceBadge(
+  final AppLocalizations l10n,
+  final PanelProvenance provenance,
+) => switch (provenance) {
+  PanelProvenance.records => l10n.stiProvBadgeRecords,
+  PanelProvenance.document => l10n.stiProvBadgeDocument,
+  PanelProvenance.mixed => l10n.stiProvBadgeMixed,
+  PanelProvenance.none => null,
+};
 
 class _PickCard extends StatelessWidget {
   const _PickCard({required this.icon, required this.title, required this.sub, required this.onTap});
@@ -362,7 +389,17 @@ class _PanelRowTile extends StatelessWidget {
   final PanelRow row;
 
   @override
-  Widget build(final BuildContext context) => Padding(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String statusShort =
+        row.ok ? l10n.stiPanelNegative : l10n.stiPanelNotOnFile;
+    final PanelEntry? entry = row.entry;
+    final String sourceLabel = entry == null
+        ? l10n.stiPanelNoResult
+        : entry.kind == PanelSourceKind.document
+            ? l10n.stiPanelFromUpload
+            : '${l10n.stiPanelFromRecordsPrefix}${entry.source}';
+    return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
         padding: const EdgeInsets.all(14),
@@ -386,18 +423,19 @@ class _PanelRowTile extends StatelessWidget {
                 children: [
                   Text(row.label, style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w700, color: SyColors.ink)),
                   const SizedBox(height: 2),
-                  Text(row.sourceLabel, style: SyType.caption.copyWith(fontSize: 11.5)),
+                  Text(sourceLabel, style: SyType.caption.copyWith(fontSize: 11.5)),
                 ],
               ),
             ),
             Text(
-              row.statusShort,
+              statusShort,
               style: TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: row.ok ? SyColors.sageDeep : SyColors.muted),
             ),
           ],
         ),
       ),
     );
+  }
 }
 
 // ── Share (spec 05 §9.4) ───────────────────────────────────────────────────
@@ -409,25 +447,28 @@ class _Share extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(stiShareTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.stiShareTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 8),
-        Text(stiShareSub, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.stiShareSub, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 16),
-        _ShareOption(title: stiShareFullTitle, sub: stiShareFullSub, selected: state.shareLevel == ShareLevel.full, onTap: () => cubit.shareLevelTap(ShareLevel.full)),
+        _ShareOption(title: l10n.stiShareFullTitle, sub: l10n.stiShareFullSub, selected: state.shareLevel == ShareLevel.full, onTap: () => cubit.shareLevelTap(ShareLevel.full)),
         const SizedBox(height: 10),
-        _ShareOption(title: stiShareDateTitle, sub: stiShareDateSub, selected: state.shareLevel == ShareLevel.date, onTap: () => cubit.shareLevelTap(ShareLevel.date)),
+        _ShareOption(title: l10n.stiShareDateTitle, sub: l10n.stiShareDateSub, selected: state.shareLevel == ShareLevel.date, onTap: () => cubit.shareLevelTap(ShareLevel.date)),
         const SizedBox(height: 10),
-        _ShareOption(title: stiShareVerbalTitle, sub: stiShareVerbalSub, selected: state.shareLevel == ShareLevel.verbal, onTap: () => cubit.shareLevelTap(ShareLevel.verbal)),
+        _ShareOption(title: l10n.stiShareVerbalTitle, sub: l10n.stiShareVerbalSub, selected: state.shareLevel == ShareLevel.verbal, onTap: () => cubit.shareLevelTap(ShareLevel.verbal)),
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.shareReady ? cubit.shareNext : null,
-          child: const Text(stiMineContinue),
+          child: Text(l10n.stiMineContinue),
         ),
       ],
     );
+  }
 }
 
 class _ShareOption extends StatelessWidget {
@@ -469,14 +510,16 @@ class _Talk extends StatelessWidget {
   final StiCubit cubit;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(stiTalkTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.stiTalkTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 8),
-        Text(stiTalkSub, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.stiTalkSub, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 16),
-        for (final prompt in [stiTalkPrompt1, stiTalkPrompt2, stiTalkPrompt3])
+        for (final prompt in [l10n.stiTalkPrompt1, l10n.stiTalkPrompt2, l10n.stiTalkPrompt3])
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Container(
@@ -486,9 +529,10 @@ class _Talk extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        FilledButton(onPressed: cubit.toSatisfy, child: const Text(stiTalkCta)),
+        FilledButton(onPressed: cubit.toSatisfy, child: Text(l10n.stiTalkCta)),
       ],
     );
+  }
 }
 
 // ── Satisfy (spec 05 §9.6) ─────────────────────────────────────────────────
@@ -500,38 +544,54 @@ class _Satisfy extends StatelessWidget {
   final StiState state;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(stiSatisfyTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.stiSatisfyTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 8),
-        Text(stiSatisfySub, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.stiSatisfySub, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 16),
         const _Label('You'),
         const SizedBox(height: 8),
         _ChipWrap(children: [
-          _Chip(label: stiSatisfyYouChipYes, selected: state.satYou == SatAnswer.yes, onTap: () => cubit.satYouTap(SatAnswer.yes)),
-          _Chip(label: stiSatisfyYouChipMore, selected: state.satYou == SatAnswer.more, onTap: () => cubit.satYouTap(SatAnswer.more)),
+          _Chip(label: l10n.stiSatisfyYouChipYes, selected: state.satYou == SatAnswer.yes, onTap: () => cubit.satYouTap(SatAnswer.yes)),
+          _Chip(label: l10n.stiSatisfyYouChipMore, selected: state.satYou == SatAnswer.more, onTap: () => cubit.satYouTap(SatAnswer.more)),
         ]),
         const SizedBox(height: 16),
         _Label(People.partner.name),
         const SizedBox(height: 8),
         _ChipWrap(children: [
-          _Chip(label: stiSatisfyPartnerChipYes, selected: state.satPartner == SatAnswer.yes, onTap: () => cubit.satPartnerTap(SatAnswer.yes)),
-          _Chip(label: stiSatisfyPartnerChipMore, selected: state.satPartner == SatAnswer.more, onTap: () => cubit.satPartnerTap(SatAnswer.more)),
+          _Chip(label: l10n.stiSatisfyPartnerChipYes, selected: state.satPartner == SatAnswer.yes, onTap: () => cubit.satPartnerTap(SatAnswer.yes)),
+          _Chip(label: l10n.stiSatisfyPartnerChipMore, selected: state.satPartner == SatAnswer.more, onTap: () => cubit.satPartnerTap(SatAnswer.more)),
         ]),
         const SizedBox(height: 16),
         if (state.satNeedsMore)
-          Text('${state.satMoreWho} ${state.satMoreVerb} more testing first.', style: SyType.body.copyWith(color: SyColors.goldText, height: 1.4))
+          Text(_satMoreSentence(l10n, state), style: SyType.body.copyWith(color: SyColors.goldText, height: 1.4))
         else if (!state.satBothYes)
-          Text(stiSatisfyWaiting, style: SyType.caption.copyWith(fontSize: 12.5)),
+          Text(l10n.stiSatisfyWaiting, style: SyType.caption.copyWith(fontSize: 12.5)),
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.satBothYes ? cubit.satSeal : null,
-          child: const Text(stiSatisfyCta),
+          child: Text(l10n.stiSatisfyCta),
         ),
       ],
     );
+  }
+}
+
+/// "You/You both/Your partner want(s) more testing first." (spec 05 §9.6).
+String _satMoreSentence(final AppLocalizations l10n, final StiState state) {
+  final String who = state.satMoreBoth
+      ? l10n.stiSatMoreWhoBoth
+      : state.satMoreIncludesYou
+          ? l10n.stiSatMoreWhoYou
+          : l10n.stiSatMoreWhoPartner;
+  final String verb = state.satMoreIncludesYou
+      ? l10n.stiSatMoreVerbWant
+      : l10n.stiSatMoreVerbWants;
+  return '$who $verb more testing first.';
 }
 
 // ── Finish (spec 05 §9.7) ──────────────────────────────────────────────────
@@ -542,7 +602,9 @@ class _Finish extends StatelessWidget {
   final VoidCallback onComplete;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
@@ -556,15 +618,16 @@ class _Finish extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text(stiFinishTitle, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 23)),
+        Text(l10n.stiFinishTitle, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 23)),
         const SizedBox(height: 10),
-        Text(stiFinishBody, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.stiFinishBody, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 12),
-        Text(stiFinishDisclaimer, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
+        Text(l10n.stiFinishDisclaimer, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
         const SizedBox(height: 22),
-        FilledButton(onPressed: onComplete, child: const Text(stiFinishCta)),
+        FilledButton(onPressed: onComplete, child: Text(l10n.stiFinishCta)),
       ],
     );
+  }
 }
 
 // ── Shared ─────────────────────────────────────────────────────────────────

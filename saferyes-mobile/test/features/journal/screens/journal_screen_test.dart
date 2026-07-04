@@ -7,13 +7,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/journal/screens/journal_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final JournalCubit cubit = JournalCubit(clock: FixedClock(DateTime(2026, 7, 2)));
 
   Widget build() => BlocProvider.value(
     value: cubit,
-    child: const MaterialApp(home: Scaffold(body: JournalScreen())),
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const Scaffold(body: JournalScreen()),
+    ),
   );
 }
 

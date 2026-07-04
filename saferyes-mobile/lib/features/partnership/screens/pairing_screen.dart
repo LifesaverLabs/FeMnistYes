@@ -11,11 +11,11 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
-import 'package:saferyes/features/partnership/cubit/partnership_copy.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/partnership/screens/qr_scanner_screen.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Opens the pairing flow (spec 06 §1). The QR / bump steps are simulated here
 /// (real scanning + bump detection are the platform-impl track).
@@ -350,7 +350,9 @@ class _Match extends StatelessWidget {
   final VoidCallback onConfirm;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text('Is this your partner?', style: SyType.screenTitle.copyWith(fontSize: 24)),
@@ -377,7 +379,7 @@ class _Match extends StatelessWidget {
         const SizedBox(height: 20),
         FilledButton(
           onPressed: canConfirm ? onConfirm : null,
-          child: const Text(kMatchConfirmButton),
+          child: Text(l10n.kMatchConfirmButton),
         ),
         TextButton(
           onPressed: onReject,
@@ -388,4 +390,5 @@ class _Match extends StatelessWidget {
         ),
       ],
     );
+  }
 }

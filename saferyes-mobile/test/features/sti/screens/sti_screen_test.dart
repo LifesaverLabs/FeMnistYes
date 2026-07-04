@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   _Harness({final StiTimerStart? startTimer})
@@ -18,6 +19,8 @@ class _Harness {
   Widget build() => BlocProvider.value(
     value: cubit,
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (final ctx) => Scaffold(
           body: Center(
@@ -138,5 +141,47 @@ void main() {
     await h.tap(tester, 'Choose a PDF');
     expect(find.text('Use these results'), findsOneWidget);
     expect(find.text('HIV'), findsOneWidget);
+  });
+
+  testWidgets('verified panel renders the title, provenance badge, and row '
+      'status/source labels', (final tester) async {
+    final h = _Harness();
+    addTearDown(h.cubit.close);
+    await tester.pumpWidget(h.build());
+    await h.tap(tester, 'open');
+    await h.tap(tester, 'Start — about 10 minutes');
+    await h.tap(tester, 'Verify from my medical records');
+    await h.tap(tester, 'Search Apple Health');
+
+    // Records import covers 4 of 8 panels → the "with gaps" verified card.
+    expect(find.text('Verified — with gaps'), findsOneWidget);
+    expect(find.text('Verified from records'), findsOneWidget);
+    // Verified rows show the negative status and the records source line.
+    expect(find.text('Negative'), findsWidgets);
+    expect(find.text('From records · Apple Health'), findsWidgets);
+    // Missing rows show the not-on-file status and source.
+    expect(find.text('Not on file'), findsWidgets);
+    expect(find.text('No result on file'), findsWidgets);
+  });
+
+  testWidgets('satisfy step renders the "more testing first" sentence', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+    await h.tap(tester, 'open');
+    await h.tap(tester, 'Start — about 10 minutes');
+    await h.tap(tester, 'Within a year');
+    await h.tap(tester, 'Celibate since');
+    await h.tap(tester, 'Continue');
+    await h.tap(tester, 'Full results');
+    await h.tap(tester, 'Continue');
+    await h.tap(tester, 'We talked it through');
+
+    expect(find.text('Are you each satisfied?'), findsOneWidget);
+    // Two chips read "More testing first" (you / partner); the first is yours.
+    await tester.tap(find.text('More testing first').first);
+    await tester.pumpAndSettle();
+    expect(find.text('You want more testing first.'), findsOneWidget);
   });
 }

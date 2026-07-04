@@ -12,6 +12,7 @@ import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final PartnershipCubit cubit = PartnershipCubit(scenario: Scenario.newUser);
@@ -19,6 +20,8 @@ class _Harness {
   Widget build() => BlocProvider.value(
     value: cubit,
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (final ctx) => Scaffold(
           body: Center(

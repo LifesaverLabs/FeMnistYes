@@ -6,13 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final BirthControlCubit cubit = BirthControlCubit()..open();
 
   Widget build() => BlocProvider.value(
     value: cubit,
-    child: const MaterialApp(home: BirthControlScreen()),
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const BirthControlScreen(),
+    ),
   );
 }
 
@@ -26,6 +31,8 @@ void main() {
     expect(find.text('Birth control'), findsOneWidget);
     expect(find.text('Together, over 12 years'), findsOneWidget);
     expect(find.textContaining('No layers yet'), findsOneWidget);
+    // Nines rung label with no layers.
+    expect(find.text('No nines yet'), findsOneWidget);
 
     FilledButton save() =>
         tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save our plan'));
@@ -36,6 +43,27 @@ void main() {
     expect(h.cubit.state.selectedIds, contains('implant'));
     expect(save().onPressed, isNotNull);
     expect(find.textContaining('Add another independent layer'), findsOneWidget);
+  });
+
+  testWidgets('reaching five nines shows the starred label and verdict', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+
+    // Four independent layers reach five nines (spec 07 §4.4).
+    h.cubit
+      ..methodTap('implant')
+      ..methodTap('iudc')
+      ..methodTap('withdrawal')
+      ..methodTap('spermicide');
+    await tester.pump();
+
+    expect(find.text('Five nines ★'), findsOneWidget);
+    expect(
+      find.textContaining('Five nines of care'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('switching to Trying shows cycle care and enables save', (

@@ -6,10 +6,10 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
-import 'package:saferyes/features/journal/cubit/journal_copy.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/journal/models/journal_entry.dart';
 import 'package:saferyes/features/journal/models/score_trend.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Journal tab (spec 01 §6). Locked by default; unlocking is biometric-gated
 /// in a later slice (this slice unlocks directly). The unlocked entry list is
@@ -34,7 +34,9 @@ class _LockedView extends StatelessWidget {
   final VoidCallback onUnlock;
 
   @override
-  Widget build(final BuildContext context) => Padding(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -56,13 +58,13 @@ class _LockedView extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            journalLockedTitle,
+            l10n.journalLockedTitle,
             textAlign: TextAlign.center,
             style: SyType.screenTitle.copyWith(fontSize: 23),
           ),
           const SizedBox(height: 14),
           Text(
-            journalLockedBody,
+            l10n.journalLockedBody,
             textAlign: TextAlign.center,
             style: SyType.caption.copyWith(fontSize: 13.5, height: 1.55),
           ),
@@ -70,11 +72,12 @@ class _LockedView extends StatelessWidget {
           FilledButton.icon(
             onPressed: onUnlock,
             icon: const Icon(Symbols.familiar_face_and_zone, size: 19),
-            label: const Text(journalUnlockButton),
+            label: Text(l10n.journalUnlockButton),
           ),
         ],
       ),
     );
+  }
 }
 
 /// Unlocked journal (spec 01 §6.2): header, chips, score trend, entries.
@@ -84,7 +87,9 @@ class _Unlocked extends StatelessWidget {
   final JournalState state;
 
   @override
-  Widget build(final BuildContext context) => SingleChildScrollView(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 64, 24, 120),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,12 +98,12 @@ class _Unlocked extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(journalTitle, style: SyType.screenTitle.copyWith(fontSize: 28)),
-              const Row(
+              Text(l10n.journalTitle, style: SyType.screenTitle.copyWith(fontSize: 28)),
+              Row(
                 children: [
-                  Icon(Symbols.lock, size: 15, color: SyColors.muted),
-                  SizedBox(width: 5),
-                  Text(journalOnDeviceOnly, style: SyType.caption),
+                  const Icon(Symbols.lock, size: 15, color: SyColors.muted),
+                  const SizedBox(width: 5),
+                  Text(l10n.journalOnDeviceOnly, style: SyType.caption),
                 ],
               ),
             ],
@@ -110,24 +115,24 @@ class _Unlocked extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                   decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(20)),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Symbols.cloud_done, size: 15, color: SyColors.sageSuccess, fill: 1),
-                      SizedBox(width: 6),
-                      Text(journalSyncChipLabel, style: TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w600, color: SyColors.sageSuccess)),
+                      const Icon(Symbols.cloud_done, size: 15, color: SyColors.sageSuccess, fill: 1),
+                      const SizedBox(width: 6),
+                      Text(l10n.journalSyncChipLabel, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, fontWeight: FontWeight.w600, color: SyColors.sageSuccess)),
                     ],
                   ),
                 ),
                 const Spacer(),
               ] else
                 const Spacer(),
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Symbols.tune, size: 16, color: SyColors.sage),
-                  SizedBox(width: 5),
-                  Text(journalManageEntriesLabel, style: TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: SyColors.sage)),
+                  const Icon(Symbols.tune, size: 16, color: SyColors.sage),
+                  const SizedBox(width: 5),
+                  Text(l10n.journalManageEntriesLabel, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12.5, fontWeight: FontWeight.w600, color: SyColors.sage)),
                 ],
               ),
             ],
@@ -154,17 +159,18 @@ class _Unlocked extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(journalReflectionHeader, style: SyType.overline(color: SyColors.sage)),
+                Text(l10n.journalReflectionHeader, style: SyType.overline(color: SyColors.sage)),
                 const SizedBox(height: 4),
-                Text(journalReflectionBody, style: SyType.body.copyWith(color: SyColors.ink2, height: 1.5)),
+                Text(l10n.journalReflectionBody, style: SyType.body.copyWith(color: SyColors.ink2, height: 1.5)),
                 const SizedBox(height: 6),
-                const Text(journalReflectionCta, style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage)),
+                Text(l10n.journalReflectionCta, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage)),
               ],
             ),
           ),
         ],
       ),
     );
+  }
 }
 
 class _TrendCard extends StatelessWidget {
@@ -179,6 +185,7 @@ class _TrendCard extends StatelessWidget {
       TrendDirection.down => (Symbols.trending_down, SyColors.red),
       TrendDirection.flat => (Symbols.trending_flat, SyColors.muted),
     };
+    final AppLocalizations l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 13),
       decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(20), boxShadow: const [SyColors.cardShadow]),
@@ -189,7 +196,7 @@ class _TrendCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: Text(journalTrendHeader, style: SyType.overline())),
+              Expanded(child: Text(l10n.journalTrendHeader, style: SyType.overline())),
               Text(state.trendLast, style: const TextStyle(fontFamily: SyType.serif, fontSize: 23, color: SyColors.sageSuccess, height: 1)),
             ],
           ),

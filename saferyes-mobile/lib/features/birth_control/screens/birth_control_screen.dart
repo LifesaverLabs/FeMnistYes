@@ -1,5 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -10,6 +12,7 @@ import 'package:saferyes/features/birth_control/cubit/birth_control_copy.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_state.dart';
 import 'package:saferyes/features/birth_control/cubit/five_nines.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Opens the birth-control (Five Nines) topic (spec 03 §3 / spec 07 §4.4).
 Future<void> showBirthControl(final BuildContext context) {
@@ -23,16 +26,17 @@ Future<void> showBirthControl(final BuildContext context) {
 class BirthControlScreen extends StatelessWidget {
   const BirthControlScreen({super.key});
 
-  static const List<(BirthControlMode, String)> _modes = [
-    (BirthControlMode.prevent, birthControlModePreventing),
-    (BirthControlMode.tryingToConceive, birthControlModeTrying),
-    (BirthControlMode.notApplicable, birthControlModeDoesntApply),
-  ];
-
   @override
   Widget build(final BuildContext context) {
     final BirthControlCubit cubit = context.watch<BirthControlCubit>();
     final BirthControlState state = cubit.state;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+
+    final List<(BirthControlMode, String)> modes = [
+      (BirthControlMode.prevent, l10n.birthControlModePreventing),
+      (BirthControlMode.tryingToConceive, l10n.birthControlModeTrying),
+      (BirthControlMode.notApplicable, l10n.birthControlModeDoesntApply),
+    ];
 
     return Scaffold(
       backgroundColor: SyColors.canvas,
@@ -54,25 +58,25 @@ class BirthControlScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(birthControlTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
+              Text(l10n.birthControlTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
               const SizedBox(height: 8),
-              Text(birthControlSubtitle, style: SyType.body.copyWith(height: 1.5)),
+              Text(l10n.birthControlSubtitle, style: SyType.body.copyWith(height: 1.5)),
               const SizedBox(height: 16),
               _ModeSegments(
-                modes: _modes,
+                modes: modes,
                 selected: state.mode,
                 onTap: cubit.modeTap,
               ),
               const SizedBox(height: 18),
               switch (state.mode) {
                 BirthControlMode.prevent => _Prevent(cubit: cubit, state: state),
-                BirthControlMode.tryingToConceive => const _Info(
-                  title: birthControlTryingToConceiveTitle,
-                  body: birthControlTryingToConceiveBody,
+                BirthControlMode.tryingToConceive => _Info(
+                  title: l10n.birthControlTryingToConceiveTitle,
+                  body: l10n.birthControlTryingToConceiveBody,
                 ),
-                BirthControlMode.notApplicable => const _Info(
-                  title: birthControlNotApplicableTitle,
-                  body: birthControlNotApplicableBody,
+                BirthControlMode.notApplicable => _Info(
+                  title: l10n.birthControlNotApplicableTitle,
+                  body: l10n.birthControlNotApplicableBody,
                 ),
               },
               const SizedBox(height: 22),
@@ -83,7 +87,7 @@ class BirthControlScreen extends StatelessWidget {
                         Navigator.of(context).pop();
                       }
                     : null,
-                child: const Text(birthControlSaveButtonLabel),
+                child: Text(l10n.birthControlSaveButtonLabel),
               ),
             ],
           ),
@@ -142,7 +146,9 @@ class _Prevent extends StatelessWidget {
   final BirthControlState state;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
@@ -160,9 +166,10 @@ class _Prevent extends StatelessWidget {
         const SizedBox(height: 18),
         _StatsCard(fiveNines: state.fiveNines),
         const SizedBox(height: 12),
-        Text(birthControlRatesFootnote, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.5)),
+        Text(l10n.birthControlRatesFootnote, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.5)),
       ],
     );
+  }
 }
 
 class _MethodChip extends StatelessWidget {
@@ -203,8 +210,17 @@ class _StatsCard extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final bool five = fiveNines.nines >= 5;
     final Color accent = five ? SyColors.sageDeep : SyColors.sage;
+    final String ninesLabel = five
+        ? l10n.birthControlFiveNinesLabel
+        : birthControlNineNames[math.min(fiveNines.nines, 4)];
+    final String verdict = !fiveNines.hasSelection
+        ? l10n.birthControlVerdictNoLayers
+        : five
+            ? l10n.birthControlVerdictFiveNines
+            : l10n.birthControlVerdictLayers;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -215,7 +231,7 @@ class _StatsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(birthControlStatsLabel, style: SyType.overline(size: 11)),
+          Text(l10n.birthControlStatsLabel, style: SyType.overline(size: 11)),
           const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -228,7 +244,7 @@ class _StatsCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  fiveNines.ninesLabel,
+                  ninesLabel,
                   style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w700, color: accent),
                 ),
               ),
@@ -245,7 +261,7 @@ class _StatsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(fiveNines.verdict, style: SyType.body.copyWith(fontSize: 13, height: 1.45)),
+          Text(verdict, style: SyType.body.copyWith(fontSize: 13, height: 1.45)),
         ],
       ),
     );

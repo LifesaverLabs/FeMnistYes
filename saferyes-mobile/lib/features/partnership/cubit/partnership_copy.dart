@@ -34,7 +34,6 @@ const String kMatchLegalNoteUnknown =
     'is legal where you live.';
 
 const String kMatchBlockedButton = 'Can’t link — outside legal range';
-const String kMatchConfirmButton = 'Yes — this is my partner';
 
 // ── Unlink & done (06 §1.7–§1.8, 07 §4.20) ──────────────────────────────
 

@@ -11,8 +11,6 @@ import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 
-import 'package:saferyes/features/birth_control/cubit/birth_control_copy.dart';
-
 /// Profile sex. Pregnancy risk is decided by the SEXES of the two profiles
 /// in the pairing, not orientation (spec 03 §3.8).
 enum Sex { female, male }
@@ -163,24 +161,8 @@ class FiveNines extends Equatable {
   String get togetherPercent =>
       (100 - twelveYearFailureProbability * 100).toStringAsFixed(2);
 
-  /// The nines label for the current rung.
-  String get ninesLabel => nines >= 5
-      ? birthControlFiveNinesLabel
-      : birthControlNineNames[math.min(nines, 4)];
-
   /// Meter fill as a 0–1 fraction.
   double get meterFraction => math.min(nines, 5) / 5;
-
-  /// Verdict copy (verbatim).
-  String get verdict {
-    if (!hasSelection) {
-      return birthControlVerdictNoLayers;
-    }
-    if (nines >= 5) {
-      return birthControlVerdictFiveNines;
-    }
-    return birthControlVerdictLayers;
-  }
 
   static String _groupThousands(final int value) {
     final digits = value.toString();

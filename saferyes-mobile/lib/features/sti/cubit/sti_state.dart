@@ -65,21 +65,14 @@ class StiState extends Equatable {
 
   bool get satWaiting => !satBothYes && !satNeedsMore;
 
-  String get satMoreWho {
-    if (satYou == SatAnswer.more && satPartner == SatAnswer.more) {
-      return stiSatMoreWhoBoth;
-    }
-    if (satYou == SatAnswer.more) {
-      return stiSatMoreWhoYou;
-    }
-    if (satPartner == SatAnswer.more) {
-      return stiSatMoreWhoPartner;
-    }
-    return '';
-  }
+  /// Whether both partners asked for more testing (drives the "You both …"
+  /// wording resolved in the screen).
+  bool get satMoreBoth =>
+      satYou == SatAnswer.more && satPartner == SatAnswer.more;
 
-  String get satMoreVerb =>
-      satYou == SatAnswer.more ? stiSatMoreVerbWant : stiSatMoreVerbWants;
+  /// Whether the local user is (one of) the party asking for more testing —
+  /// selects "You"/"You both" over "Your partner", and "want" over "wants".
+  bool get satMoreIncludesYou => satYou == SatAnswer.more;
 
   // ── Verified panels (spec 05 §9.3.5) ───────────────────────────────────
 
@@ -123,13 +116,6 @@ class StiState extends Equatable {
     return PanelProvenance.mixed;
   }
 
-  String get provenanceBadgeLabel => switch (provenance) {
-    PanelProvenance.records => stiProvBadgeRecords,
-    PanelProvenance.document => stiProvBadgeDocument,
-    PanelProvenance.mixed => stiProvBadgeMixed,
-    PanelProvenance.none => '',
-  };
-
   String get provenanceNote => switch (provenance) {
     PanelProvenance.records => stiProvNoteRecords,
     PanelProvenance.document => stiProvNoteDocument,
@@ -138,29 +124,12 @@ class StiState extends Equatable {
     PanelProvenance.none => '',
   };
 
-  List<PanelRow> get panelRows => StiPanel.values.map((final panel) {
-    final entry = panels[panel];
-    final isDoc = entry != null && entry.kind == PanelSourceKind.document;
-    return PanelRow(
-      panel: panel,
-      ok: entry != null,
-      statusShort: entry != null ? stiPanelNegative : stiPanelNotOnFile,
-      status: entry != null
-          ? '$stiPanelNegative · ${entry.date}'
-          : stiPanelNotOnFile,
-      sourceLabel: entry != null
-          ? (isDoc
-                ? stiPanelFromUpload
-                : '$stiPanelFromRecordsPrefix${entry.source}')
-          : stiPanelNoResult,
-    );
-  }).toList();
+  List<PanelRow> get panelRows => StiPanel.values
+      .map((final panel) => PanelRow(panel: panel, entry: panels[panel]))
+      .toList();
 
   /// Whether any panel is verified.
   bool get hasVerified => panelVerifiedCount > 0;
-
-  String get verifiedTitle =>
-      panelHasMissing ? stiVerTitleGaps : stiVerTitleClean;
 
   String get verifiedSummary => panelAllDone
       ? 'All $panelTotalCount panels verified · $stiResultDate'
