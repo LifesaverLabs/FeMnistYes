@@ -65,6 +65,41 @@ void main() {
     });
   });
 
+  group('receiveScannedPairing (real scanned QR card)', () {
+    test('stores the scanned name/dob/id and shows the match card', () {
+      final PartnershipCubit c = build()
+        ..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'partner-device-1',
+        );
+      expect(c.state.pairingScreen, PairingScreen.match);
+      expect(c.state.scannedPartnerName, 'Robin');
+      expect(c.state.scannedPartnerDobIso, '1995-05-20');
+      expect(c.state.scannedPartnerId, 'partner-device-1');
+      expect(c.matchPartnerName, 'Robin');
+      expect(c.matchPartnerInitial, 'R');
+    });
+
+    test('match legality runs against the scanned DOB, not the demo partner', () {
+      // Scanned partner is ~16 as of the pinned now — illegal for a CA adult,
+      // whereas the demo partner (born 1998) would read as legal.
+      final PartnershipCubit c = build(myAge: () => 26.5, myStateCode: () => 'CA')
+        ..receiveScannedPairing(
+          name: 'Kid',
+          dateOfBirthIso: '2010-01-01',
+          partnerId: 'x',
+        );
+      expect(c.matchLegal, isFalse);
+    });
+
+    test('falls back to the demo partner name when nothing was scanned', () {
+      final PartnershipCubit c = build()..showReceivedCard();
+      expect(c.state.scannedPartnerName, isNull);
+      expect(c.matchPartnerName, isNotEmpty);
+    });
+  });
+
   group('match legality (partner attested DOB 1998-09-14)', () {
     test('attest line shows the fractional attested age', () {
       final PartnershipCubit c = build();

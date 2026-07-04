@@ -7,6 +7,8 @@ import 'package:saferyes/app.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
+import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 
 /// Device entry point: wires the real platform implementations. Widget tests
@@ -24,6 +26,13 @@ Future<void> main() async {
     // No Firebase config — keep the local fallback.
   }
 
+  // Real QR pairing crypto backed by the platform keychain/keystore.
+  const SecureStore secureStore = FlutterSecureStore();
+  final QrPairingService qrPairingService = QrPairingService(
+    keys: EcdhKeyService(store: secureStore),
+    store: secureStore,
+  );
+
   runApp(
     SaferYesApp(
       authService: authService,
@@ -31,6 +40,7 @@ Future<void> main() async {
       // permission) and real Face ID / fingerprint confirmation.
       listeningService: SherpaListeningService(),
       biometricAuthenticator: LocalAuthAuthenticator(),
+      qrPairingService: qrPairingService,
     ),
   );
 }

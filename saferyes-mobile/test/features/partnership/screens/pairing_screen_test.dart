@@ -3,10 +3,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
+import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
+import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
+import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 
 class _Harness {
   final PartnershipCubit cubit = PartnershipCubit(scenario: Scenario.newUser);
@@ -76,5 +81,52 @@ void main() {
     // Default build (no --dart-define=SAFERYES_BUMP_PAIRING) hides bump.
     expect(find.text('Scan a QR code'), findsOneWidget);
     expect(find.text('Bump phones together'), findsNothing);
+  });
+
+  testWidgets('with a QR service injected, the QR step shows the real code + scan', (
+    final tester,
+  ) async {
+    final store = InMemorySecureStore();
+    final service = QrPairingService(
+      keys: EcdhKeyService(store: store),
+      store: store,
+    );
+    final partnership = PartnershipCubit(scenario: Scenario.newUser);
+    final profile = ProfileCubit();
+    final identity = IdentityCubit()..setDob('1994-03-21');
+
+    await tester.pumpWidget(
+      Provider<QrPairingService?>.value(
+        value: service,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: partnership),
+            BlocProvider.value(value: profile),
+            BlocProvider.value(value: identity),
+          ],
+          child: MaterialApp(
+            home: Builder(
+              builder: (final ctx) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () => showPairing(ctx),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scan a QR code'));
+    await tester.pumpAndSettle();
+
+    // Device path: the real scan affordance replaces the demo simulate button.
+    expect(find.text('Scan their code'), findsOneWidget);
+    expect(find.text('Simulate: partner scanned'), findsNothing);
   });
 }

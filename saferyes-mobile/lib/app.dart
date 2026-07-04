@@ -8,6 +8,7 @@ import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/listening_service.dart';
+import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
@@ -65,6 +66,7 @@ class SaferYesApp extends StatelessWidget {
     this.authService,
     this.listeningService,
     this.biometricAuthenticator,
+    this.qrPairingService,
   });
 
   final Clock clock;
@@ -83,13 +85,20 @@ class SaferYesApp extends StatelessWidget {
   /// tests); `main` injects `LocalAuthAuthenticator`.
   final BiometricAuthenticator? biometricAuthenticator;
 
+  /// Real QR pairing crypto (ECDH + signed payload). Null switches the
+  /// pairing UI to its simulated affordance (demo / tests); `main` injects
+  /// a device-backed [QrPairingService].
+  final QrPairingService? qrPairingService;
+
   @override
   Widget build(final BuildContext context) {
     return Provider<Clock>.value(
       value: clock,
       child: Provider<AuthService>.value(
         value: authService ?? LocalAuthService(),
-        child: MultiBlocProvider(
+        child: Provider<QrPairingService?>.value(
+          value: qrPairingService,
+          child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => NavCubit()),
           BlocProvider(create: (_) => IdentityCubit(clock: clock)),
@@ -158,6 +167,7 @@ class SaferYesApp extends StatelessWidget {
             ],
           ),
           home: const RootShellHost(),
+          ),
           ),
         ),
       ),

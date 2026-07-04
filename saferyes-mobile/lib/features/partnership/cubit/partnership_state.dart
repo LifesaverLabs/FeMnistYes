@@ -57,6 +57,9 @@ class PartnershipState extends Equatable {
     this.bundleOpen = false,
     this.bundleCode = '',
     this.bundleTried = false,
+    this.scannedPartnerName,
+    this.scannedPartnerDobIso,
+    this.scannedPartnerId,
   });
 
   /// Current plan role (scenario default until changed).
@@ -83,6 +86,18 @@ class PartnershipState extends Equatable {
   /// A redemption was attempted (always yields no-match in the prototype).
   final bool bundleTried;
 
+  /// Name from the partner's scanned QR card, once a real pairing code has
+  /// been read. Null in the single-device demo (the generic demo partner
+  /// stands in). See [PartnershipCubit.receiveScannedPairing].
+  final String? scannedPartnerName;
+
+  /// Attested date of birth (ISO `yyyy-MM-dd`) from the partner's scanned
+  /// card — feeds the match legality check. Null in the demo.
+  final String? scannedPartnerDobIso;
+
+  /// The scanned partner device's id. Null in the demo.
+  final String? scannedPartnerId;
+
   /// A plan still needs to be started (spec 07 §0 `trialNeeded`).
   bool get trialNeeded => plan == PlanRole.none || plan == PlanRole.lapsed;
 
@@ -95,6 +110,9 @@ class PartnershipState extends Equatable {
     final bool? bundleOpen,
     final String? bundleCode,
     final bool? bundleTried,
+    final String? scannedPartnerName,
+    final String? scannedPartnerDobIso,
+    final String? scannedPartnerId,
   }) => PartnershipState(
     plan: plan ?? this.plan,
     paired: paired ?? this.paired,
@@ -104,6 +122,9 @@ class PartnershipState extends Equatable {
     bundleOpen: bundleOpen ?? this.bundleOpen,
     bundleCode: bundleCode ?? this.bundleCode,
     bundleTried: bundleTried ?? this.bundleTried,
+    scannedPartnerName: scannedPartnerName ?? this.scannedPartnerName,
+    scannedPartnerDobIso: scannedPartnerDobIso ?? this.scannedPartnerDobIso,
+    scannedPartnerId: scannedPartnerId ?? this.scannedPartnerId,
   );
 
   @override
@@ -116,5 +137,8 @@ class PartnershipState extends Equatable {
     bundleOpen,
     bundleCode,
     bundleTried,
+    scannedPartnerName,
+    scannedPartnerDobIso,
+    scannedPartnerId,
   ];
 }

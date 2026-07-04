@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
@@ -35,9 +36,11 @@ class QrPairingService {
     required final EcdhKeyService keys,
     required final SecureStore store,
     final Clock clock = const SystemClock(),
+    final Random? random,
   }) : _keys = keys,
        _store = store,
-       _clock = clock;
+       _clock = clock,
+       _random = random ?? Random.secure();
 
   /// How long a displayed code stays scannable. Codes are minted on
   /// screen-open, so this only needs to cover the couple's fumble time.
@@ -47,9 +50,37 @@ class QrPairingService {
   /// `<prefix><partner deviceId>` (see [PairedPartner.sharedSecretRef]).
   static const String sharedSecretRefPrefix = 'saferyes_session_key_';
 
+  /// Secure-storage key for this install's stable pairing device id.
+  static const String storageKeyDeviceId = 'saferyes_device_id';
+
   final EcdhKeyService _keys;
   final SecureStore _store;
   final Clock _clock;
+  final Random _random;
+
+  /// This install's stable device id — a random 128-bit value minted once
+  /// and persisted in secure storage (never a radio/hardware address).
+  Future<String> deviceId() async {
+    final String? existing = await _store.read(storageKeyDeviceId);
+    if (existing != null) {
+      return existing;
+    }
+    final List<int> bytes = List<int>.generate(16, (final _) => _random.nextInt(256));
+    final String id = base64UrlEncode(bytes);
+    await _store.write(storageKeyDeviceId, id);
+    return id;
+  }
+
+  /// Convenience over [buildQrPayload] that supplies this install's own
+  /// [deviceId]. The feature layer renders the returned text as a QR image.
+  Future<String> buildMyQrText({
+    required final String displayName,
+    required final DateTime dateOfBirth,
+  }) async => buildQrPayload(
+    deviceId: await deviceId(),
+    displayName: displayName,
+    dateOfBirth: dateOfBirth,
+  );
 
   /// Builds the signed QR text for this device.
   ///

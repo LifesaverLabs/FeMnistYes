@@ -61,6 +61,35 @@ class PartnershipCubit extends Cubit<PartnershipState> {
   void showReceivedCard() =>
       emit(state.copyWith(pairingScreen: PairingScreen.match));
 
+  /// Records a partner scanned and cryptographically verified from their
+  /// pairing QR code, then shows the received card before the link is
+  /// committed. [name] and [dateOfBirthIso] come from the authenticated
+  /// [PairingPayload]; the match legality check runs against the scanned DOB.
+  void receiveScannedPairing({
+    required final String name,
+    required final String dateOfBirthIso,
+    required final String partnerId,
+  }) => emit(
+    state.copyWith(
+      scannedPartnerName: name,
+      scannedPartnerDobIso: dateOfBirthIso,
+      scannedPartnerId: partnerId,
+      pairingScreen: PairingScreen.match,
+    ),
+  );
+
+  /// Display name for the match card — the scanned partner's own name from a
+  /// real pairing, or the generic demo partner on a single device.
+  String get matchPartnerName => state.scannedPartnerName ?? People.partner.name;
+
+  /// Avatar initial for the match card.
+  String get matchPartnerInitial {
+    final String? name = state.scannedPartnerName;
+    return (name != null && name.trim().isNotEmpty)
+        ? name.trim()[0].toUpperCase()
+        : People.partner.initial;
+  }
+
   void rejectMatch() => emit(state.copyWith(pairingScreen: PairingScreen.menu));
 
   /// Opens the unlink confirmation screen.
@@ -69,9 +98,10 @@ class PartnershipCubit extends Cubit<PartnershipState> {
 
   // ── Match legality (spec 06 §1.4) ──────────────────────────────────────
 
-  /// The partner's attested age from the exchanged profile card.
+  /// The partner's attested age from the exchanged profile card — the DOB
+  /// scanned from a real pairing, or the demo partner's on a single device.
   double? get partnerAttestedAge =>
-      ageFromDob(kDemoPartnerAttestedDob, _clock.now());
+      ageFromDob(state.scannedPartnerDobIso ?? kDemoPartnerAttestedDob, _clock.now());
 
   String get partnerAttestLineText =>
       partnerAttestLine(fmtAge(partnerAttestedAge));
