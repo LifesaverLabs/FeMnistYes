@@ -7,6 +7,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
+import 'package:saferyes/features/places/place_label.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
@@ -27,7 +28,10 @@ class SosScreen extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final SafetyCubit cubit = context.watch<SafetyCubit>();
-    final String place = context.watch<PlacesCubit>().state.activePlaceLabel;
+    final String place = activePlaceLabel(
+      context.watch<PlacesCubit>().state,
+      AppLocalizations.of(context),
+    );
 
     void close() {
       cubit.closeSos();

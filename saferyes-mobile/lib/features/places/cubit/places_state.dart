@@ -67,7 +67,7 @@ class PlacesState extends Equatable {
   bool get hasActivePlace => activePlace != null;
 
   /// Fallback `'No place set'`.
-  String get activePlaceLabel => activePlace?.label ?? placesNoPlaceSet;
+  // activePlaceLabel moved to `place_label.dart` (localized fallback).
 
   /// Building · unit · floor; fallback `'Pick where tonight is happening'`.
   String get activePlaceSub {

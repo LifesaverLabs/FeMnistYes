@@ -14,7 +14,6 @@ String placesPinnedLabel(final int accuracyMeters, final int sampleCount) =>
     '${sampleCount == 1 ? 'capture' : 'captures'}';
 
 // Active place summary (spec 07 §4.23 / spec 01 §5.2).
-const String placesNoPlaceSet = 'No place set';
 const String placesPickTonight = 'Pick where tonight is happening';
 const String placesYourPlace = 'Your place';
 String placesOwnersPlace(final String owner) => '$owner’s place';

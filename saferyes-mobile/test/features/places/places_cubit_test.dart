@@ -1,14 +1,22 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
 import 'package:saferyes/features/places/models/place.dart';
 import 'package:saferyes/features/places/models/place_logic.dart';
+import 'package:saferyes/features/places/place_label.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 void main() {
   late FixedClock clock;
+  late AppLocalizations l10n;
+  setUpAll(() async {
+    l10n = await AppLocalizations.delegate.load(const Locale('en'));
+  });
 
   setUp(() {
     clock = FixedClock(DateTime(2026, 7, 3, 12));
@@ -148,7 +156,7 @@ void main() {
     test('active place summary', () {
       final s = build().state;
       expect(s.hasActivePlace, isTrue);
-      expect(s.activePlaceLabel, 'My bedroom');
+      expect(activePlaceLabel(s, l10n), 'My bedroom');
       expect(s.activePlaceSub, 'Oakridge Court · Apt 4B · Floor 3');
       expect(
         s.activePlaceDispatch,
@@ -164,7 +172,7 @@ void main() {
       build: build,
       act: (final c) => c.setActive('ps1'),
       verify: (final c) {
-        expect(c.state.activePlaceLabel, "Partner's place");
+        expect(activePlaceLabel(c.state, l10n), "Partner's place");
         expect(c.state.activePlaceOwnerLabel, 'Partner’s place');
         expect(c.state.activePlaceAccText, 'On-site GPS fix · ±6 m');
       },
@@ -381,7 +389,7 @@ void main() {
         expect(c.state.places.map((final p) => p.id).toList(), ['p2', 'ps1']);
         expect(c.state.activePlaceId, isNull);
         expect(c.state.placeEdit, isNull);
-        expect(c.state.activePlaceLabel, 'No place set');
+        expect(activePlaceLabel(c.state, l10n), 'No place set');
         expect(c.state.activePlaceSub, 'Pick where tonight is happening');
         expect(c.state.activePlaceIcon, 'location_off');
         expect(

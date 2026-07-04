@@ -9,6 +9,7 @@ import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
 import 'package:saferyes/features/places/models/place_logic.dart';
+import 'package:saferyes/features/places/place_label.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
@@ -190,6 +191,7 @@ class _SafePlacesCard extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final places = context.watch<PlacesCubit>().state;
+    final l10n = AppLocalizations.of(context);
     final active = places.activePlace;
     final String sub = active == null ? 'Pick where tonight is happening' : formatPlace(active);
     return _Card(
@@ -230,7 +232,7 @@ class _SafePlacesCard extends StatelessWidget {
                     children: [
                       Text('ACTIVE TONIGHT · AUTO-DETECTED', style: SyType.overline(size: 10, color: SyColors.sage)),
                       const SizedBox(height: 2),
-                      Text(places.activePlaceLabel, style: _title(14).copyWith(fontWeight: FontWeight.w700)),
+                      Text(activePlaceLabel(places, l10n), style: _title(14).copyWith(fontWeight: FontWeight.w700)),
                       Text(sub, style: const TextStyle(fontFamily: SyType.sans, fontSize: 12, color: Color(0xFF6C7264))),
                     ],
                   ),
