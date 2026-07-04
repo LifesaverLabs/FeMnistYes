@@ -98,6 +98,13 @@ flutter:
 
   assets:
     - assets/models/
+    # Flutter asset globs are NOT recursive — each sherpa-onnx subdirectory must
+    # be listed explicitly or the .onnx models never reach the bundle (mirrors
+    # safeword-mobile). Without these, SherpaListeningService._extractModels
+    # throws "models missing from the asset bundle" on the first Quick Start.
+    - assets/models/sherpa_onnx/asr/
+    - assets/models/sherpa_onnx/speaker_id/
+    - assets/models/sherpa_onnx/vad/silero_vad.onnx
 
   fonts:
     - family: Lora

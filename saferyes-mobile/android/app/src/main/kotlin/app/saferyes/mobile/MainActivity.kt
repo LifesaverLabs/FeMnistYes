@@ -1,6 +1,8 @@
 package app.saferyes.mobile
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.ActivityResultLauncher
@@ -65,22 +67,39 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "start" -> {
-                        // Notification copy is resolved from the ARB on the Dart
-                        // side and passed down so it stays localised.
-                        val intent = Intent(this, SessionForegroundService::class.java).apply {
-                            putExtra("title", call.argument<String>("title"))
-                            putExtra("body", call.argument<String>("body"))
-                            putExtra("channelName", call.argument<String>("channelName"))
-                            putExtra("channelDescription", call.argument<String>("channelDescription"))
-                        }
-                        // Started while the app is foreground (user taps Start),
-                        // so background-start limits don't apply.
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            startForegroundService(intent)
+                        // Android 14+ kills the whole app with
+                        // ForegroundServiceDidNotStartInTimeException if
+                        // startForegroundService() isn't followed by
+                        // startForeground() within ~5s. Our mic-typed service can
+                        // only call startForeground() once RECORD_AUDIO is held,
+                        // so never START it without the grant — otherwise the
+                        // service's own permission guard returns without
+                        // foregrounding and the watchdog crashes us. On-screen
+                        // listening still works (the Dart pipeline requests the
+                        // mic), and the next session starts the service once the
+                        // grant is in place. Returns whether the service started.
+                        val micGranted = checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                            PackageManager.PERMISSION_GRANTED
+                        if (!micGranted) {
+                            result.success(false)
                         } else {
-                            startService(intent)
+                            // Notification copy is resolved from the ARB on the
+                            // Dart side and passed down so it stays localised.
+                            val intent = Intent(this, SessionForegroundService::class.java).apply {
+                                putExtra("title", call.argument<String>("title"))
+                                putExtra("body", call.argument<String>("body"))
+                                putExtra("channelName", call.argument<String>("channelName"))
+                                putExtra("channelDescription", call.argument<String>("channelDescription"))
+                            }
+                            // Started while the app is foreground (user taps
+                            // Start), so background-start limits don't apply.
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                startForegroundService(intent)
+                            } else {
+                                startService(intent)
+                            }
+                            result.success(true)
                         }
-                        result.success(null)
                     }
                     "stop" -> {
                         stopService(Intent(this, SessionForegroundService::class.java))
