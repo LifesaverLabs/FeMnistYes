@@ -5,19 +5,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/journal/screens/journal_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final JournalCubit cubit = JournalCubit(clock: FixedClock(DateTime(2026, 7, 2)));
+  final ClipCubit clip = ClipCubit();
 
-  Widget build() => BlocProvider.value(
-    value: cubit,
-    child: MaterialApp(
+  Widget build() => MultiBlocProvider(
+    providers: [
+      BlocProvider.value(value: cubit),
+      BlocProvider.value(value: clip),
+    ],
+    child: const MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const Scaffold(body: JournalScreen()),
+      home: Scaffold(body: JournalScreen()),
     ),
   );
 }
@@ -42,5 +47,22 @@ void main() {
     // Seeded entries, de-identified to the generic partner.
     expect(find.textContaining('with Partner'), findsWidgets);
     expect(find.text('All clear'), findsWidgets);
+  });
+
+  testWidgets('tapping an entry opens its detail', (final tester) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+    await tester.tap(find.text('Unlock — Face ID / fingerprint'));
+    await tester.pumpAndSettle();
+
+    // Tap the first (clear) entry card.
+    final card = find.textContaining('Sat, Jun 28').first;
+    await tester.ensureVisible(card);
+    await tester.pumpAndSettle();
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    // The entry detail hosts the private-note affordance.
+    expect(find.text('Add a private note — only you ever see it'), findsOneWidget);
   });
 }

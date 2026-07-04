@@ -9,6 +9,7 @@ import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/journal/models/journal_entry.dart';
 import 'package:saferyes/features/journal/models/score_trend.dart';
+import 'package:saferyes/features/journal/screens/journal_detail_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Journal tab (spec 01 §6). Locked by default; unlocking is biometric-gated
@@ -274,7 +275,10 @@ class _EntryCard extends StatelessWidget {
   final JournalEntry entry;
 
   @override
-  Widget build(final BuildContext context) => Container(
+  Widget build(final BuildContext context) => GestureDetector(
+    onTap: () => showJournalDetail(context, entry),
+    behavior: HitTestBehavior.opaque,
+    child: Container(
       padding: const EdgeInsets.fromLTRB(18, 15, 18, 15),
       decoration: BoxDecoration(color: SyColors.card, borderRadius: BorderRadius.circular(20), boxShadow: const [SyColors.cardShadow]),
       child: Column(
@@ -306,5 +310,6 @@ class _EntryCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ),
+  );
 }

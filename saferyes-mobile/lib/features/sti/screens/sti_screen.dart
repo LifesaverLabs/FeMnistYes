@@ -10,6 +10,7 @@ import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
+import 'package:saferyes/features/sti/screens/sti_appointment_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Opens the guided STI conversation (spec 05 §9 / spec 07 §4.6). The verify /
@@ -208,6 +209,8 @@ class _Mine extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 18),
+        _TestingHelp(state: state),
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.mineReady ? cubit.mineNext : null,
@@ -216,6 +219,76 @@ class _Mine extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Testing help" affordance on the private-status step (spec 05 §9.2): a
+/// tappable row into the testing-appointment flow, or — once a test is booked —
+/// a chip summarising it. Both open [showStiAppointment] (the spec's
+/// `panelOpenFn`).
+class _TestingHelp extends StatelessWidget {
+  const _TestingHelp({required this.state});
+
+  final StiState state;
+
+  @override
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.stiMineTestingNote, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () => showStiAppointment(context),
+          behavior: HitTestBehavior.opaque,
+          child: state.appointmentBooked ? _bookedChip(l10n) : _optionsRow(l10n),
+        ),
+      ],
+    );
+  }
+
+  Widget _optionsRow(final AppLocalizations l10n) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(14)),
+    child: Row(
+      children: [
+        const Icon(Symbols.travel_explore, size: 20, color: SyColors.sage),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            l10n.stiMineSeeTestingOptions,
+            style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage),
+          ),
+        ),
+        const Icon(Symbols.chevron_right, size: 19, color: SyColors.sage),
+      ],
+    ),
+  );
+
+  Widget _bookedChip(final AppLocalizations l10n) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(color: SyColors.infoBlueTint, borderRadius: BorderRadius.circular(14)),
+    child: Row(
+      children: [
+        const Icon(Symbols.event_available, size: 20, color: SyColors.infoBlue, fill: 1),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${l10n.stiApptBookedTitle} · ${state.appointmentDate}',
+                style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w700, color: SyColors.ink),
+              ),
+              const SizedBox(height: 1),
+              Text(state.appointmentStatusLine, style: SyType.caption.copyWith(fontSize: 11.5)),
+            ],
+          ),
+        ),
+        const Icon(Symbols.chevron_right, size: 19, color: SyColors.infoBlue),
+      ],
+    ),
+  );
 }
 
 // ── Verify (spec 05 §9.3) ──────────────────────────────────────────────────

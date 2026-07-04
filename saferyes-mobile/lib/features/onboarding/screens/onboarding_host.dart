@@ -1,0 +1,134 @@
+// Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:saferyes/core/theme/sy_colors.dart';
+import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
+import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
+import 'package:saferyes/features/onboarding/cubit/onboarding_state.dart';
+import 'package:saferyes/features/onboarding/screens/account_step.dart';
+import 'package:saferyes/features/onboarding/screens/legal_viewer.dart';
+import 'package:saferyes/features/onboarding/screens/onboarding_widgets.dart';
+import 'package:saferyes/features/onboarding/screens/pair_step.dart';
+import 'package:saferyes/features/onboarding/screens/setup_steps.dart';
+import 'package:saferyes/features/onboarding/screens/trial_step.dart';
+import 'package:saferyes/features/onboarding/screens/welcome_step.dart';
+
+/// The setup steps the progress bar spans (spec 06 §3.0, account…trial).
+const List<OnboardingStep> _progressSteps = <OnboardingStep>[
+  OnboardingStep.account,
+  OnboardingStep.how,
+  OnboardingStep.perms,
+  OnboardingStep.lock,
+  OnboardingStep.words,
+  OnboardingStep.voice,
+  OnboardingStep.pair,
+  OnboardingStep.trial,
+];
+
+/// Pushes the onboarding flow as a fullscreen route, re-providing the ambient
+/// [OnboardingCubit] and [IdentityCubit] so the pushed subtree keeps the same
+/// state. Resolves when onboarding finishes (Enter Safer Yes) — the route pops
+/// itself when [OnboardingState.onboard] goes false (but not when it exits to
+/// resume after the real pairing flow).
+///
+/// [OnboardingHost] is exported for app.dart to embed directly as a first-run
+/// gate; this launcher is for replaying setup from Settings.
+Future<void> showOnboarding(final BuildContext context) {
+  final OnboardingCubit onboarding = context.read<OnboardingCubit>()..start();
+  final IdentityCubit identity = context.read<IdentityCubit>();
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (final _) => MultiBlocProvider(
+        providers: [
+          BlocProvider<OnboardingCubit>.value(value: onboarding),
+          BlocProvider<IdentityCubit>.value(value: identity),
+        ],
+        child: BlocListener<OnboardingCubit, OnboardingState>(
+          listenWhen: (final prev, final curr) => prev.onboard != curr.onboard,
+          listener: (final ctx, final state) {
+            if (!state.onboard && !state.resumeAfterPairing) {
+              Navigator.of(ctx).pop();
+            }
+          },
+          child: const OnboardingHost(),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Renders the current onboarding step (spec 06 §3). Switches on
+/// [OnboardingStep] (and, inside the account step, [OnboardingAccountStep]),
+/// showing the progress bar over the setup steps and the legal viewer overlay
+/// when a document is open.
+///
+/// This widget owns no navigation — it is safe to embed directly (first-run
+/// gate) or under [showOnboarding] (replay).
+class OnboardingHost extends StatelessWidget {
+  const OnboardingHost({super.key});
+
+  @override
+  Widget build(final BuildContext context) {
+    final OnboardingCubit cubit = context.watch<OnboardingCubit>();
+
+    return Scaffold(
+      backgroundColor: SyColors.canvas,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                if (cubit.showProgress) _ProgressBar(current: cubit.state.step),
+                Expanded(child: _stepFor(cubit.state.step)),
+              ],
+            ),
+          ),
+          if (cubit.state.legalDoc != LegalDoc.none)
+            const Positioned.fill(child: LegalViewer()),
+        ],
+      ),
+    );
+  }
+
+  Widget _stepFor(final OnboardingStep step) => switch (step) {
+    OnboardingStep.welcome => const WelcomeStep(),
+    OnboardingStep.account => const AccountStep(),
+    OnboardingStep.how => const HowStep(),
+    OnboardingStep.perms => const PermsStep(),
+    OnboardingStep.lock => const LockStep(),
+    OnboardingStep.words => const WordsStep(),
+    OnboardingStep.voice => const VoiceStep(),
+    OnboardingStep.pair => const PairStep(),
+    OnboardingStep.trial => const TrialStep(),
+    OnboardingStep.done => const DoneStep(),
+  };
+}
+
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.current});
+
+  final OnboardingStep current;
+
+  @override
+  Widget build(final BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 24),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (final OnboardingStep step in _progressSteps)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            width: 22,
+            height: 4,
+            decoration: BoxDecoration(
+              color: current.index >= step.index ? SyColors.sage : ObPalette.dotIdle,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+      ],
+    ),
+  );
+}

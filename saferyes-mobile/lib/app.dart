@@ -29,6 +29,7 @@ import 'package:saferyes/features/journal/screens/journal_screen.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_cubit.dart';
 import 'package:saferyes/features/morning_after/screens/morning_after_screen.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_cubit.dart';
+import 'package:saferyes/features/onboarding/screens/onboarding_host.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
@@ -45,6 +46,8 @@ import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/cubit/training_cubit.dart';
 import 'package:saferyes/features/safety/screens/safety_screen.dart';
 import 'package:saferyes/features/safety/screens/sos_screen.dart';
+import 'package:saferyes/features/safety/screens/training_screen.dart';
+import 'package:saferyes/features/safety/screens/trusted_contact_screen.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/security_cubit.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
@@ -175,7 +178,11 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(create: (_) => StiCubit(store: settingsStore)),
           BlocProvider(create: (_) => BondCubit(store: settingsStore)),
           BlocProvider(create: (_) => SafetyCubit(store: settingsStore)),
-          BlocProvider(create: (_) => TrainingCubit()),
+          BlocProvider(
+            create: (final ctx) => TrainingCubit(
+              onDrillComplete: () => ctx.read<BondCubit>().markDrillComplete(),
+            ),
+          ),
           BlocProvider(create: (_) => SecurityCubit()),
           BlocProvider(
             create: (_) =>
@@ -264,9 +271,12 @@ class RootShellHost extends StatelessWidget {
                 showBystanderButtonFlow(tabCtx);
               case SafetyFlow.voiceCheck:
                 showVoiceCheckFlow(tabCtx);
+              case SafetyFlow.trustedContact:
+                showTrustedContact(tabCtx);
+              case SafetyFlow.drill:
+                showDrill(tabCtx);
               case SafetyFlow.practiceSafewords:
               case SafetyFlow.emergencyStyle:
-              case SafetyFlow.drill:
               case SafetyFlow.consentPulse:
                 break;
             }
@@ -280,12 +290,13 @@ class RootShellHost extends StatelessWidget {
                 showPlan(tabCtx);
               case ProfileFlow.security:
                 showSecurity(tabCtx);
+              case ProfileFlow.replayOnboarding:
+                showOnboarding(tabCtx);
               case ProfileFlow.account:
               case ProfileFlow.preferences:
               case ProfileFlow.feedback:
               case ProfileFlow.about:
               case ProfileFlow.privacy:
-              case ProfileFlow.replayOnboarding:
               case ProfileFlow.signOut:
                 showProfileSection(tabCtx, flow);
             }

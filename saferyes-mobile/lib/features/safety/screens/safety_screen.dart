@@ -19,6 +19,7 @@ enum SafetyFlow {
   changeWords,
   places,
   emergencyStyle,
+  trustedContact,
   drill,
   bystander,
   voiceCheck,
@@ -50,6 +51,7 @@ class SafetyScreen extends StatelessWidget {
           const SizedBox(height: 16),
           _EmergencyCard(
             onEmergencyStyle: () => _open(SafetyFlow.emergencyStyle),
+            onTrustedContact: () => _open(SafetyFlow.trustedContact),
             onTraining: () => _open(SafetyFlow.drill),
             onBystander: () => _open(SafetyFlow.bystander),
             onVoiceCheck: () => _open(SafetyFlow.voiceCheck),
@@ -258,6 +260,7 @@ class _SafePlacesCard extends StatelessWidget {
 class _EmergencyCard extends StatelessWidget {
   const _EmergencyCard({
     required this.onEmergencyStyle,
+    required this.onTrustedContact,
     required this.onTraining,
     required this.onBystander,
     required this.onVoiceCheck,
@@ -265,6 +268,7 @@ class _EmergencyCard extends StatelessWidget {
   });
 
   final VoidCallback onEmergencyStyle;
+  final VoidCallback onTrustedContact;
   final VoidCallback onTraining;
   final VoidCallback onBystander;
   final VoidCallback onVoiceCheck;
@@ -284,6 +288,18 @@ class _EmergencyCard extends StatelessWidget {
             title: 'Emergency dispatch',
             sub: 'Neighbor 911 — nearby neighbors + text-to-911 you send',
             trailing: _StatusDot(label: 'Connected'),
+          ),
+          const _Divider(),
+          _Row(
+            icon: Symbols.contact_emergency,
+            title: 'Trusted contact',
+            sub: safety.trustedContactSet
+                ? '${l10n.trustedContactName} · alerted on wake/alarm/red'
+                : 'Choose someone to alert in an emergency',
+            trailing: safety.trustedContactSet
+                ? const _StatusDot(label: 'Linked')
+                : null,
+            onTap: onTrustedContact,
           ),
           const _Divider(),
           _Row(

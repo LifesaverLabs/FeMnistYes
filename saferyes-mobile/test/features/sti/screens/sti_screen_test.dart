@@ -164,6 +164,24 @@ void main() {
     expect(find.text('No result on file'), findsWidgets);
   });
 
+  testWidgets('mine step surfaces testing help that opens the appointment flow', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+    await h.tap(tester, 'open');
+    await h.tap(tester, 'Start — about 10 minutes');
+
+    // The "Testing help" affordance lives on the private-status step.
+    expect(find.text('Your status — private for now'), findsOneWidget);
+    expect(find.text('See testing options'), findsOneWidget);
+
+    // Tapping it pushes the testing-appointment screen.
+    await h.tap(tester, 'See testing options');
+    expect(find.text('Log a testing appointment'), findsOneWidget);
+    expect(find.text("I've made an appointment"), findsOneWidget);
+  });
+
   testWidgets('satisfy step renders the "more testing first" sentence', (
     final tester,
   ) async {
