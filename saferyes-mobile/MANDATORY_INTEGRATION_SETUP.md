@@ -60,7 +60,24 @@ Plan/billing screens ($18/yr, $3/mo, partner coverage) are fully built against
 a local `BillingService` stub. To charge real money, wire StoreKit 2 /
 Play Billing and product ids `saferyes_plus_annual`, `saferyes_plus_monthly`.
 
-## 6. Signing & release
+## 6. On-device encrypted database (SQLCipher)
+
+The persistence layer (`lib/data/db/app_database.dart`) is a drift database with
+an **injected** `QueryExecutor`, so tests use an in-memory database and the app
+must supply the SQLCipher-encrypted one:
+
+1. Generated code is not committed — run `mise run gen` after cloning (and after
+   changing any drift table) to produce `app_database.g.dart`.
+2. Wire the app executor with `drift_sqflite` + `sqflite_sqlcipher`: open the
+   database with a passphrase from `flutter_secure_storage` (generate once,
+   store in the Keychain / Keystore), and pass that executor to
+   `AppDatabase(...)` at the composition root.
+3. Nothing in this database syncs anywhere — it is on-device only.
+
+Until the encrypted executor is wired, cubits run on their in-memory seed data
+(no persistence across restarts).
+
+## 7. Signing & release
 
 - Android: replace the debug signing config in
   `android/app/build.gradle.kts` with the Lifesaver Labs release keystore.
