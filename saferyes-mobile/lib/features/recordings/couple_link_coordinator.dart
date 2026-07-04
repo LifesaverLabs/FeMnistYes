@@ -7,6 +7,7 @@ import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/data/services/sync/couple_link.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
@@ -51,7 +52,9 @@ class CoupleLinkCoordinator {
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
+    final PushNotificationService? push,
   }) : _partnership = partnership,
+       _push = push,
        _openTransport = openTransport,
        _sessionKey = sessionKey,
        _groundRules = groundRules,
@@ -71,6 +74,12 @@ class CoupleLinkCoordinator {
        _partnerSigningKeyBase64 = partnerSigningKeyBase64;
 
   final PartnershipCubit _partnership;
+
+  /// Real cross-distance push; `null` in demo/tests. Subscribed to the couple's
+  /// wake topic while the link is up so relayed events reach this phone even
+  /// when the partners are apart and BLE can't connect.
+  final PushNotificationService? _push;
+  String? _pushSubscribedLinkId;
   final Future<DisposableSyncTransport> Function() _openTransport;
   final Future<List<int>> Function() _sessionKey;
   final GroundRulesCubit _groundRules;
@@ -143,12 +152,23 @@ class CoupleLinkCoordinator {
       partnerSigningKeyBase64: _partnerSigningKeyBase64,
     );
     _link = link;
+    // Subscribe to the couple's cloud wake topic for the lifetime of the link.
+    final String id = _linkId();
+    if (_push != null && id.isNotEmpty) {
+      _pushSubscribedLinkId = id;
+      unawaited(_push.subscribeToCouple(id));
+    }
     await link.connect();
   }
 
   Future<void> _closeLink() async {
     final CoupleLink? link = _link;
     _link = null;
+    final String? subscribed = _pushSubscribedLinkId;
+    _pushSubscribedLinkId = null;
+    if (_push != null && subscribed != null) {
+      unawaited(_push.unsubscribeFromCouple(subscribed));
+    }
     await link?.disconnect();
   }
 

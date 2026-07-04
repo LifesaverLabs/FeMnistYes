@@ -40,6 +40,7 @@ import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
+import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart'
@@ -137,6 +138,7 @@ class SaferYesApp extends StatelessWidget {
     this.healthDocumentImport,
     this.flicButton,
     this.flicConfig,
+    this.push,
     this.dispatch,
     this.location,
   });
@@ -221,6 +223,11 @@ class SaferYesApp extends StatelessWidget {
   /// The couple's Flic-button config, couple-synced so both phones know the
   /// buttons at both bed locations. Shared with [flicButton]; `main` builds one.
   final FlicConfigRepository? flicConfig;
+
+  /// Real cross-distance push (FCM). Null in demo/tests keeps notifications
+  /// local; `main` injects [FirebasePushNotificationService]. Subscribed to the
+  /// couple's wake topic while linked (via [CoupleLinkCoordinator]).
+  final PushNotificationService? push;
 
   /// Emergency-dispatch backend for the SOS flow. Null falls back to the inert
   /// [StubDispatchService] (demo / tests); `main` injects [PlatformDispatchService]
@@ -430,6 +437,7 @@ class SaferYesApp extends StatelessWidget {
                     ledger: ledger,
                     clock: clock,
                     flicConfig: flicConfig,
+                    push: push,
                     child: const RootShellHost(),
                   ),
                 ),
@@ -477,6 +485,7 @@ class CoupleLinkHost extends StatefulWidget {
     this.clipKey,
     this.ledger,
     this.flicConfig,
+    this.push,
   });
 
   final Widget child;
@@ -488,6 +497,7 @@ class CoupleLinkHost extends StatefulWidget {
   final List<int>? clipKey;
   final AuditLedger? ledger;
   final FlicConfigRepository? flicConfig;
+  final PushNotificationService? push;
 
   @override
   State<CoupleLinkHost> createState() => _CoupleLinkHostState();
@@ -554,6 +564,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       bond: context.read<BondCubit>(),
       session: context.read<SessionCubit>(),
       flicConfig: widget.flicConfig,
+      push: widget.push,
       recordingStore: DriftRecordingStore(store.db),
       authorization: RecordingAuthorization(RecordingConsentRepository(store)),
       buildBuffer: buildMicRollingBuffer,

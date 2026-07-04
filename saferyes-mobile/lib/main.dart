@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:saferyes/app.dart';
 import 'package:saferyes/data/db/connection.dart';
@@ -18,6 +19,7 @@ import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
+import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
 import 'package:saferyes/features/sti/health/health_document_import_service.dart';
@@ -31,11 +33,19 @@ Future<void> main() async {
   // Firebase is auth-only. If it isn't configured yet (see
   // MANDATORY_INTEGRATION_SETUP §2) the app degrades to an on-device profile.
   AuthService authService = LocalAuthService();
+  // Real cross-distance push once Firebase is up; a no-op (local-only) otherwise.
+  PushNotificationService push = const NoopPushNotificationService();
   try {
     await Firebase.initializeApp();
     authService = FirebaseAuthService();
+    // The FCM background-isolate handler must be registered before runApp.
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    final FirebasePushNotificationService realPush =
+        FirebasePushNotificationService();
+    await realPush.initialize();
+    push = realPush;
   } on Exception {
-    // No Firebase config — keep the local fallback.
+    // No Firebase config — keep the local fallback (no cross-distance push).
   }
 
   // Real QR pairing crypto backed by the platform keychain/keystore. The
@@ -91,6 +101,10 @@ Future<void> main() async {
       permissions: const PlatformPermissionService(),
       // Real mic capture + voiceprint enrolment for the onboarding voice step.
       voiceEnrollment: PlatformVoiceEnrollmentService(listening: listening),
+      // Real cross-distance push: subscribed to the couple's wake topic while
+      // linked (FirebaseMessaging), so a relayed event reaches the partner even
+      // when they're apart and BLE can't connect.
+      push: push,
       qrPairingService: qrPairingService,
       settingsStore: settingsStore,
       // Device seams for the conflict-recording + couple-BLE-sync subsystem.

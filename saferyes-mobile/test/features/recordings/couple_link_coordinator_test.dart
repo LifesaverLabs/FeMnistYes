@@ -12,6 +12,7 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/message_framing.dart';
+import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
@@ -24,6 +25,22 @@ import 'package:saferyes/features/recordings/couple_link_coordinator.dart';
 import 'package:saferyes/features/recordings/models/sealed_recording.dart';
 import 'package:saferyes/features/recordings/sync/recording_store.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
+
+class _FakePush implements PushNotificationService {
+  String? subscribed;
+  String? unsubscribed;
+
+  @override
+  Future<String?> initialize() async => 'fake-token';
+  @override
+  Future<void> subscribeToCouple(final String linkId) async =>
+      subscribed = linkId;
+  @override
+  Future<void> unsubscribeFromCouple(final String linkId) async =>
+      unsubscribed = linkId;
+  @override
+  Future<void> dispose() async {}
+}
 
 class _FakeTransport implements DisposableSyncTransport {
   _FakeTransport() {
@@ -100,9 +117,11 @@ void main() {
         recordingAuthorization: auth,
       );
       var counter = 0;
+      final push = _FakePush();
 
       final coordinator = CoupleLinkCoordinator(
         partnership: partnership,
+        push: push,
         openTransport: () async => _FakeTransport(),
         sessionKey: () async => List<int>.generate(32, (final i) => i),
         groundRules: groundRules,
@@ -147,6 +166,9 @@ void main() {
       final linkSnapshot = coordinator.link;
       expect(linkSnapshot, isNotNull);
       expect(linkSnapshot!.isConnected, isTrue);
+      // Linking subscribes this phone to the couple's cloud wake topic.
+      expect(push.subscribed, 'link_p1');
+      expect(push.unsubscribed, isNull);
 
       // A session + a red safeword seals a clip through the whole live pipeline,
       // filed under the linkId the pairing established.
@@ -166,6 +188,8 @@ void main() {
       await pump();
       expect(coordinator.link, isNull);
       expect(linkSnapshot.isConnected, isFalse);
+      // Unlinking unsubscribes from the couple's wake topic.
+      expect(push.unsubscribed, 'link_p1');
     },
   );
 }
