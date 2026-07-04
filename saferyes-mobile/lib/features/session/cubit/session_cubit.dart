@@ -44,12 +44,37 @@ class SessionCubit extends Cubit<SessionState> {
   Timer? _ticker;
   StreamSubscription<SafewordDetection>? _detectionSub;
 
+  /// Broadcasts locally-originated safewords (spoken on THIS phone) so the
+  /// couple-sync handler can relay them to the partner. Remote-applied
+  /// safewords are deliberately not re-broadcast (see [applyRemoteSafeword]),
+  /// which prevents echo loops.
+  final StreamController<SafewordKind> _safewordEvents =
+      StreamController<SafewordKind>.broadcast();
+
+  /// Local safeword events for couple sync — one per safeword spoken on this
+  /// phone.
+  Stream<SafewordKind> get safewordEvents => _safewordEvents.stream;
+
   @override
   Future<void> close() {
     _ticker?.cancel();
     _detectionSub?.cancel();
     _listening?.stop();
+    _safewordEvents.close();
     return super.close();
+  }
+
+  /// Inbound couple-sync path: applies a safeword the partner spoke on their
+  /// phone, attributed to [Speaker.partner] so it is not re-broadcast.
+  void applyRemoteSafeword(final SafewordKind kind) {
+    switch (kind) {
+      case SafewordKind.green:
+        speakGo(Speaker.partner);
+      case SafewordKind.yellow:
+        speakYellow(Speaker.partner);
+      case SafewordKind.red:
+        speakRed(Speaker.partner);
+    }
   }
 
   /// Maps an on-device detection to the matching safeword event. An
@@ -173,6 +198,9 @@ class SessionCubit extends Cubit<SessionState> {
   /// stays). A successful green lifts the caution, raises the grade one step
   /// (capped at 4) and resets the consent-pulse stage.
   void speakGo(final Speaker by) {
+    if (by == Speaker.you) {
+      _safewordEvents.add(SafewordKind.green);
+    }
     final Speaker? owner = state.cautionBy;
     if (state.cautionActive && owner != null && owner != by) {
       emit(
@@ -200,26 +228,36 @@ class SessionCubit extends Cubit<SessionState> {
 
   /// `ev7Yellow` — a yellow costs 2 grade steps and opens a caution owned by
   /// [by].
-  void speakYellow(final Speaker by) => emit(
-    state.copyWith(
-      gradeIndex: math.max(0, state.gradeIndex - 2),
-      cautionActive: true,
-      cautionBy: by,
-      blockedBy: null,
-      flash: SyFlash.yellow,
-      flashCount: state.flashCount + 1,
-    ),
-  );
+  void speakYellow(final Speaker by) {
+    if (by == Speaker.you) {
+      _safewordEvents.add(SafewordKind.yellow);
+    }
+    emit(
+      state.copyWith(
+        gradeIndex: math.max(0, state.gradeIndex - 2),
+        cautionActive: true,
+        cautionBy: by,
+        blockedBy: null,
+        flash: SyFlash.yellow,
+        flashCount: state.flashCount + 1,
+      ),
+    );
+  }
 
   /// `ev7Red` — red stops the session (grade untouched; screen switches).
-  void speakRed(final Speaker by) => emit(
-    state.copyWith(
-      stopped: true,
-      stopBy: by,
-      flash: SyFlash.red,
-      flashCount: state.flashCount + 1,
-    ),
-  );
+  void speakRed(final Speaker by) {
+    if (by == Speaker.you) {
+      _safewordEvents.add(SafewordKind.red);
+    }
+    emit(
+      state.copyWith(
+        stopped: true,
+        stopBy: by,
+        flash: SyFlash.red,
+        flashCount: state.flashCount + 1,
+      ),
+    );
+  }
 
   /// `silToggle`.
   void toggleSilent() => emit(state.copyWith(silent: !state.silent));

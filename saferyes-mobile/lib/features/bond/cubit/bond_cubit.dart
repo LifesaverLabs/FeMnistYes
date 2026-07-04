@@ -108,6 +108,14 @@ class BondCubit extends Cubit<BondState> {
   /// `openBond` clears the severed banner (spec 07 §4.11).
   void acknowledgeSevered() => emit(state.copyWith(severed: false));
 
+  /// Mirrors the partner's synced consecutive-green count onto this phone.
+  ///
+  /// For couple sync over the pairing channel: the partner's [greens] is
+  /// applied verbatim (clamped to the [BondState.greensCap]) with no other
+  /// side effects.
+  void applyRemoteGreens(final int greens) =>
+      emit(state.copyWith(greens: greens.clamp(0, BondState.greensCap)));
+
   /// The three requirement groups (spec 07 §4.11), computed from bond state
   /// plus the cross-feature [BondInputs] the UI supplies.
   BondRequirements computeRequirements(final BondInputs inputs) {

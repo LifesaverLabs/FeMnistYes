@@ -100,11 +100,18 @@ backs the unit tests). Two integration points remain, both device-only:
    **Bump-to-pair is behind a compile-time flag** (`FeatureFlags.bumpPairing`):
    it is hidden from the pairing menu in every build unless you build with
    `--dart-define=SAFERYES_BUMP_PAIRING=true`. QR pairing is always available.
-2. **Cross-phone sync** — add per-feature sync handlers that `enqueue(...)` on
-   local change and apply `CoupleSyncService.inbound` envelopes back into the
-   cubits (ground rules, consent state, session events). None exist yet by
-   design; build them on top of the committed transport with the in-memory
-   `SyncTransport` fake for tests.
+2. **Cross-phone sync** — the per-feature sync layer is built in
+   `lib/data/services/sync/`: `FeatureSyncHandler` (one envelope type per
+   feature), `StateSyncHandler` (last-writer-wins state mirror with an
+   echo-suppression guard), and `CoupleSyncCoordinator` (routes verified
+   inbound envelopes to handlers by type and binds them). Shipped handlers:
+   ground rules (`ground_rules`), bond greens (`bond_greens`), and session
+   safewords (`session_safeword`, event-based — a local safeword alerts both
+   phones). **Wiring that remains:** construct a `CoupleSyncCoordinator` when a
+   pairing connection goes live — pass a `CoupleSyncService` built on the real
+   `ble_pairing_transport` (adapted to `SyncTransport`) plus the feature
+   handlers built from the app's cubits — and dispose it on disconnect. Add a
+   handler per new synced feature the same way (see the `sync/` tests).
 
 Verify with two physical phones (MANUAL_TESTING_REQUIRED §3–4).
 
