@@ -225,6 +225,32 @@ class OnboardingState extends Equatable {
     completed: completed ?? this.completed,
   );
 
+  /// The durable in-progress fields, for resuming onboarding after the app is
+  /// backgrounded and the OS kills the process. Transient UI (legal viewer,
+  /// live-recording flags, toasts, one-shot latches) is deliberately excluded —
+  /// it should reset on relaunch. Enums are stored by name (stable across
+  /// reordering). See `OnboardingCubit` hydrate/persist.
+  Map<String, Object?> toProgressJson() => <String, Object?>{
+    'step': step.name,
+    'welcomePage': welcomePage,
+    'accountStep': accountStep.name,
+    'accountName': accountName,
+    'accountEmail': accountEmail,
+    'termsAgreed': termsAgreed,
+    'nameInput': nameInput,
+    'emailInput': emailInput,
+    'recordingAcknowledged': recordingAcknowledged,
+    'permissionMic': permissionMic,
+    'permissionBluetooth': permissionBluetooth,
+    'permissionNotif': permissionNotif,
+    'pinDigits': pinDigits,
+    'biometricEnabled': biometricEnabled,
+    'yellowWord': yellowWord,
+    'redWord': redWord,
+    'voiceRecordings': voiceRecordings,
+    'pairSubStep': pairSubStep.name,
+  };
+
   @override
   List<Object?> get props => <Object?>[
     onboard,

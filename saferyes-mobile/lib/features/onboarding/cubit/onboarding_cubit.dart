@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 
@@ -70,23 +71,98 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// stops showing it on subsequent launches.
   static const String _kCompleted = 'onboarding.completed';
 
-  /// Loads the persisted completion flag on device. First run (not completed)
-  /// starts the welcome flow so the gate shows it; a returning install stays on
-  /// the app shell. No-op in the demo / tests (no [SettingsStore]).
+  /// Persisted in-progress snapshot ([OnboardingState.toProgressJson]), so a
+  /// backgrounded-then-killed app resumes onboarding where it left off.
+  static const String _kProgress = 'onboarding.progress';
+
+  /// Loads persisted state on device. If onboarding was completed, stays on the
+  /// app shell. Otherwise it resumes at the saved in-progress position (a
+  /// backgrounded app the OS killed mid-onboarding), or starts at welcome on a
+  /// true first run. No-op in the demo / tests (no [SettingsStore]).
   Future<void> _hydrate() async {
     final bool done = await _store!.getBool(_kCompleted);
     if (isClosed) {
       return;
     }
-    emit(
-      state.copyWith(
-        hydrated: true,
-        completed: done,
-        onboard: !done,
-        step: OnboardingStep.welcome,
-        welcomePage: 0,
-      ),
+    if (done) {
+      emit(state.copyWith(hydrated: true, completed: true, onboard: false));
+      return;
+    }
+    final String? saved = await _store.getString(_kProgress);
+    if (isClosed) {
+      return;
+    }
+    OnboardingState resumed = state.copyWith(
+      hydrated: true,
+      completed: false,
+      onboard: true,
+      step: OnboardingStep.welcome,
+      welcomePage: 0,
     );
+    if (saved != null) {
+      try {
+        final Object? decoded = jsonDecode(saved);
+        if (decoded is Map<String, Object?>) {
+          resumed = _applyProgress(resumed, decoded);
+        }
+      } on FormatException {
+        // Corrupt snapshot — fall back to a fresh welcome start.
+      }
+    }
+    emit(resumed);
+  }
+
+  /// Restores the durable progress fields from a persisted snapshot onto [base].
+  OnboardingState _applyProgress(
+    final OnboardingState base,
+    final Map<String, Object?> j,
+  ) => base.copyWith(
+    step: _byName(OnboardingStep.values, j['step'], OnboardingStep.welcome),
+    welcomePage: (j['welcomePage'] as num?)?.toInt() ?? 0,
+    accountStep: _byName(
+      OnboardingAccountStep.values,
+      j['accountStep'],
+      OnboardingAccountStep.pick,
+    ),
+    accountName: j['accountName'] as String?,
+    accountEmail: j['accountEmail'] as String?,
+    termsAgreed: j['termsAgreed'] as bool? ?? false,
+    nameInput: j['nameInput'] as String? ?? '',
+    emailInput: j['emailInput'] as String? ?? '',
+    recordingAcknowledged: j['recordingAcknowledged'] as bool? ?? false,
+    permissionMic: j['permissionMic'] as bool? ?? false,
+    permissionBluetooth: j['permissionBluetooth'] as bool? ?? false,
+    permissionNotif: j['permissionNotif'] as bool? ?? false,
+    pinDigits: (j['pinDigits'] as num?)?.toInt() ?? 0,
+    biometricEnabled: j['biometricEnabled'] as bool? ?? false,
+    yellowWord: j['yellowWord'] as String? ?? kDefaultYellowWord,
+    redWord: j['redWord'] as String? ?? kDefaultRedWord,
+    voiceRecordings: (j['voiceRecordings'] as num?)?.toInt() ?? 0,
+    pairSubStep: _byName(PairSubStep.values, j['pairSubStep'], PairSubStep.ask),
+  );
+
+  static T _byName<T extends Enum>(
+    final List<T> values,
+    final Object? name,
+    final T fallback,
+  ) {
+    for (final T v in values) {
+      if (v.name == name) {
+        return v;
+      }
+    }
+    return fallback;
+  }
+
+  /// Persists the in-progress snapshot after each change while onboarding is
+  /// live (device only). Cleared on [finish].
+  @override
+  void onChange(final Change<OnboardingState> change) {
+    super.onChange(change);
+    final OnboardingState s = change.nextState;
+    if (_store != null && s.hydrated && s.onboard && !s.completed) {
+      unawaited(_store.setString(_kProgress, jsonEncode(s.toProgressJson())));
+    }
   }
 
   /// Welcome carousel page count.
@@ -133,10 +209,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   );
 
   void finish() {
-    // Persist completion so the first-run gate stops showing onboarding.
+    // Persist completion so the first-run gate stops showing onboarding, and
+    // drop the in-progress snapshot (no longer resuming).
     unawaited(
       _store?.setBool(_kCompleted, value: true) ?? Future<void>.value(),
     );
+    unawaited(_store?.remove(_kProgress) ?? Future<void>.value());
     emit(
       state.copyWith(
         onboard: false,
