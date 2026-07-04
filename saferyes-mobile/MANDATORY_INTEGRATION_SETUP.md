@@ -107,10 +107,14 @@ backs the unit tests). Two integration points remain, both device-only:
    inbound envelopes to handlers by type and binds them). Shipped handlers:
    ground rules (`ground_rules`), bond greens (`bond_greens`), and session
    safewords (`session_safeword`, event-based — a local safeword alerts both
-   phones). **Wiring that remains:** construct a `CoupleSyncCoordinator` when a
-   pairing connection goes live — pass a `CoupleSyncService` built on the real
-   `ble_pairing_transport` (adapted to `SyncTransport`) plus the feature
-   handlers built from the app's cubits — and dispose it on disconnect. Add a
+   phones). The BLE↔sync bridge is built too: `ble_sync_transport.dart` adapts a
+   central `PairingChannel` (`PairingChannelSyncTransport`) or the advertiser
+   (`PeripheralSyncTransport`) to `SyncTransport`, and `LiveCoupleSync.connect`
+   assembles the `CoupleSyncService` + `CoupleSyncCoordinator` with all three
+   handlers for one live link. **Wiring that remains (device-only):** when the
+   pairing handshake completes, wrap the resulting channel in the adapter,
+   derive the session key, call `LiveCoupleSync.connect(...)` with the app's
+   ground-rules/bond/session cubits, and `dispose()` it on disconnect. Add a
    handler per new synced feature the same way (see the `sync/` tests).
 
 Verify with two physical phones (MANUAL_TESTING_REQUIRED §3–4).
