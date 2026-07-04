@@ -274,6 +274,8 @@ class SaferYesApp extends StatelessWidget {
               healthConsent: store == null
                   ? null
                   : ConsumerHealthConsentRepository(store, clock: clock),
+              // Audit trail for health-data consent, read, and deletion.
+              ledger: ledger,
             ),
           ),
           BlocProvider(create: (_) => BondCubit(store: settingsStore)),

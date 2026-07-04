@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/db/app_database.dart';
+import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
@@ -143,6 +144,43 @@ void main() {
       await cubit.withdrawHealthConsent();
       expect(cubit.state.panels[StiPanel.hiv], isNull);
       expect((await repo.collectConsent()).granted, isFalse);
+      await cubit.close();
+    });
+
+    test('consent, read, and deletion are recorded in the audit ledger', () async {
+      final InMemoryLedgerStore ledgerStore = InMemoryLedgerStore();
+      final AuditLedger ledger = AuditLedger(store: ledgerStore);
+      final StiCubit cubit = StiCubit(
+        healthConsent: repo,
+        ledger: ledger,
+        health: _FakeHealth(<StiTestResult>[
+          StiTestResult(
+            panel: StiPanel.hiv,
+            effectiveDate: now,
+            interpretation: StiResultInterpretation.negative,
+            loincCode: '56888-1',
+            source: 'Quest',
+          ),
+        ]),
+      );
+      cubit.openVerify();
+      await cubit.grantHealthCollectConsent();
+      await cubit.withdrawHealthConsent();
+      // Flush the fire-and-forget ledger writes.
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final List<AuditEventType> types = (await ledgerStore.all())
+          .map((final AuditRecord r) => r.type)
+          .toList();
+      expect(
+        types,
+        containsAll(<AuditEventType>[
+          AuditEventType.healthDataConsentGranted,
+          AuditEventType.healthDataRead,
+          AuditEventType.healthDataConsentWithdrawn,
+          AuditEventType.healthDataDeleted,
+        ]),
+      );
       await cubit.close();
     });
   });

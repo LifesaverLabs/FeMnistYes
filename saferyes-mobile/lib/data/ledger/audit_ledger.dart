@@ -49,6 +49,10 @@ enum AuditEventType {
   biometricGatePassed,
   accountDeleted,
   syncApplied,
+  healthDataConsentGranted,
+  healthDataConsentWithdrawn,
+  healthDataRead,
+  healthDataDeleted,
 }
 
 /// A single tamper-evident ledger record.

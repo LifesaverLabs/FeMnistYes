@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:intl/intl.dart';
 
+import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/sti/cubit/sti_copy.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
@@ -32,10 +33,12 @@ class StiCubit extends Cubit<StiState> {
     final StiTimerStart? startTimer,
     final HealthRecordsService? health,
     final ConsumerHealthConsentRepository? healthConsent,
+    final AuditLedger? ledger,
     final SettingsStore? store,
   }) : _startTimer = startTimer ?? Timer.new,
        _health = health ?? const UnavailableHealthRecordsService(),
        _healthConsent = healthConsent,
+       _ledger = ledger,
        _store = store,
        super(const StiState()) {
     if (store != null) {
@@ -49,6 +52,7 @@ class StiCubit extends Cubit<StiState> {
   final StiTimerStart _startTimer;
   final HealthRecordsService _health;
   final ConsumerHealthConsentRepository? _healthConsent;
+  final AuditLedger? _ledger;
   Timer? _parseTimer;
 
   final SettingsStore? _store;
@@ -228,6 +232,11 @@ class StiCubit extends Cubit<StiState> {
           r.toPanelEntry((final DateTime d) => DateFormat.yMMM().format(d));
     }
     emit(state.copyWith(panels: next, homeVerifyStage: HomeVerifyStage.panel));
+    // Audit trail: record THAT health data was read (count only — no results).
+    unawaited(_ledger?.record(AuditEventType.healthDataRead, <String, Object?>{
+      'panels': results.length,
+      'source': 'records',
+    }));
   }
 
   /// Records the separate, explicit MHMDA consent to COLLECT consumer health
@@ -235,6 +244,12 @@ class StiCubit extends Cubit<StiState> {
   /// own affirmative opt-in step (copy owned by legal — see COMPLIANCE.md).
   Future<void> grantHealthCollectConsent() async {
     await _healthConsent?.grantCollect();
+    unawaited(
+      _ledger?.record(AuditEventType.healthDataConsentGranted, <String, Object?>{
+        'scope': 'collect',
+        'version': kConsumerHealthConsentVersion,
+      }),
+    );
     if (!isClosed) {
       emit(state.copyWith(needsHealthConsent: false));
     }
@@ -245,10 +260,26 @@ class StiCubit extends Cubit<StiState> {
   /// data that was imported from records — leaving any user-entered results.
   Future<void> withdrawHealthConsent() async {
     await _healthConsent?.withdrawCollect();
-    final next = Map<StiPanel, PanelEntry>.of(state.panels)
-      ..removeWhere(
-        (final _, final PanelEntry e) => e.kind == PanelSourceKind.records,
+    final next = Map<StiPanel, PanelEntry>.of(state.panels);
+    final int before = next.length;
+    next.removeWhere(
+      (final _, final PanelEntry e) => e.kind == PanelSourceKind.records,
+    );
+    final int removed = before - next.length;
+    unawaited(
+      _ledger?.record(
+        AuditEventType.healthDataConsentWithdrawn,
+        <String, Object?>{'scope': 'collect'},
+      ),
+    );
+    if (removed > 0) {
+      unawaited(
+        _ledger?.record(AuditEventType.healthDataDeleted, <String, Object?>{
+          'panels': removed,
+          'source': 'records',
+        }),
       );
+    }
     if (!isClosed) {
       emit(state.copyWith(panels: next, needsHealthConsent: false));
     }
