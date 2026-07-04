@@ -8,6 +8,7 @@ import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_copy.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
 import 'package:saferyes/features/closeness/cubit/closeness_state.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Opens the closeness-dial sheet (spec 02 §5 / spec 07 §4.16).
 Future<void> showClosenessSheet(final BuildContext context) {
@@ -33,14 +34,6 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
     text: context.read<ClosenessCubit>().state.note,
   );
 
-  static const List<(ClosenessWant, String)> _wants = [
-    (ClosenessWant.more, closenessChipMore),
-    (ClosenessWant.same, closenessChipSame),
-    (ClosenessWant.less, closenessChipLess),
-  ];
-
-  static const List<String> _cues = [closenessCue1, closenessCue2, closenessCue3];
-
   @override
   void dispose() {
     _note.dispose();
@@ -51,6 +44,17 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
   Widget build(final BuildContext context) {
     final ClosenessCubit cubit = context.watch<ClosenessCubit>();
     final ClosenessState state = cubit.state;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<(ClosenessWant, String)> wants = [
+      (ClosenessWant.more, l10n.closenessChipMore),
+      (ClosenessWant.same, l10n.closenessChipSame),
+      (ClosenessWant.less, l10n.closenessChipLess),
+    ];
+    final List<String> cues = [
+      l10n.closenessCue1,
+      l10n.closenessCue2,
+      l10n.closenessCue3,
+    ];
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(22, 12, 22, 24 + MediaQuery.of(context).viewInsets.bottom),
@@ -66,13 +70,13 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(closenessSheetTitle, style: SyType.screenTitle.copyWith(fontSize: 22)),
+            Text(l10n.closenessSheetTitle, style: SyType.screenTitle.copyWith(fontSize: 22)),
             const SizedBox(height: 14),
             Wrap(
               spacing: 10,
               runSpacing: 10,
               children: [
-                for (final (want, label) in _wants)
+                for (final (want, label) in wants)
                   _Chip(
                     label: label,
                     selected: state.want == want,
@@ -81,19 +85,19 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               ],
             ),
             const SizedBox(height: 18),
-            const _Label(closenessCuesLabel),
+            _Label(l10n.closenessCuesLabel),
             const SizedBox(height: 8),
-            for (int i = 0; i < _cues.length; i++)
+            for (int i = 0; i < cues.length; i++)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: _CueRow(
-                  label: _cues[i],
+                  label: cues[i],
                   selected: state.cues.contains(i + 1),
                   onTap: () => cubit.toggleCue(i + 1),
                 ),
               ),
             const SizedBox(height: 12),
-            const _Label(closenessZonesLabel),
+            _Label(l10n.closenessZonesLabel),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -109,15 +113,15 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               ],
             ),
             const SizedBox(height: 6),
-            Text(closenessZonesFootnote, style: SyType.caption.copyWith(fontSize: 11, height: 1.4)),
+            Text(l10n.closenessZonesFootnote, style: SyType.caption.copyWith(fontSize: 11, height: 1.4)),
             const SizedBox(height: 14),
-            const _Label(closenessNoteLabel),
+            _Label(l10n.closenessNoteLabel),
             const SizedBox(height: 8),
             TextField(
               controller: _note,
               onChanged: cubit.noteChanged,
               decoration: InputDecoration(
-                hintText: closenessNotePlaceholder,
+                hintText: l10n.closenessNotePlaceholder,
                 filled: true,
                 fillColor: SyColors.card,
                 border: OutlineInputBorder(
@@ -133,7 +137,7 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
             const SizedBox(height: 12),
             _TalkToggle(on: state.talk, onTap: cubit.talkToggle),
             const SizedBox(height: 12),
-            Text(closenessFooterNote, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.45)),
+            Text(l10n.closenessFooterNote, style: SyType.caption.copyWith(fontSize: 11.5, height: 1.45)),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: state.sendEnabled
@@ -142,13 +146,13 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
                       Navigator.of(context).pop();
                     }
                   : null,
-              child: const Text(closenessSendCta),
+              child: Text(l10n.closenessSendCta),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text(
-                closenessCancel,
-                style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.muted),
+              child: Text(
+                l10n.closenessCancel,
+                style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.muted),
               ),
             ),
           ],
@@ -251,7 +255,12 @@ class _TalkToggle extends StatelessWidget {
             color: on ? SyColors.sage : SyColors.mutedLight2,
           ),
           const SizedBox(width: 10),
-          Expanded(child: Text(closenessTalkToggle, style: SyType.body.copyWith(fontSize: 13))),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).closenessTalkToggle,
+              style: SyType.body.copyWith(fontSize: 13),
+            ),
+          ),
         ],
       ),
     );

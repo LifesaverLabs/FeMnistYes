@@ -1,31 +1,14 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-/// Verbatim user-facing copy for the closeness dial.
+/// Copy for the closeness dial. The **sheet** strings have been migrated to
+/// `lib/l10n/app_en.arb` (AppLocalizations) — see `closeness_sheet.dart`. What
+/// remains here is (a) the day-chip keys and (b) the home-card feedback copy,
+/// which is still derived in the bloc layer (`closeness_state.dart`) and is a
+/// candidate for the next i18n slice (it needs bloc→screen resolution + ICU
+/// plurals for the cue counts).
 /// Sources: docs/design_specs/02_session_morning_after.md §5 and
 /// docs/design_specs/07_state_and_behavior.md §4.16.
 library;
-
-// ── Sheet (spec 02 §5) ──────────────────────────────────────────────────────
-
-const String closenessSheetTitle = "Lately, I'd like…";
-const String closenessChipMore = 'More';
-const String closenessChipSame = 'The same';
-const String closenessChipLess = 'Less, for now';
-const String closenessCuesLabel = 'Cues to share — optional';
-const String closenessCue1 = 'A hand on your shoulder = “try me”';
-const String closenessCue2 = 'Candle lit on the nightstand';
-const String closenessCue3 = 'Our playlist on = green light';
-const String closenessZonesLabel = 'Green evenings — optional';
-const String closenessZonesFootnote =
-    'Computed from calendar free/busy blocks on this phone — no AI involved.';
-const String closenessNoteLabel = 'Say more — optional';
-const String closenessNotePlaceholder = 'A sentence, or nothing at all';
-const String closenessTalkToggle = "I'm open to talking it through";
-const String closenessFooterNote =
-    'A signal, never a demand — a “less” needs no reason, though one may '
-    'ride along if you want.';
-const String closenessSendCta = 'Send to your partner';
-const String closenessCancel = 'Cancel';
 
 /// Day-chip keys, in week order (spec 07 §4.16, Mon…Sun).
 const List<String> closenessDayKeys = [

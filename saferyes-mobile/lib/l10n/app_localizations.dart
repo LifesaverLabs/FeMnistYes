@@ -135,6 +135,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SOS'**
   String get sos;
+
+  /// No description provided for @closenessSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lately, I\'d like…'**
+  String get closenessSheetTitle;
+
+  /// No description provided for @closenessChipMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get closenessChipMore;
+
+  /// No description provided for @closenessChipSame.
+  ///
+  /// In en, this message translates to:
+  /// **'The same'**
+  String get closenessChipSame;
+
+  /// No description provided for @closenessChipLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less, for now'**
+  String get closenessChipLess;
+
+  /// No description provided for @closenessCuesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cues to share — optional'**
+  String get closenessCuesLabel;
+
+  /// No description provided for @closenessCue1.
+  ///
+  /// In en, this message translates to:
+  /// **'A hand on your shoulder = “try me”'**
+  String get closenessCue1;
+
+  /// No description provided for @closenessCue2.
+  ///
+  /// In en, this message translates to:
+  /// **'Candle lit on the nightstand'**
+  String get closenessCue2;
+
+  /// No description provided for @closenessCue3.
+  ///
+  /// In en, this message translates to:
+  /// **'Our playlist on = green light'**
+  String get closenessCue3;
+
+  /// No description provided for @closenessZonesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Green evenings — optional'**
+  String get closenessZonesLabel;
+
+  /// No description provided for @closenessZonesFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Computed from calendar free/busy blocks on this phone — no AI involved.'**
+  String get closenessZonesFootnote;
+
+  /// No description provided for @closenessNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Say more — optional'**
+  String get closenessNoteLabel;
+
+  /// No description provided for @closenessNotePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'A sentence, or nothing at all'**
+  String get closenessNotePlaceholder;
+
+  /// No description provided for @closenessTalkToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m open to talking it through'**
+  String get closenessTalkToggle;
+
+  /// No description provided for @closenessFooterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A signal, never a demand — a “less” needs no reason, though one may ride along if you want.'**
+  String get closenessFooterNote;
+
+  /// No description provided for @closenessSendCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to your partner'**
+  String get closenessSendCta;
+
+  /// No description provided for @closenessCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get closenessCancel;
 }
 
 class _AppLocalizationsDelegate
