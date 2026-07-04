@@ -58,13 +58,56 @@ Auth is behind the `AuthService` seam (`lib/data/services/auth/auth_service.dart
 - Android (Google sign-in): add your debug + release SHA-1/SHA-256 fingerprints
   to the Firebase Android app settings.
 
-## 4. Emergency dispatch (Neighbor 911) — placeholder
+## 4. Emergency dispatch (Neighbor 911) — swap the stub for a real provider
 
-The design references "Neighbor 911" dispatch. No dispatch API is wired in this
-build; the SOS flow performs everything locally (alerts UI, trusted-contact SMS
-composition via the OS share sheet). When a dispatch provider is contracted
-(e.g. Noonlight, as used experimentally in safeword-mobile), add its secret to
-`android/local.properties` / iOS config and implement `DispatchService`.
+The design references "Neighbor 911" dispatch. There is **no contracted
+provider** in this build, but the SOS flow is no longer a hard-coded
+placeholder — it runs against a clean, injected seam:
+
+- **`DispatchService`** (`lib/data/services/dispatch/dispatch_service.dart`) —
+  the interface `SafetyCubit` talks to. Methods:
+  - `raiseAlert({required bool quiet, DispatchLocation? location})` — silent
+    "Alert Neighbor 911 quietly" vs. overt "Call 911" (the `quiet` flag).
+  - `sendText911(DispatchLocation? location)` — deliver the text-to-911 the
+    user explicitly tapped Send on (spec 06 §2.2).
+  - `standDown()` — false-alarm / all-safe to responders + the 911 dispatcher.
+  - `notifyTrustedContact({required String event, DispatchLocation? location})`
+    and `allClearTrustedContact()` — the linked trusted-contact critical alert
+    and its all-clear (spec 07 §4.22).
+  - Every call returns a `DispatchResult` (`ok` + optional `detail`) so the
+    cubit can ledger success/failure. `DispatchLocation` is the value type that
+    carries the active place / GPS fix to the provider.
+- **`StubDispatchService`** (`stub_dispatch_service.dart`) — the default,
+  no-vendor implementation. It records every call in memory (`calls`) so the
+  full SOS flow stays exercisable and testable with no contract, and performs
+  **no** platform I/O (it is injected into every `SafetyCubit`, including those
+  built headless in tests). The app already depends on `url_launcher` and
+  `share_plus`, so a developer swap can precompose the text-to-911 via the share
+  sheet or launch `tel:` / `sms:` **without adding a package**.
+
+`SafetyCubit` routes `sosQuiet` / `sosCall911` / `sosSend` / `standConfirm` (and
+the trusted-contact fan-out) through the service, and appends `sosRaised` /
+`sosStoodDown` entries to the `AuditLedger` — the biometric gate on stand-down is
+unchanged.
+
+**To wire a real provider (e.g. Noonlight / RapidSOS, as tried experimentally in
+safeword-mobile):**
+
+1. Implement `DispatchService` against the provider's SDK/REST API in
+   `lib/data/services/dispatch/` (e.g. `NoonlightDispatchService`). Add its
+   secret to `android/local.properties` / iOS config, not to source.
+2. Inject it (and a real `AuditLedger`) where `SafetyCubit` is constructed in
+   `lib/app.dart` — today it is `SafetyCubit(store: settingsStore)`; add the two
+   optional args:
+   ```dart
+   SafetyCubit(
+     store: settingsStore,
+     dispatch: NoonlightDispatchService(/* … */),
+     ledger: auditLedger, // the app-wide AuditLedger
+   )
+   ```
+   Both params are optional and default to the stub / no-ledger, so nothing else
+   changes. Verify the flows on device (MANUAL_TESTING_REQUIRED).
 
 ## 5. App Store / Play billing — placeholder
 
@@ -118,6 +161,65 @@ backs the unit tests). Two integration points remain, both device-only:
    handler per new synced feature the same way (see the `sync/` tests).
 
 Verify with two physical phones (MANUAL_TESTING_REQUIRED §3–4).
+
+## 5d. Conflict-recording + couple-sync activation (composition root)
+
+The conflict-recording pipeline and the couple-BLE-sync link are now **assembled
+and started on device** from the composition root, not just built in isolation:
+
+- `main()` (`lib/main.dart`) hoists the `SecureStore` + `EcdhKeyService`, resolves
+  the stable per-install `deviceId` (`QrPairingService.deviceId()`), loads/creates
+  this phone's 32-byte at-rest clip key (`loadOrCreateRecordingClipKey`,
+  `lib/data/recordings/recording_clip_key.dart`, keychain-backed), and passes them
+  into `SaferYesApp`. All are null in widget tests (which build `SaferYesApp`
+  directly), so **nothing below activates in tests**.
+- `SaferYesApp.build` (`lib/app.dart`) constructs **one durable `AuditLedger`**
+  (`SettingsBackedLedgerStore` over the encrypted settings DB — hash-chained,
+  survives restarts), threads it into `SafetyCubit` (SOS raise/stand-down now
+  actually recorded) and the coordinator, injects `RecordingAuthorization` into
+  `PartnershipCubit` (so partner consent is captured live at pairing), and passes
+  `myDeviceId` so the linkId is **symmetric** (both phones sort `{myId, partnerId}`
+  → identical scope for mirroring + `deleteAllForLink`).
+- `CoupleLinkHost` (`lib/app.dart`, wrapping the app shell) builds the
+  `CoupleLinkCoordinator` **only when the full device set is present** (store +
+  secureStore + deviceId + clipKey) and `..start()`s it in `initState`, awaiting
+  `dispose()` on teardown. It supplies `DriftRecordingStore(store.db)`, the mic
+  buffer (`buildMicRollingBuffer`), the persisted session key, and the BLE
+  transport seam (`openBleTransport(role: pairingRoleFor(...))`).
+
+**Two remaining device-only gaps** (fail-closed today; wire before shipping):
+
+1. **AuditLedger device signer.** The ledger uses the default `NullSigner`, so
+   records are durable and hash-chained but **not yet device-key-signed** (the
+   `signature` field is empty). Implement a Secure-Enclave / StrongBox
+   `LedgerSigner` (the design references `biometric_signature`) and pass it as
+   `AuditLedger(store: …, signer: SecureEnclaveSigner(), clock: …)` in
+   `lib/app.dart`. Until then `AuditLedger.verify()` still validates the chain;
+   only the exported public-key signature check is unavailable.
+
+2. **Partner identity + signing key are not persisted across restarts.**
+   `QrPairingService.derivePairing` persists the *session key*
+   (`saferyes_session_key_<partnerId>`) but the returned `PairedPartner` (partner
+   device id + Ed25519 signing key) is **discarded** at
+   `pairing_screen.dart` — nothing writes it durably, and `scannedPartnerId` is
+   transient cubit state. Consequences the coordinator degrades to **safely**:
+   - The live BLE recording link can only stand up **within the same app session
+     as the scan-pairing** (while `scannedPartnerId` is in memory). After a
+     restart, a returning paired user's `openTransport`/`sessionKey` seams throw
+     (no partner id ⇒ no session-key lookup ⇒ no radio ⇒ no recording) rather
+     than fabricate crypto — no crash, just a logged fail-closed skip until the
+     couple re-pairs in-session.
+   - `partnerSigningKeyBase64` is passed as `null`, so inbound couple-sync
+     envelope **author-verification is disabled**; the AES-GCM session-key sealing
+     remains the enforced security boundary (a stranger's frames simply fail to
+     decrypt).
+   **To close it:** add a small durable `PairedPartner` repository (keyed by
+   linkId, in secure storage or the settings DB), persist the `derivePairing`
+   result in `pairing_screen.dart`, and have `CoupleLinkHost` resolve the partner
+   id + signing key from it instead of transient state. Then the link stands up
+   automatically on every launch and inbound envelopes are author-verified.
+
+Verify on two physical phones (MANUAL_TESTING_REQUIRED §4, §7, §8b).
 
 ## 6. On-device encrypted database (SQLCipher)
 

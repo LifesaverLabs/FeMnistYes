@@ -10,6 +10,8 @@ import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/legality.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_copy.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
+import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
+import 'package:saferyes/features/recordings/consent/recording_consent_gate.dart';
 
 /// Provides my current fractional age (from IdentityCubit) for match legality.
 typedef AgeProvider = double? Function();
@@ -35,10 +37,14 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     final AgeProvider? myAge,
     final StateCodeProvider? myStateCode,
     final SettingsStore? store,
+    final RecordingAuthorization? recordingAuthorization,
+    final String? myDeviceId,
   }) : _clock = clock,
        _myAge = myAge,
        _myStateCode = myStateCode,
        _store = store,
+       _recordingAuthorization = recordingAuthorization,
+       _myDeviceId = myDeviceId,
        super(
          PartnershipState(
            plan: defaultPlanFor(scenario),
@@ -55,10 +61,25 @@ class PartnershipCubit extends Cubit<PartnershipState> {
   final StateCodeProvider? _myStateCode;
   final SettingsStore? _store;
 
+  /// Optional, no-op when null (default in demo/tests + existing composition).
+  /// When supplied, pairing captures the partner's durable recording consent
+  /// against the stable [PartnershipState.linkId] (accepting the T&C IS the
+  /// consent — recording is ON by default per the terms; this records that the
+  /// partner accepted). Never gates the pairing flow.
+  final RecordingAuthorization? _recordingAuthorization;
+
+  /// This install's stable pairing device id (from `QrPairingService.deviceId`),
+  /// injected by the composition root. When present it makes [_resolveLinkId]
+  /// symmetric — both phones derive the SAME linkId from the sorted pair of
+  /// device ids — so mirror-scoping and `deleteAllForLink` line up across the
+  /// couple. Null in demo/tests, where the legacy partner-only id is used.
+  final String? _myDeviceId;
+
   static const String _keyPlan = 'partnership.plan';
   static const String _keyPaired = 'partnership.paired';
   static const String _keyTrialActive = 'partnership.trialActive';
   static const String _keyBillCycle = 'partnership.billCycle';
+  static const String _keyLinkId = 'partnership.linkId';
 
   /// Hydrate the durable fields, overriding the scenario defaults resolved at
   /// construction with any persisted values (a persisted plan wins).
@@ -73,6 +94,7 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     final String? cycleName = await store.getString(_keyBillCycle);
     final BillCycle billCycle =
         BillCycle.values.asNameMap()[cycleName] ?? state.billCycle;
+    final String? linkId = await store.getString(_keyLinkId);
     if (isClosed) {
       return;
     }
@@ -82,6 +104,7 @@ class PartnershipCubit extends Cubit<PartnershipState> {
         paired: paired,
         trialActive: trialActive,
         billCycle: billCycle,
+        linkId: linkId,
       ),
     );
   }
@@ -130,14 +153,19 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     required final String name,
     required final String dateOfBirthIso,
     required final String partnerId,
-  }) => emit(
-    state.copyWith(
-      scannedPartnerName: name,
-      scannedPartnerDobIso: dateOfBirthIso,
-      scannedPartnerId: partnerId,
-      pairingScreen: PairingScreen.match,
-    ),
-  );
+  }) {
+    final String linkId = _resolveLinkId(partnerId);
+    emit(
+      state.copyWith(
+        scannedPartnerName: name,
+        scannedPartnerDobIso: dateOfBirthIso,
+        scannedPartnerId: partnerId,
+        linkId: linkId,
+        pairingScreen: PairingScreen.match,
+      ),
+    );
+    _captureLinkConsent(linkId);
+  }
 
   /// Display name for the match card — the scanned partner's own name from a
   /// real pairing, or the generic demo partner on a single device.
@@ -197,6 +225,14 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     if (matchLegal == false) {
       return MatchConfirmOutcome.blockedIllegal;
     }
+    // Committing the pairing establishes the stable link and captures the
+    // partner's durable recording consent. Emitting linkId first means the
+    // branch emits below preserve it (copyWith keeps the existing linkId).
+    final String linkId = _resolveLinkId(state.scannedPartnerId);
+    if (state.linkId != linkId) {
+      emit(state.copyWith(linkId: linkId));
+    }
+    _captureLinkConsent(linkId);
     final bool needs = state.trialNeeded;
     if (obResume && needs) {
       // Fresh user: link made; the couple decides who pays at the trial gate.
@@ -214,6 +250,51 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     emit(state.copyWith(paired: true, pairingScreen: PairingScreen.license));
     _persistDurable();
     return MatchConfirmOutcome.license;
+  }
+
+  /// The stable [PartnershipState.linkId] for this pairing. A scanned partner id
+  /// yields a deterministic id both phones can agree on (so a re-pair to the
+  /// same partner reuses it, and a new partner gets a fresh scope for their
+  /// recordings + `deleteAllForLink`); on the single-device demo path (no scan)
+  /// an already-established id is reused, else one is minted from the clock.
+  ///
+  /// When this device's own [_myDeviceId] is known (composition root), the id is
+  /// SYMMETRIC: both phones sort `{myDeviceId, partnerId}` and join them, so the
+  /// two ends independently compute the identical linkId — required for the
+  /// mirror-scope and `deleteAllForLink` to match on both phones. Without a
+  /// device id (demo/tests) it falls back to the legacy partner-only form.
+  String _resolveLinkId(final String? partnerId) {
+    if (partnerId != null && partnerId.trim().isNotEmpty) {
+      final String partner = partnerId.trim();
+      final String? mine = _myDeviceId;
+      if (mine != null && mine.isNotEmpty) {
+        final List<String> ends = <String>[mine, partner]..sort();
+        return 'link_${ends[0]}_${ends[1]}';
+      }
+      return 'link_$partner';
+    }
+    final String? existing = state.linkId;
+    if (existing != null && existing.isNotEmpty) {
+      return existing;
+    }
+    return 'link_${_clock.now().microsecondsSinceEpoch}';
+  }
+
+  /// Persists the stable link id and records the partner's durable recording
+  /// consent against it. Accepting the T&C at registration IS the consent, so
+  /// this captures that the partner accepted (recording ON by default); it is a
+  /// no-op when no [RecordingAuthorization] was injected. Both are
+  /// fire-and-forget, matching the store's other durable writes.
+  void _captureLinkConsent(final String linkId) {
+    _store?.setString(_keyLinkId, linkId);
+    _recordingAuthorization?.recordPartnerConsent(
+      linkId,
+      RecordingConsent(
+        accepted: true,
+        termsVersion: kRecordingTermsVersion,
+        acceptedAt: _clock.now(),
+      ),
+    );
   }
 
   // ── Couples license (spec 07 §4.20) ────────────────────────────────────

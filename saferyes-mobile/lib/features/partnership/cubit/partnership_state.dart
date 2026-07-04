@@ -61,6 +61,7 @@ class PartnershipState extends Equatable {
     this.scannedPartnerName,
     this.scannedPartnerDobIso,
     this.scannedPartnerId,
+    this.linkId,
   });
 
   /// Current plan role (scenario default until changed).
@@ -99,6 +100,12 @@ class PartnershipState extends Equatable {
   /// The scanned partner device's id. Null in the demo.
   final String? scannedPartnerId;
 
+  /// The stable identifier for this pairing/link, established when the pairing
+  /// is committed (see [PartnershipCubit]). It is the scope conflict recordings
+  /// are filed under and the couple-sync link key the recording pipeline runs
+  /// on. Durable and stable for the life of the pairing; null before pairing.
+  final String? linkId;
+
   /// A plan still needs to be started (spec 07 §0 `trialNeeded`).
   bool get trialNeeded => plan == PlanRole.none || plan == PlanRole.lapsed;
 
@@ -114,6 +121,7 @@ class PartnershipState extends Equatable {
     final String? scannedPartnerName,
     final String? scannedPartnerDobIso,
     final String? scannedPartnerId,
+    final String? linkId,
   }) => PartnershipState(
     plan: plan ?? this.plan,
     paired: paired ?? this.paired,
@@ -126,6 +134,7 @@ class PartnershipState extends Equatable {
     scannedPartnerName: scannedPartnerName ?? this.scannedPartnerName,
     scannedPartnerDobIso: scannedPartnerDobIso ?? this.scannedPartnerDobIso,
     scannedPartnerId: scannedPartnerId ?? this.scannedPartnerId,
+    linkId: linkId ?? this.linkId,
   );
 
   @override
@@ -141,5 +150,6 @@ class PartnershipState extends Equatable {
     scannedPartnerName,
     scannedPartnerDobIso,
     scannedPartnerId,
+    linkId,
   ];
 }

@@ -2,7 +2,10 @@
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
+import 'package:saferyes/data/services/dispatch/dispatch_service.dart';
+import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart';
 import 'package:saferyes/features/safety/cubit/safety_copy.dart';
 
 part 'safety_state.dart';
@@ -16,16 +19,30 @@ part 'safety_state.dart';
 /// toggles — are hydrated on construction and persisted on change. The
 /// transient SOS stage, emergency style/stress and drill step are never
 /// stored. With no store the cubit runs purely in-memory.
+///
+/// The SOS actions route through an injected [DispatchService] (the emergency
+/// dispatch / Neighbor 911 seam — spec 06 §2) and append verifiable entries to
+/// an optional [AuditLedger]. Both are optional: [dispatch] defaults to a local
+/// [StubDispatchService] so existing construction (and `app.dart`) compiles
+/// unchanged, and [ledger] is `null` until a composition root injects one — the
+/// same optional-ledger pattern as `SessionRecordingService`.
 class SafetyCubit extends Cubit<SafetyState> {
-  SafetyCubit({final SettingsStore? store})
-    : _store = store,
-      super(const SafetyState()) {
+  SafetyCubit({
+    final SettingsStore? store,
+    final DispatchService? dispatch,
+    final AuditLedger? ledger,
+  }) : _store = store,
+       _dispatch = dispatch ?? StubDispatchService(),
+       _ledger = ledger,
+       super(const SafetyState()) {
     if (store != null) {
       _hydrate(store);
     }
   }
 
   final SettingsStore? _store;
+  final DispatchService _dispatch;
+  final AuditLedger? _ledger;
 
   static const String _keyVpnOn = 'safety.vpnOn';
   static const String _keyTrustedSet = 'safety.trustedContactSet';
@@ -81,16 +98,75 @@ class SafetyCubit extends Cubit<SafetyState> {
 
   void openSos() => emit(state.copyWith(sos: 1));
   void closeSos() => emit(state.copyWith(sos: 0));
-  void sosQuiet() => emit(state.copyWith(sos: 2));
-  void sosSend() => emit(state.copyWith(sos: 3));
+
+  /// Silent "Alert Neighbor 911 quietly" (spec 06 §2.1) → alerted (stage 2).
+  /// Emits immediately, then dispatches the quiet raise.
+  Future<void> sosQuiet({final DispatchLocation? location}) async {
+    emit(state.copyWith(sos: 2));
+    await _raiseAlert(quiet: true, location: location);
+  }
+
+  /// Overt "Call 911" (spec 06 §2.1) → alerted (stage 2). Its own handler —
+  /// the prototype (and the pre-fix screen) reused the quiet path, which lost
+  /// the quiet/overt distinction the dispatch provider needs.
+  Future<void> sosCall911({final DispatchLocation? location}) async {
+    emit(state.copyWith(sos: 2));
+    await _raiseAlert(quiet: false, location: location);
+  }
+
+  /// Deliver the user-sent text-to-911 (spec 06 §2.2) → tips (stage 3).
+  Future<void> sosSend({final DispatchLocation? location}) async {
+    emit(state.copyWith(sos: 3));
+    final DispatchResult res = await _dispatch.sendText911(location);
+    await _ledger?.record(AuditEventType.sosRaised, {
+      'step': 'text911Sent',
+      'dispatched': res.ok,
+    });
+  }
+
   void sosAlertedBack() => emit(state.copyWith(sos: 2));
+
+  /// Raise the alarm through the dispatch seam, fan out a trusted-contact
+  /// critical alert when configured (linked + alarm toggle on — spec 07 §4.22),
+  /// and append the verifiable SOS-raise ledger entry.
+  Future<void> _raiseAlert({
+    required final bool quiet,
+    final DispatchLocation? location,
+  }) async {
+    final DispatchResult res = await _dispatch.raiseAlert(
+      quiet: quiet,
+      location: location,
+    );
+    final bool trustedContactNotified = state.trustedContactSosShow;
+    if (trustedContactNotified) {
+      await _dispatch.notifyTrustedContact(event: 'alarm', location: location);
+    }
+    await _ledger?.record(AuditEventType.sosRaised, {
+      'quiet': quiet,
+      'dispatched': res.ok,
+      'trustedContactNotified': trustedContactNotified,
+    });
+  }
 
   /// Ask whether to stand down → stage 4.
   void standAsk() => emit(state.copyWith(sos: 4));
 
   /// Confirm stand-down → stage 5. (Reached only via the biometric gate's
-  /// stand-down action in the real app — spec 07 §4.24.)
-  void standConfirm() => emit(state.copyWith(sos: 5));
+  /// stand-down action in the real app — spec 07 §4.24.) Emits immediately,
+  /// then tells dispatch it was a false alarm, sends the trusted contact an
+  /// all-clear when configured, and appends the stand-down ledger entry.
+  Future<void> standConfirm() async {
+    emit(state.copyWith(sos: 5));
+    final DispatchResult res = await _dispatch.standDown();
+    final bool trustedContactAllClear = state.trustedContactSosShow;
+    if (trustedContactAllClear) {
+      await _dispatch.allClearTrustedContact();
+    }
+    await _ledger?.record(AuditEventType.sosStoodDown, {
+      'dispatched': res.ok,
+      'trustedContactAllClear': trustedContactAllClear,
+    });
+  }
 
   /// Keep the alarm → stage 2.
   void standKeep() => emit(state.copyWith(sos: 2));

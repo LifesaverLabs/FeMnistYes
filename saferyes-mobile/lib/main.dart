@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:saferyes/app.dart';
 import 'package:saferyes/data/db/connection.dart';
+import 'package:saferyes/data/recordings/recording_clip_key.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart';
@@ -28,12 +29,25 @@ Future<void> main() async {
     // No Firebase config — keep the local fallback.
   }
 
-  // Real QR pairing crypto backed by the platform keychain/keystore.
+  // Real QR pairing crypto backed by the platform keychain/keystore. The
+  // ECDH/agreement service is hoisted to a local (not just nested inside
+  // `QrPairingService`) so the couple-sync recording link can reuse the very
+  // same device identity/keys the pairing was established with.
   const SecureStore secureStore = FlutterSecureStore();
+  final EcdhKeyService ecdhKeys = EcdhKeyService(store: secureStore);
   final QrPairingService qrPairingService = QrPairingService(
-    keys: EcdhKeyService(store: secureStore),
+    keys: ecdhKeys,
     store: secureStore,
   );
+
+  // The stable per-install pairing device id (secure-storage backed, minted on
+  // first run). Feeds the SYMMETRIC linkId so both phones agree on one id, and
+  // the couple-sync BLE role assignment.
+  final String deviceId = await qrPairingService.deviceId();
+
+  // This phone's at-rest clip key for the conflict recordings it seals
+  // (generated + persisted in the keychain on first run).
+  final List<int> clipKey = await loadOrCreateRecordingClipKey(secureStore);
 
   // On-device SQLCipher-encrypted settings store. If it can't be opened, run
   // without persistence rather than block launch.
@@ -53,6 +67,13 @@ Future<void> main() async {
       biometricAuthenticator: LocalAuthAuthenticator(),
       qrPairingService: qrPairingService,
       settingsStore: settingsStore,
+      // Device seams for the conflict-recording + couple-BLE-sync subsystem.
+      // These stay null in widget tests (which build SaferYesApp directly), so
+      // the coordinator is never stood up there.
+      secureStore: secureStore,
+      ecdhKeys: ecdhKeys,
+      myDeviceId: deviceId,
+      clipKey: clipKey,
     ),
   );
 }

@@ -1,14 +1,23 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:saferyes/core/theme/sy_theme.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/ledger/audit_ledger.dart';
+import 'package:saferyes/data/ledger/settings_ledger_store.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/auth/firebase_auth_service.dart' show FirebaseAuthService;
 import 'package:saferyes/data/services/listening_service.dart';
+import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
+import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
+import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
@@ -40,8 +49,11 @@ import 'package:saferyes/features/places/screens/places_screen.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/screens/profile_screen.dart';
 import 'package:saferyes/features/profile/screens/profile_sections.dart';
+import 'package:saferyes/features/recordings/capture/mic_pcm_source.dart';
 import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
 import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
+import 'package:saferyes/features/recordings/couple_link_coordinator.dart';
+import 'package:saferyes/features/recordings/sync/drift_recording_store.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/cubit/training_cubit.dart';
 import 'package:saferyes/features/safety/screens/safety_screen.dart';
@@ -60,6 +72,7 @@ import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/screens/sti_disclosure_screen.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
+import 'package:uuid/uuid.dart';
 
 /// Root widget of the Safer Yes app: the shared [Clock] provider, the cubit
 /// composition root, the themed [MaterialApp], and the [RootShell] hosting the
@@ -78,6 +91,10 @@ class SaferYesApp extends StatelessWidget {
     this.biometricAuthenticator,
     this.qrPairingService,
     this.settingsStore,
+    this.secureStore,
+    this.ecdhKeys,
+    this.myDeviceId,
+    this.clipKey,
   });
 
   final Clock clock;
@@ -106,10 +123,34 @@ class SaferYesApp extends StatelessWidget {
   /// backed by the encrypted database so settings survive restarts.
   final SettingsStore? settingsStore;
 
+  /// Platform keychain/keystore for the couple-sync recording link (the
+  /// persisted per-partner session key). Null in demo/tests → no live link.
+  final SecureStore? secureStore;
+
+  /// The device's long-lived ECDH/Ed25519 identity, reused to sign couple-sync
+  /// envelopes on the recording link. Null in demo/tests.
+  final EcdhKeyService? ecdhKeys;
+
+  /// This install's stable pairing device id. Feeds the symmetric linkId and
+  /// the BLE role assignment. Null in demo/tests.
+  final String? myDeviceId;
+
+  /// This phone's 32-byte at-rest clip key for the recordings it seals. Null in
+  /// demo/tests.
+  final List<int>? clipKey;
+
   @override
   Widget build(final BuildContext context) {
     // Local so the null check promotes inside the closures below.
     final SettingsStore? store = settingsStore;
+    // One durable, device-signed audit ledger for the whole app (SOS events,
+    // sealed clips). Backed by the encrypted settings store; null (unrecorded)
+    // in demo/tests with no store. The Secure-Enclave signer is a documented
+    // device gap (see MANDATORY_INTEGRATION_SETUP.md) — records are hash-chained
+    // and durable now, device-key-signed once that signer lands.
+    final AuditLedger? ledger = store == null
+        ? null
+        : AuditLedger(store: SettingsBackedLedgerStore(store), clock: clock);
     return Provider<Clock>.value(
       value: clock,
       child: Provider<AuthService>.value(
@@ -129,6 +170,13 @@ class SaferYesApp extends StatelessWidget {
               store: settingsStore,
               myAge: () => ctx.read<IdentityCubit>().myAge,
               myStateCode: () => ctx.read<IdentityCubit>().myStateCode,
+              // Symmetric linkId across both phones (composition root only).
+              myDeviceId: myDeviceId,
+              // Capture the partner's durable recording consent live on pairing
+              // (no store in demo/tests → null → no-op).
+              recordingAuthorization: store == null
+                  ? null
+                  : RecordingAuthorization(RecordingConsentRepository(store)),
             ),
           ),
           BlocProvider(
@@ -177,7 +225,12 @@ class SaferYesApp extends StatelessWidget {
           BlocProvider(create: (_) => MorningAfterCubit()),
           BlocProvider(create: (_) => StiCubit(store: settingsStore)),
           BlocProvider(create: (_) => BondCubit(store: settingsStore)),
-          BlocProvider(create: (_) => SafetyCubit(store: settingsStore)),
+          BlocProvider(
+            // Real SOS events append to the durable ledger. The `dispatch:`
+            // seam stays the default local stub — the real Neighbor 911 vendor
+            // integration is out of scope here (MANDATORY_INTEGRATION_SETUP.md).
+            create: (_) => SafetyCubit(store: settingsStore, ledger: ledger),
+          ),
           BlocProvider(
             create: (final ctx) => TrainingCubit(
               onDrillComplete: () => ctx.read<BondCubit>().markDrillComplete(),
@@ -204,13 +257,165 @@ class SaferYesApp extends StatelessWidget {
               const BiometricGateOverlay(),
             ],
           ),
-          home: const RootShellHost(),
+          home: CoupleLinkHost(
+            store: store,
+            secureStore: secureStore,
+            keys: ecdhKeys,
+            deviceId: myDeviceId,
+            clipKey: clipKey,
+            ledger: ledger,
+            clock: clock,
+            child: const RootShellHost(),
+          ),
           ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Composition-root host that activates the conflict-recording + couple-BLE-
+/// sync subsystem for the life of the app shell.
+///
+/// It stands up exactly one [CoupleLinkCoordinator] — wired to the live cubits
+/// and the real device seams (BLE transport, microphone buffer, persisted
+/// session key, at-rest clip key, audit ledger) — and starts it, so the couple
+/// link follows the pairing lifecycle. The coordinator is built ONLY when the
+/// full device dependency set is present ([store], [secureStore], [deviceId],
+/// [clipKey]); in demo/tests (any of them null) this is a transparent
+/// pass-through with no live recording, so widget tests that build [SaferYesApp]
+/// with `settingsStore: null` are unaffected.
+///
+/// Recording stays fail-closed: the coordinator only decides *when a link
+/// exists*; every capture still runs through [RecordingAuthorization]. And when
+/// the per-partner crypto needed for a live link isn't reachable (see the
+/// device gap in MANUAL_TESTING_REQUIRED.md), the transport/session-key seams
+/// throw rather than fabricate a key — no key ⇒ no transport ⇒ no recording.
+class CoupleLinkHost extends StatefulWidget {
+  const CoupleLinkHost({
+    super.key,
+    required this.child,
+    required this.clock,
+    this.store,
+    this.secureStore,
+    this.keys,
+    this.deviceId,
+    this.clipKey,
+    this.ledger,
+  });
+
+  final Widget child;
+  final Clock clock;
+  final SettingsStore? store;
+  final SecureStore? secureStore;
+  final EcdhKeyService? keys;
+  final String? deviceId;
+  final List<int>? clipKey;
+  final AuditLedger? ledger;
+
+  @override
+  State<CoupleLinkHost> createState() => _CoupleLinkHostState();
+}
+
+class _CoupleLinkHostState extends State<CoupleLinkHost> {
+  CoupleLinkCoordinator? _coordinator;
+
+  @override
+  void initState() {
+    super.initState();
+    final SettingsStore? store = widget.store;
+    final SecureStore? secureStore = widget.secureStore;
+    final String? deviceId = widget.deviceId;
+    final List<int>? clipKey = widget.clipKey;
+    // No persistence or no device crypto ⇒ no live recording (demo/tests).
+    if (store == null ||
+        secureStore == null ||
+        deviceId == null ||
+        clipKey == null) {
+      return;
+    }
+
+    final PartnershipCubit partnership = context.read<PartnershipCubit>();
+    final CoupleLinkCoordinator coordinator = CoupleLinkCoordinator(
+      partnership: partnership,
+      groundRules: context.read<GroundRulesCubit>(),
+      bond: context.read<BondCubit>(),
+      session: context.read<SessionCubit>(),
+      recordingStore: DriftRecordingStore(store.db),
+      authorization: RecordingAuthorization(RecordingConsentRepository(store)),
+      buildBuffer: buildMicRollingBuffer,
+      clipKey: clipKey,
+      linkId: () => partnership.state.linkId ?? '',
+      deviceId: deviceId,
+      newId: () => const Uuid().v4(),
+      clock: widget.clock,
+      ledger: widget.ledger,
+      keys: widget.keys,
+      // The partner's Ed25519 signing key is not persisted across restarts yet
+      // (see the device gap doc) → inbound author-verification is off; the
+      // AES-GCM session-key sealing remains the security boundary.
+      partnerSigningKeyBase64: null,
+      openTransport: () => _openTransport(partnership, deviceId),
+      sessionKey: () => _sessionKey(partnership, secureStore),
+    )..start();
+    _coordinator = coordinator;
+  }
+
+  /// Opens the live BLE transport for the current partner. Fail-closed: if the
+  /// partner's device id isn't reachable (not persisted across restarts yet —
+  /// see MANUAL_TESTING_REQUIRED.md), this throws instead of touching the radio,
+  /// so no link (and no recording) can come up.
+  Future<DisposableSyncTransport> _openTransport(
+    final PartnershipCubit partnership,
+    final String ownDeviceId,
+  ) {
+    final String? partnerId = partnership.state.scannedPartnerId;
+    if (partnerId == null || partnerId.isEmpty) {
+      throw StateError(
+        'No partner device id available — couple-sync link stays closed '
+        '(partner identity is not yet persisted across restarts).',
+      );
+    }
+    return openBleTransport(
+      role: pairingRoleFor(
+        ownDeviceId: ownDeviceId,
+        partnerDeviceId: partnerId,
+      ),
+    );
+  }
+
+  /// Loads the AES-256-GCM couple-sync session key persisted by
+  /// `QrPairingService.derivePairing` at pairing time. Fail-closed: no partner
+  /// id or no stored key ⇒ throws ⇒ no link, no recording (never a fabricated
+  /// key).
+  Future<List<int>> _sessionKey(
+    final PartnershipCubit partnership,
+    final SecureStore secureStore,
+  ) async {
+    final String? partnerId = partnership.state.scannedPartnerId;
+    if (partnerId == null || partnerId.isEmpty) {
+      throw StateError('No partner device id — cannot load couple-sync key.');
+    }
+    final String ref = '${QrPairingService.sharedSecretRefPrefix}$partnerId';
+    final String? stored = await secureStore.read(ref);
+    if (stored == null || stored.isEmpty) {
+      throw StateError('No persisted session key for partner $partnerId.');
+    }
+    return base64Url.decode(stored);
+  }
+
+  @override
+  void dispose() {
+    // Tears down the coordinator and the live link. StatefulWidget.dispose is
+    // synchronous, so this fire-and-forgets the async teardown.
+    unawaited(_coordinator?.dispose());
+    _coordinator = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(final BuildContext context) => widget.child;
 }
 
 /// Hosts the [RootShell] with a screen per [SyTab]. The SOS flow and the

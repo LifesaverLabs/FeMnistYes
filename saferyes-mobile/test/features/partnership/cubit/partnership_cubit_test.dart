@@ -1,14 +1,20 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/db/app_database.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_state.dart';
 import 'package:saferyes/features/partnership/screens/match_card_labels.dart';
 import 'package:saferyes/features/partnership/screens/plan_card_labels.dart';
+import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
+import 'package:saferyes/features/recordings/consent/recording_consent_gate.dart';
+import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
 
 void main() {
@@ -405,6 +411,159 @@ void main() {
       expect(planTitle(c), 'No active plan');
       expect(planRole(c), 'Start a plan to use Safer Yes');
       expect(c.planPriceLine, r'$18 / year, or $3 / month');
+    });
+  });
+
+  group('pairing captures partner recording consent + a stable linkId', () {
+    late AppDatabase db;
+    late SettingsStore store;
+    late RecordingConsentRepository repo;
+    late RecordingAuthorization auth;
+
+    setUp(() {
+      db = AppDatabase(NativeDatabase.memory());
+      store = SettingsStore(db);
+      repo = RecordingConsentRepository(store);
+      auth = RecordingAuthorization(repo);
+    });
+    tearDown(() async => db.close());
+
+    PartnershipCubit build({final Scenario scenario = Scenario.subscriber}) =>
+        PartnershipCubit(
+          scenario: scenario,
+          clock: FixedClock(now),
+          store: store,
+          recordingAuthorization: auth,
+        );
+
+    Future<void> pump([final int turns = 10]) async {
+      for (var i = 0; i < turns; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    test('receiveScannedPairing sets a partner-derived stable linkId and '
+        'records the partner consent against it', () async {
+      final PartnershipCubit c = build()
+        ..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'partner-device-1',
+        );
+      expect(c.state.linkId, 'link_partner-device-1');
+      await pump();
+
+      final RecordingConsent? partner = await repo.partnerConsent(
+        'link_partner-device-1',
+      );
+      expect(partner, isNotNull);
+      expect(partner!.accepted, isTrue);
+      expect(partner.termsVersion, kRecordingTermsVersion);
+    });
+
+    test('the linkId is stable across confirmMatch (reuses the scanned one)',
+        () async {
+      final PartnershipCubit c = build(scenario: Scenario.newUser)
+        ..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'partner-device-1',
+        );
+      final String? established = c.state.linkId;
+      expect(established, 'link_partner-device-1');
+
+      c.confirmMatch(obResume: true);
+      expect(c.state.paired, isTrue);
+      expect(c.state.linkId, established, reason: 'linkId is stable');
+      await pump();
+      expect(
+        (await repo.partnerConsent(established!))?.accepted,
+        isTrue,
+      );
+    });
+
+    test('confirmMatch on the demo path (no scan) still mints + persists a '
+        'stable linkId and captures consent', () async {
+      final PartnershipCubit c = build();
+      expect(c.state.linkId, isNull);
+      c.confirmMatch(obResume: false);
+      final String? linkId = c.state.linkId;
+      expect(linkId, isNotNull);
+      expect(linkId, startsWith('link_'));
+      // Persisted, so a coordinator can read the same stable id later.
+      expect(await store.getString('partnership.linkId'), linkId);
+      await pump();
+      expect((await repo.partnerConsent(linkId!))?.accepted, isTrue);
+    });
+
+    test('an illegal pairing is a blocked no-op (never pairs)', () async {
+      // Adult in CA scanning a ~16-year-old partner → illegal.
+      final PartnershipCubit illegal = PartnershipCubit(
+        scenario: Scenario.newUser,
+        clock: FixedClock(now),
+        store: store,
+        recordingAuthorization: auth,
+        myAge: () => 26.5,
+        myStateCode: () => 'CA',
+      )..receiveScannedPairing(
+          name: 'Kid',
+          dateOfBirthIso: '2010-01-01',
+          partnerId: 'kid-device',
+        );
+      final MatchConfirmOutcome out = illegal.confirmMatch(obResume: true);
+      expect(out, MatchConfirmOutcome.blockedIllegal);
+      expect(illegal.state.paired, isFalse);
+      // Let the scan-time consent write settle before the db closes.
+      await pump();
+    });
+
+    test('no injected RecordingAuthorization → still sets linkId, no throw',
+        () async {
+      final PartnershipCubit c = PartnershipCubit(
+        clock: FixedClock(now),
+      )..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'p1',
+        );
+      expect(c.state.linkId, 'link_p1');
+    });
+
+    test('with myDeviceId, the linkId is SYMMETRIC (sorted device-id pair) so '
+        'both phones agree on one id', () {
+      // This phone sees itself as "bbb" and the partner as "aaa".
+      final PartnershipCubit mine = PartnershipCubit(
+        clock: FixedClock(now),
+        myDeviceId: 'bbb',
+      )..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'aaa',
+        );
+      // The partner phone: its own id is "aaa", it scans "bbb".
+      final PartnershipCubit theirs = PartnershipCubit(
+        clock: FixedClock(now),
+        myDeviceId: 'aaa',
+      )..receiveScannedPairing(
+          name: 'Me',
+          dateOfBirthIso: '1994-01-01',
+          partnerId: 'bbb',
+        );
+      expect(mine.state.linkId, 'link_aaa_bbb');
+      expect(theirs.state.linkId, 'link_aaa_bbb');
+      expect(mine.state.linkId, theirs.state.linkId,
+          reason: 'both ends derive the identical scoping linkId');
+    });
+
+    test('without myDeviceId, linkId keeps the legacy partner-only form', () {
+      final PartnershipCubit c = PartnershipCubit(
+        clock: FixedClock(now),
+      )..receiveScannedPairing(
+          name: 'Robin',
+          dateOfBirthIso: '1995-05-20',
+          partnerId: 'aaa',
+        );
+      expect(c.state.linkId, 'link_aaa');
     });
   });
 

@@ -9,6 +9,12 @@ class SettingsStore {
 
   final AppDatabase _db;
 
+  /// The underlying on-device database. Exposed so other on-device stores that
+  /// share the same encrypted [AppDatabase] (e.g. `DriftRecordingStore`) can be
+  /// built from the single store the composition root already opened, without
+  /// re-opening or re-wiring the connection.
+  AppDatabase get db => _db;
+
   Future<bool> getBool(final String key, {final bool fallback = false}) async {
     final String? value = await _db.getValue(key);
     return value == null ? fallback : value == 'true';

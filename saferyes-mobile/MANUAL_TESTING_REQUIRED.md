@@ -86,6 +86,15 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
       seals.
 - [ ] Confirm the sealed clip blob is **ciphertext** at rest and that the partner
       receives a verified copy when the link is next connected.
+- [ ] **Composition-root activation:** the `CoupleLinkCoordinator` is stood up by
+      `CoupleLinkHost` and follows the pairing lifecycle — pairing in-session
+      brings the couple link (and recording pipeline) up; unlinking tears it down.
+- [ ] **Known device gap (fail-closed):** partner identity is not yet persisted
+      across restarts (see MANDATORY_INTEGRATION_SETUP §5d.2). Verify that a
+      returning *paired* user relaunching the app does **not crash** — the link
+      simply stays closed (a logged "couple-sync link stays closed" skip) until
+      the couple re-pairs in that session. Confirm recording never runs without a
+      real session key (no fabricated crypto).
 
 ## 9. Encrypted persistence (SQLCipher, real device)
 - [ ] Change persisted settings — a Profile preference (language / drill nudge),
