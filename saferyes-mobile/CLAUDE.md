@@ -58,9 +58,15 @@ mise run android  # run on Android
   No mutual consent ⇒ no recording, not even the ephemeral pre-roll buffer. A
   deleted app silently "revokes" consent with no detectable signal, so the T&C
   oblige each partner to periodically re-confirm (app reminder via
-  `RecordingConsent.isReaffirmationDue`, never a gate block). Clips are equally
-  owned (seal locally now, mirror to the partner when next connected, two-party
-  delete, per-phone ledger). Design + threat model:
+  `RecordingConsent.isReaffirmationDue`, never a gate block). Recording is ON by
+  default for every link; a couple may disable it for their link ONLY by mutual,
+  independently-confirmed agreement (`RecordingLinkAgreement.resolve` — both must
+  freely agree; neither alone), and the app should ENCOURAGE keeping it on (never
+  dark-pattern toward off). Clips are equally owned (seal locally now, mirror to
+  the partner when next connected, per-phone ledger); each partner may delete
+  their OWN copy at will — a single clip, or via deleting the journal entry, or
+  wiping the whole relationship history for that link (`deleteAllForLink`) — but
+  neither can delete the other's copy. Design + threat model:
   `docs/sealed_recording_sync.md`; enforced by `RecordingConsentGate`. Not yet
   wired to real capture — do not enable capture without product/legal sign-off
   on the remaining items in that doc's §9.

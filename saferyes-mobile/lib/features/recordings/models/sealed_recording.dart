@@ -28,6 +28,7 @@ enum ReplicationState {
 class SealedRecording extends Equatable {
   const SealedRecording({
     required this.id,
+    required this.linkId,
     required this.sessionId,
     required this.trigger,
     required this.createdAt,
@@ -43,6 +44,7 @@ class SealedRecording extends Equatable {
   factory SealedRecording.fromJson(final Map<String, Object?> json) =>
       SealedRecording(
         id: json['id']! as String,
+        linkId: json['linkId']! as String,
         sessionId: json['sessionId']! as String,
         trigger: RecordingTrigger.values.byName(json['trigger']! as String),
         createdAt: DateTime.parse(json['createdAt']! as String),
@@ -59,6 +61,10 @@ class SealedRecording extends Equatable {
 
   /// UUID minted on the sealing device.
   final String id;
+
+  /// The partnered link (pairing) this recording belongs to — the scope for
+  /// "delete the entire relationship history of this link" (§7).
+  final String linkId;
 
   /// The session this recording belongs to.
   final String sessionId;
@@ -99,6 +105,7 @@ class SealedRecording extends Equatable {
   /// view and the signature itself). Kept stable — verification depends on it.
   Map<String, Object?> signedFields() => {
     'id': id,
+    'linkId': linkId,
     'sessionId': sessionId,
     'trigger': trigger.name,
     'createdAt': createdAt.toIso8601String(),
@@ -120,6 +127,7 @@ class SealedRecording extends Equatable {
     final ReplicationState? replication,
   }) => SealedRecording(
     id: id,
+    linkId: linkId,
     sessionId: sessionId,
     trigger: trigger,
     createdAt: createdAt,
@@ -135,6 +143,7 @@ class SealedRecording extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    linkId,
     sessionId,
     trigger,
     createdAt,

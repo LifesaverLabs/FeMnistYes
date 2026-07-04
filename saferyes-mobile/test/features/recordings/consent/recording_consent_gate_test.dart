@@ -38,6 +38,41 @@ void main() {
     );
   });
 
+  group('joint opt-out (default on; both must freely agree to disable)', () {
+    test('default agreement is enabled — recording on', () {
+      expect(const RecordingLinkAgreement.enabled().recordingEnabled, isTrue);
+      // Gate omitting the agreement uses the enabled default.
+      expect(
+        gate
+            .evaluate(localConsent: granted(), partnerConsent: granted())
+            .allowed,
+        isTrue,
+      );
+    });
+
+    test('a mutually-disabled link blocks recording, over any consent', () {
+      final e = gate.evaluate(
+        localConsent: granted(),
+        partnerConsent: granted(),
+        agreement: const RecordingLinkAgreement.disabled(),
+      );
+      expect(e.allowed, isFalse);
+      expect(e.blockedBy, RecordingBlockReason.jointlyDisabled);
+    });
+
+    test('opt-out resolves to disabled ONLY when both agree', () {
+      RecordingLinkAgreement r(final bool a, final bool b) =>
+          RecordingLinkAgreement.resolve(
+            localAgreesToDisable: a,
+            partnerAgreesToDisable: b,
+          );
+      expect(r(true, true).recordingEnabled, isFalse); // both → disabled
+      expect(r(true, false).recordingEnabled, isTrue); // one alone → stays on
+      expect(r(false, true).recordingEnabled, isTrue); // one alone → stays on
+      expect(r(false, false).recordingEnabled, isTrue); // default on
+    });
+  });
+
   group('reaffirmation reminder (T&C periodic re-confirm obligation)', () {
     final now = DateTime(2026, 7, 3);
     const interval = Duration(days: 30);

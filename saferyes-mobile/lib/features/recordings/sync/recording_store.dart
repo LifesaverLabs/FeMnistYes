@@ -25,10 +25,17 @@ abstract interface class RecordingStore {
   /// The encrypted audio bytes for [cipherRef], or null when absent.
   Future<Uint8List?> getBlob(final String cipherRef);
 
-  /// Destroys both the metadata and the blob (two-party delete / expiry). The
-  /// ledger entries recording that this clip existed and was deleted are kept
-  /// elsewhere and are not this store's concern.
+  /// Destroys this device's copy — metadata and blob — of one clip. Always a
+  /// LOCAL operation: it never touches the partner's copy. Used for a single
+  /// clip delete and as the primitive the journal-entry cascade composes (§7).
+  /// The ledger entries recording that this clip existed and was deleted are
+  /// kept elsewhere and are not this store's concern.
   Future<void> delete({required final String id, required final String cipherRef});
+
+  /// Destroys this device's copies of EVERY clip belonging to [linkId] —
+  /// "delete the entire relationship history of this partnered link from my
+  /// phone" (§7). Local only; the partner's copies are untouched.
+  Future<void> deleteAllForLink(final String linkId);
 }
 
 /// In-memory [RecordingStore] for tests and the design stub. Holds ciphertext
@@ -63,5 +70,15 @@ class InMemoryRecordingStore implements RecordingStore {
   }) async {
     _metadata.remove(id);
     _blobs.remove(cipherRef);
+  }
+
+  @override
+  Future<void> deleteAllForLink(final String linkId) async {
+    final doomed =
+        _metadata.values.where((final r) => r.linkId == linkId).toList();
+    for (final r in doomed) {
+      _metadata.remove(r.id);
+      _blobs.remove(r.cipherRef);
+    }
   }
 }

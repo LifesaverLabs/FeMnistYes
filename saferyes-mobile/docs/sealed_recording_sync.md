@@ -5,21 +5,25 @@ wired yet. This document + the stubs under `lib/features/recordings/` are for
 review before building. Decisions recorded here: **capture is sealed only around
 a yellow/red safeword** (a short rolling buffer, not the whole session), and the
 guiding principle is **equal, mutual ownership** — a sealed recording belongs to
-*both* partners identically, and neither can unilaterally withhold, alter, or
-silently destroy it.
+*both* partners identically. Neither can withhold, alter, or destroy **the
+other's** copy; but each partner independently controls **their own** copy and
+may always delete it — including by deleting the journal entry it belongs to or
+wiping the whole relationship history from their phone (§7). Equal ownership is
+about no one controlling *your* copy, never about being forced to keep evidence.
 
-> **Hard invariant (fail-closed).** Conflict recording is **off by default**.
-> Nothing in the pipeline — not the sealing ceremony, not even the ephemeral
-> ~10s pre-roll buffer — may run unless **every partner has accepted the
-> conflict-recording terms** in the ordinary course of registration. That
-> consent is **durable** (captured once, stored; the partner's exchanged and
-> signed when the pairing was established), so authorization does **not** depend
-> on the partner's device being present or connected when recording is needed.
-> A conflict is exactly when the other party's app may be closed or out of
-> range; requiring their live presence would let them disable recording just by
-> leaving. Enforced by the single `RecordingConsentGate` predicate (§3.0).
-> Presence/connectivity affects only *when a sealed clip replicates* to the
-> partner (§5) — never whether it can be captured.
+> **Hard invariant.** By policy, conflict recording is **on** for every link —
+> all users agree to it at registration. By engineering, the pipeline is
+> **fail-closed**: nothing — not the sealing ceremony, not even the ephemeral
+> ~10s pre-roll buffer — runs unless the single `RecordingConsentGate` predicate
+> (§3.0) returns *allowed*, which needs **every partner's recording consent** on
+> file. That consent is **durable** (captured once, stored; the partner's
+> exchanged and signed when the pairing was established), so authorization does
+> **not** depend on the partner's device being present or connected — requiring
+> their live presence would let them disable recording just by leaving.
+> A couple may **jointly** disable recording for their own link, but only when
+> **both freely agree** (§3.0); neither can do it alone, and the app should
+> encourage keeping it on. Presence/connectivity affects only *when a sealed
+> clip replicates* to the partner (§5) — never whether it can be captured.
 
 ## 1. Why this exists
 
@@ -56,7 +60,7 @@ working as designed).
 | # | Threat (by the adversary partner) | Mitigation |
 |---|-----------------------------------|------------|
 | T1 | **Withholding** — keep the only copy, refuse to share | Replication is automatic and **resumes on every reconnect**, so a clip mirrors to the partner as soon as the link is next up; the sealing device's ledger proves the clip's existence meanwhile. (Residual: a party who captures then stays permanently offline/unpaired keeps a sole copy — accepted trade-off for not gating capture on presence; see §3.0.) |
-| T2 | **Unilateral delete** — erase it from both | Delete is **two-party**: a delete request must be confirmed on the *other* device before either copy is destroyed (already modeled in `ClipCubit`). |
+| T2 | **Erasing the OTHER party's copy** — reach across and destroy their evidence | Impossible by construction: there is no cross-phone forced delete; each copy lives only on its own device. Destroying the shared clip from *both* phones takes a coordinated two-party delete (both agree). Deleting your *own* copy is always your right (§7) and never touches the partner's. |
 | T3 | **Silent vanish** — make it look like it never existed | Each phone keeps an **independent** `AuditLedger` entry (`clipSealed`) hash-chained + device-signed; a clip that was ever sealed leaves a permanent, tamper-evident mark even after a legitimate two-party delete (`clipDeleted`), so "gone" is provable and distinguishable from "never existed". |
 | T4 | **Tamper** — edit the audio, then re-share | The clip's SHA-256 is fixed at seal time and written into the ledger + the replication manifest, signed with the sealing device's Ed25519 key; the receiving phone recomputes the hash and rejects a mismatch. |
 | T5 | **Covert replay** — listen repeatedly without the other knowing | Every open runs under the access covenant, is counted, ledgered (`clipAccessed`), and **notified to the partner** (existing design). |
@@ -129,6 +133,28 @@ prompt is due (using `lastReaffirmedAt`, falling back to `acceptedAt`). Stalenes
 **never** blocks the gate — that would smuggle a presence-style dependency back
 in — it simply nudges the user to meet their obligation. The re-confirmation
 cadence and the exact clause wording are §9 items for legal.
+
+#### Joint opt-out (both must freely agree — and we encourage keeping it on)
+
+The standing term for every link is that recording is **on** — all users agree
+to it at registration. A couple may nonetheless **modify their own agreement**
+and disable yellow/red recording for their particular link — but only by a
+**mutual, mutually-confirmed** decision: *both* partners must independently and
+freely agree to drop it. One partner wanting it off is never enough; they can
+only drop it if they can get the other to freely agree
+(`RecordingLinkAgreement.resolve` returns *disabled* only when both agree, and
+the gate then blocks with `jointlyDisabled`). Re-enabling likewise takes both.
+
+- **Free & independent confirmation.** Each partner confirms on their **own**
+  device (the two-party ceremony over the link, like the coordinated delete),
+  so the choice can't be made by one person tapping through both phones. This is
+  a genuine mutual agreement, not a setting one party flips.
+- **Encourage keeping it on — never nudge it off.** Recording is a safety
+  feature; the opt-out flow must *discourage* disabling it (warm, honest copy in
+  the app's voice — supportive, not clinical or alarmist), make clear what
+  protection is being given up, and never dark-pattern toward "off." The
+  default, the reminders, and the messaging all lean toward keeping conflict
+  recording enabled.
 
 ### 3.1 When and what
 
@@ -228,14 +254,33 @@ the `recording_*` types) routes these envelopes into the `RecordingReplicator`.
 
 ## 7. Deletion & expiry
 
-- **Delete:** two-party. A `clipDeleteRequested` on one phone must be confirmed
-  by `partnerConfirm` on the other; only then does each device destroy its blob
-  and append `clipDeleted`. The pre-existing `clipSealed`→`clipDeleted` chain
-  stays in both ledgers, so the record *of the recording having existed and been
-  jointly deleted* is permanent and tamper-evident (T3).
-- **Expiry:** auto-delete at the retention horizon behaves like a two-party
-  delete that both devices reach independently (same ledger trail), so an
-  expired clip is provably expired, not silently dropped.
+There are two distinct things a "delete" could mean, and they are governed
+differently:
+
+- **Delete *my own* copy — always unilateral.** A user may remove their own
+  device's copy at any time. This is a fundamental data-ownership / right-to-
+  erasure property, and it happens in three ways that must all work: deleting
+  the **single clip**, deleting the **journal entry** the clip belongs to (the
+  clip goes with it), or deleting the **entire relationship history of that
+  partnered link** from the phone (every clip for that link goes). Each is a
+  local `RecordingStore.delete(...)` (the relationship-history case cascades
+  over every clip for the link) and appends `clipDeleted` to **this** device's
+  ledger. It does **not** reach or affect the partner's copy or their ledger —
+  the partner still holds an equal, independent copy. No confirmation from the
+  partner is required to delete *your own* data.
+- **Destroy the shared clip from *both* phones — two-party.** Since neither
+  device can reach the other, making a clip disappear everywhere is simply both
+  parties each deleting their own copy. The coordinated flow (`ClipCubit`'s
+  `clipDeleteRequested` → the partner's `partnerConfirm`) is the *assisted* path
+  for that mutual agreement; it never lets one party delete the other's copy,
+  and a partner who declines simply keeps theirs.
+- **Ledger:** every deletion — unilateral or coordinated — leaves the
+  `clipSealed`→`clipDeleted` chain intact in the deleting device's ledger, so
+  "this clip existed and this phone deleted its copy" stays permanent and
+  tamper-evident (T3). Deleting your copy erases the *audio*, not the *fact*.
+- **Expiry:** auto-delete at the retention horizon behaves like each device
+  independently deleting its own copy at the same time (same ledger trail), so
+  an expired clip is provably expired, not silently dropped.
 
 ## 8. Stubs landed with this doc
 
@@ -244,8 +289,9 @@ or capture — analyzer-clean, unit-tested for the model):
 
 - `consent/recording_consent_gate.dart` — `RecordingConsentGate` (the §3.0
   fail-closed authorization predicate) + `RecordingConsent` (with
-  `isReaffirmationDue` for the periodic re-confirmation reminder) + block
-  reasons. Fully unit-tested truth table.
+  `isReaffirmationDue` for the periodic re-confirmation reminder) +
+  `RecordingLinkAgreement` (default enabled; `resolve` disables only on mutual
+  agreement) + block reasons (incl. `jointlyDisabled`). Fully unit-tested.
 - `models/sealed_recording.dart` — the immutable model + `RecordingTrigger` /
   `ReplicationState` enums + `leadMs` provenance + JSON round-trip.
 - `capture/rolling_audio_buffer.dart` — `RollingAudioBuffer` interface (the ~10s
@@ -272,10 +318,14 @@ What remains:
    deleted-app-revocation mitigation), and the interval that drives
    `isReaffirmationDue` (e.g. every N days). Confirm reminder-not-block is the
    right posture.
-3. **Jurisdiction gating** — does the legality engine block or merely disclose in
+3. **Joint opt-out flow & copy** — the two-party ceremony to disable recording
+   for a link (each confirms freely on their own device), and the *encouraging*
+   copy that discourages turning it off without dark-patterning. Confirm the
+   agreement is per-link and reversible only by mutual consent.
+4. **Jurisdiction gating** — does the legality engine block or merely disclose in
    one-party vs two-party-consent states?
-3. **Retention window** — default length and whether it's user-adjustable.
-4. **Buffer length** — defaults set (~10s pre-roll ring + ~30s tail); exact
+5. **Retention window** — default length and whether it's user-adjustable.
+6. **Buffer length** — defaults set (~10s pre-roll ring + ~30s tail); exact
    seconds are tunable and worth validating against real detection latency.
-5. **Playback outside the pair** — export for a lawyer/advocate? (Out of scope
+7. **Playback outside the pair** — export for a lawyer/advocate? (Out of scope
    here; would need its own ceremony and ledger event.)

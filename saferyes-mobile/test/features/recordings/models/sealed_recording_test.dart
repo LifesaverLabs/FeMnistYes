@@ -7,6 +7,7 @@ import 'package:saferyes/features/recordings/models/sealed_recording.dart';
 void main() {
   SealedRecording sample() => SealedRecording(
     id: 'rec-1',
+    linkId: 'link-7',
     sessionId: 'sess-9',
     trigger: RecordingTrigger.red,
     createdAt: DateTime.parse('2026-07-03T21:30:00.000Z'),

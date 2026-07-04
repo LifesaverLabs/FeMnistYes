@@ -3,12 +3,18 @@
 /// The single authoritative predicate that decides whether conflict recording
 /// may run at all (see `docs/sealed_recording_sync.md`).
 ///
-/// Recording is **off by default and fail-closed**: NOTHING in the recording
-/// pipeline — not the sealing ceremony, not even the ephemeral pre-roll ring
-/// buffer — may start unless [RecordingConsentGate.evaluate] returns
+/// Recording is **fail-closed**: NOTHING in the recording pipeline — not the
+/// sealing ceremony, not even the ephemeral pre-roll ring buffer — may start
+/// unless [RecordingConsentGate.evaluate] returns
 /// [RecordingEligibility.allowed]. That requires **every partner's recording
 /// consent**, accepted in the ordinary course of registration (the terms &
 /// conditions that require consent to conflict recording).
+///
+/// The standing term for every link is that recording is **on** (all users
+/// agree to it at registration). A couple may, by mutual and freely given
+/// agreement, disable it for *their* link ([RecordingLinkAgreement]) — but
+/// neither party can do that alone, and the app should gently **encourage
+/// keeping it on** (it is a safety feature) rather than nudge people to drop it.
 ///
 /// Consent is **durable** — captured once and stored (the partner's copy
 /// exchanged and signed when the pairing was established, which required both
@@ -38,6 +44,32 @@ enum RecordingBlockReason {
 
   /// The partner's recording consent is not on file (not exchanged/accepted).
   partnerConsentMissing,
+
+  /// The couple has, by mutual freely-given agreement, disabled conflict
+  /// recording for this particular link (§3.0 opt-out).
+  jointlyDisabled,
+}
+
+/// The per-link recording term. The default in every link is **enabled** — all
+/// users agree to conflict recording at registration. A couple may, by mutual
+/// and freely given agreement, disable it for *their* link; neither party can
+/// change it alone. Re-enabling likewise takes both.
+class RecordingLinkAgreement {
+  const RecordingLinkAgreement.enabled() : recordingEnabled = true;
+  const RecordingLinkAgreement.disabled() : recordingEnabled = false;
+
+  /// Resolves a proposed change to the recording term. Recording is disabled
+  /// ONLY when **both** parties have freely agreed to drop it; every other
+  /// combination keeps the default (enabled). One partner wanting to opt out is
+  /// never enough — they must get the other to freely agree.
+  factory RecordingLinkAgreement.resolve({
+    required final bool localAgreesToDisable,
+    required final bool partnerAgreesToDisable,
+  }) => (localAgreesToDisable && partnerAgreesToDisable)
+      ? const RecordingLinkAgreement.disabled()
+      : const RecordingLinkAgreement.enabled();
+
+  final bool recordingEnabled;
 }
 
 /// A partner's acceptance of the conflict-recording terms, captured in the
@@ -102,14 +134,23 @@ class RecordingConsentGate {
   /// When set, a partner's consent must match this exact terms version.
   final String? requiredTermsVersion;
 
-  /// Returns [RecordingEligibility.allowed] only when both this user and the
+  /// Returns [RecordingEligibility.allowed] only when the link's recording term
+  /// is still enabled (not jointly opted out) AND both this user and the
   /// partner have granted recording consent. Does NOT depend on the partner
   /// being present or connected — consent is durable from registration.
+  /// [agreement] defaults to enabled (the standing term for every link).
   /// Checked in a fixed order so the surfaced reason is stable and actionable.
   RecordingEligibility evaluate({
     required final RecordingConsent? localConsent,
     required final RecordingConsent? partnerConsent,
+    final RecordingLinkAgreement agreement =
+        const RecordingLinkAgreement.enabled(),
   }) {
+    if (!agreement.recordingEnabled) {
+      return const RecordingEligibility.blocked(
+        RecordingBlockReason.jointlyDisabled,
+      );
+    }
     if (localConsent == null ||
         !localConsent.isGrantedFor(requiredTermsVersion)) {
       return const RecordingEligibility.blocked(
