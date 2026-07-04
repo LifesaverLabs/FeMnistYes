@@ -4,15 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/screens/profile_feedback_screen.dart';
 import 'package:saferyes/features/profile/screens/profile_preferences_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 Widget _host(final ProfileCubit cubit, final Widget child) => BlocProvider<
     ProfileCubit>.value(
   value: cubit,
-  child: MaterialApp(home: child),
+  child: MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: child,
+  ),
 );
 
 void main() {
@@ -25,12 +29,12 @@ void main() {
 
         // Compose view is up; confirmation not yet shown.
         expect(find.text('Send feedback'), findsOneWidget);
-        expect(find.text(kFeedbackSentTitle), findsNothing);
+        expect(find.text('Sent — thank you'), findsNothing);
 
         // Send is gated: tapping with no category/text does nothing.
         await tester.tap(find.text('Send'));
         await tester.pump();
-        expect(find.text(kFeedbackSentTitle), findsNothing);
+        expect(find.text('Sent — thank you'), findsNothing);
 
         // Pick a category and type enough text to arm Send.
         await tester.tap(find.text('Idea'));
@@ -42,8 +46,11 @@ void main() {
         await tester.pump();
 
         // Confirmation replaces the compose view.
-        expect(find.text(kFeedbackSentTitle), findsOneWidget);
-        expect(find.text(kFeedbackSentBody), findsOneWidget);
+        expect(find.text('Sent — thank you'), findsOneWidget);
+        expect(
+          find.text('Every note gets read — your ideas often ship.'),
+          findsOneWidget,
+        );
         expect(cubit.state.feedbackSent, isTrue);
       },
     );

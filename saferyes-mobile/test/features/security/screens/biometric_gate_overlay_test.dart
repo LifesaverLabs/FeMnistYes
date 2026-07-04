@@ -11,6 +11,7 @@ import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('verifying runs the armed action and closes the gate', (
@@ -31,6 +32,8 @@ void main() {
       BlocProvider.value(
         value: gate,
         child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: Stack(children: [BiometricGateOverlay()])),
         ),
       ),

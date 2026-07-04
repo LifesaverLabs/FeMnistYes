@@ -91,8 +91,6 @@ class SafetyState extends Equatable {
   bool get sosStand => sos == 4;
   bool get sosStoodDown => sos == 5;
 
-  /// VPN status line (verbatim).
-  String get vpnStatus => vpnOn ? vpnOnStatus : vpnOffStatus;
   int get vpnStatusColor => vpnOn ? 0xFFBE5747 : 0xFF55875D;
 
   // ── Drill deriveds (spec 07 §4.15) ─────────────────────────────────────

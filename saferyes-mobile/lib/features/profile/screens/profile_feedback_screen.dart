@@ -10,6 +10,7 @@ import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
 import 'package:saferyes/features/profile/screens/profile_section_scaffold.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Send feedback — category chips + text, Send gated by category & length,
 /// then a sent confirmation (spec 04 §7).
@@ -145,7 +146,9 @@ class _SentView extends StatelessWidget {
   const _SentView();
 
   @override
-  Widget build(final BuildContext context) => ProfileSectionScaffold(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return ProfileSectionScaffold(
       children: <Widget>[
         const SizedBox(height: 40),
         Center(
@@ -165,10 +168,10 @@ class _SentView extends StatelessWidget {
             ),
           ),
         ),
-        const Center(
+        Center(
           child: Text(
-            kFeedbackSentTitle,
-            style: TextStyle(
+            l10n.kFeedbackSentTitle,
+            style: const TextStyle(
               fontFamily: 'Lora',
               fontSize: 24,
               fontWeight: FontWeight.w500,
@@ -176,12 +179,12 @@ class _SentView extends StatelessWidget {
             ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
-            kFeedbackSentBody,
+            l10n.kFeedbackSentBody,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: 'Albert Sans',
               fontSize: 13.5,
               color: SyColors.muted,
@@ -202,4 +205,5 @@ class _SentView extends StatelessWidget {
         ),
       ],
     );
+  }
 }

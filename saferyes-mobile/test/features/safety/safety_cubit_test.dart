@@ -85,13 +85,13 @@ void main() {
   });
 
   group('VPN warning (spec 07 §4.23)', () {
-    test('toggle flips, clear forces off, status lines verbatim', () {
+    // The verbatim VPN status lines are asserted in safety_screen_test, where
+    // the copy is resolved via AppLocalizations from the `vpnOn` flag.
+    test('toggle flips, clear forces off', () {
       final cubit = SafetyCubit()..vpnToggle();
       expect(cubit.state.vpnOn, isTrue);
-      expect(cubit.state.vpnStatus, 'VPN on — 911 location may be wrong');
       cubit.vpnClear();
       expect(cubit.state.vpnOn, isFalse);
-      expect(cubit.state.vpnStatus, 'No VPN detected — location is accurate');
     });
   });
 

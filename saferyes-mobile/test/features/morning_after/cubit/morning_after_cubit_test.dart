@@ -88,7 +88,9 @@ void main() {
     );
   });
 
-  group('grade and done copy', () {
+  group('grade and tones', () {
+    // The done-view title/sub copy now resolves in the screen from the rating;
+    // its rendered text is covered by the morning-after screen widget tests.
     test('grade map and tones', () {
       expect(const MorningAfterState(rate: MorningAfterRating.wonderful).grade, 'A+');
       expect(
@@ -106,39 +108,6 @@ void main() {
         MorningAfterGradeTone.caution,
       );
       expect(const MorningAfterState().grade, 'A');
-    });
-
-    test('done title', () {
-      expect(
-        const MorningAfterState(rate: MorningAfterRating.notRight).doneTitle,
-        'Logged — thanks for being honest',
-      );
-      expect(
-        const MorningAfterState(rate: MorningAfterRating.good).doneTitle,
-        'Logged — all clear',
-      );
-      expect(
-        const MorningAfterState(rate: MorningAfterRating.wonderful).doneTitle,
-        'Logged — all clear',
-      );
-    });
-
-    test('done sub (verbatim branches)', () {
-      expect(
-        const MorningAfterState(rate: MorningAfterRating.notRight).doneSub,
-        '“Not right” caps last night at B− before session cues — yellows or '
-        'a red pull it lower. Honest scores keep the whole system honest.',
-      );
-      expect(
-        const MorningAfterState(rate: MorningAfterRating.good).doneSub,
-        "A solid A. Last night's score blends your check-in, the session "
-        'cues, and both morning answers.',
-      );
-      expect(
-        const MorningAfterState(rate: MorningAfterRating.wonderful).doneSub,
-        "Last night's score blends your check-in, the session itself, and "
-        "both morning answers. It's in your journal now.",
-      );
     });
   });
 
@@ -223,19 +192,6 @@ void main() {
 
     test('the survivor path exposes the Project Callisto URL', () {
       expect(callistoUrl, 'https://www.projectcallisto.org');
-    });
-
-    test('record card copy (verbatim)', () {
-      expect(recordSavedTitle, 'Recorded and sealed');
-      expect(
-        recordSavedSub,
-        'Kept in your record · Jun 22 · yours to use later',
-      );
-      expect(recordUnsavedTitle, 'Just record it for now');
-      expect(
-        recordUnsavedSub,
-        'Sealed, timestamped, yours to use later — or never',
-      );
     });
   });
 }

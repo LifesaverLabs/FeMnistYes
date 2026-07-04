@@ -2,8 +2,6 @@
 
 import 'package:equatable/equatable.dart';
 
-import 'package:saferyes/features/morning_after/cubit/morning_after_copy.dart';
-
 /// Morning-after view (spec 07 §4.12).
 enum MorningAfterView { form, done, support }
 
@@ -80,17 +78,6 @@ class MorningAfterState extends Equatable {
 
   /// Whether a manual override has been logged.
   bool get overrideLogged => overrideGrade.isNotEmpty;
-
-  /// Done-screen title (verbatim).
-  String get doneTitle =>
-      rate == MorningAfterRating.notRight ? doneTitleHonest : doneTitleClear;
-
-  /// Done-screen sub copy (verbatim).
-  String get doneSub => switch (rate) {
-    MorningAfterRating.notRight => doneSubNotRight,
-    MorningAfterRating.good => doneSubGood,
-    MorningAfterRating.wonderful || MorningAfterRating.unanswered => doneSubDefault,
-  };
 
   MorningAfterState copyWith({
     final bool? isOpen,

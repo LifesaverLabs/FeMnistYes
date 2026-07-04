@@ -3,7 +3,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:saferyes/features/check_in/cubit/check_in_copy.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
 
@@ -109,16 +108,15 @@ void main() {
       },
     );
 
-    test('beginStandard resets the flow and returns the session kind', () {
+    test('beginStandard resets the flow', () {
       final cubit = CheckInCubit()
         ..startStandard()
         ..soberYouTap()
         ..soberPartnerTap()
         ..standardStep1Continue()
         ..standardStep2Next()
-        ..standardStep3Next();
-      final kind = cubit.beginStandard();
-      expect(kind, 'Standard · check-in done in 1m 40s');
+        ..standardStep3Next()
+        ..beginStandard();
       expect(cubit.state.standardOpen, isFalse);
       expect(cubit.state.standardStep, 1);
       expect(cubit.state.soberYou, isFalse);
@@ -206,7 +204,7 @@ void main() {
       },
     );
 
-    test('beginFull resets the flow and returns the session kind', () {
+    test('beginFull resets the flow', () {
       final cubit = CheckInCubit()
         ..startFull()
         ..fullSoberYouTap()
@@ -216,9 +214,8 @@ void main() {
         ..fullStep2Continue()
         ..fullStep3Next()
         ..fullStep4Next()
-        ..fullStep5Next();
-      final kind = cubit.beginFull();
-      expect(kind, 'Full check-in · everything green');
+        ..fullStep5Next()
+        ..beginFull();
       expect(cubit.state.fullOpen, isFalse);
       expect(cubit.state.fullStep, 1);
       expect(cubit.state.fullSoberYou, isFalse);
@@ -265,12 +262,11 @@ void main() {
       },
     );
 
-    test('freshSign consumes the prep and returns the prepped kind', () {
+    test('freshSign consumes the prep', () {
       final cubit = CheckInCubit()
         ..savePreppedConsent()
-        ..beginPreppedConsent();
-      final kind = cubit.freshSign();
-      expect(kind, 'Prepped earlier · re-signed just now');
+        ..beginPreppedConsent()
+        ..freshSign();
       expect(cubit.state.freshSignOpen, isFalse);
       expect(cubit.state.preppedConsentSaved, isFalse);
     });
@@ -286,13 +282,5 @@ void main() {
         expect(cubit.state.preppedConsentSaved, isFalse);
       },
     );
-  });
-
-  group('session kinds (verbatim)', () {
-    test('the three begin outcomes match spec 07 §4.8', () {
-      expect(sessionKindStandard, 'Standard · check-in done in 1m 40s');
-      expect(sessionKindFull, 'Full check-in · everything green');
-      expect(sessionKindPrepped, 'Prepped earlier · re-signed just now');
-    });
   });
 }

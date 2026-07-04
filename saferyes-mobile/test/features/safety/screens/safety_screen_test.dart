@@ -9,6 +9,7 @@ import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/screens/safety_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final SafetyCubit safety = SafetyCubit();
@@ -21,7 +22,11 @@ class _Harness {
       BlocProvider.value(value: pulse),
       BlocProvider.value(value: places),
     ],
-    child: const MaterialApp(home: Scaffold(body: SafetyScreen())),
+    child: const MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: SafetyScreen()),
+    ),
   );
 }
 

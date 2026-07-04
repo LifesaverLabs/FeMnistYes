@@ -9,6 +9,7 @@ import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
 import 'package:saferyes/features/check_in/screens/check_in_screen.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final CheckInCubit checkIn = CheckInCubit();
@@ -24,7 +25,11 @@ class _Harness {
       BlocProvider.value(value: session),
       BlocProvider.value(value: bond),
     ],
-    child: MaterialApp(home: CheckInScreen(kind: kind)),
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: CheckInScreen(kind: kind),
+    ),
   );
 }
 

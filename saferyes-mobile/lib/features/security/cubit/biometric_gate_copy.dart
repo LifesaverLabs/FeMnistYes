@@ -40,14 +40,15 @@ const Map<BiometricAction, String> kBiometricSubs = <BiometricAction, String>{
 const String kBiometricSubFallback = "Confirm it's you before this happens.";
 
 // ── Sheet copy (04 §17.1–§17.4) ─────────────────────────────────────────
+//
+// The overlay's scanning title, success title, PIN title, and cancel link are
+// now sourced from AppLocalizations (kBiometricScanningTitle,
+// kBiometricSuccessTitle, kBiometricPinTitle, kBiometricCancelLink). The
+// remaining sheet strings await the spec-04 §17 sheet UI.
 
 const String kBiometricPromptTitle = "Verify it's you";
 const String kBiometricVerifyButton = 'Verify with Face ID';
 const String kBiometricUsePinLink = 'Use backup PIN instead';
-const String kBiometricCancelLink = 'Cancel';
-const String kBiometricScanningTitle = 'Verifying…';
 const String kBiometricScanningSub = 'Hold still';
-const String kBiometricSuccessTitle = 'Verified';
-const String kBiometricPinTitle = 'Enter your PIN';
 
 String biometricPinSub(final String label) => 'To confirm: $label';

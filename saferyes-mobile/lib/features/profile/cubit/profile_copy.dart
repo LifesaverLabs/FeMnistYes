@@ -67,9 +67,6 @@ const List<String> kPronounChips = <String>[
 // ── Feedback (04 §7) ────────────────────────────────────────────────────
 
 const List<String> kFeedbackCategories = <String>['Bug', 'Idea', 'Other'];
-const String kFeedbackSentTitle = 'Sent — thank you';
-const String kFeedbackSentBody =
-    'Every note gets read — your ideas often ship.';
 
 // ── Change safewords (07 §4.18) ─────────────────────────────────────────
 

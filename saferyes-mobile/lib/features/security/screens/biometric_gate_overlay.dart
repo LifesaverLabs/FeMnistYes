@@ -8,6 +8,7 @@ import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Arms the biometric gate for [action]; [onSuccess] runs only after
 /// verification (spec 07 §4.24). The gate UI is [BiometricGateOverlay], mounted
@@ -56,7 +57,9 @@ class _Prompt extends StatelessWidget {
   final BiometricGateCubit cubit;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -81,42 +84,49 @@ class _Prompt extends StatelessWidget {
         ),
         TextButton(
           onPressed: cubit.cancel,
-          child: const Text('Cancel', style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
+          child: Text(l10n.kBiometricCancelLink, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
         ),
       ],
     );
+  }
 }
 
 class _Scanning extends StatelessWidget {
   const _Scanning();
 
   @override
-  Widget build(final BuildContext context) => const Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(height: 8),
-        SizedBox(width: 44, height: 44, child: CircularProgressIndicator(color: SyColors.sage)),
-        SizedBox(height: 16),
-        Text('Verifying…', style: SyType.heading),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
+        const SizedBox(width: 44, height: 44, child: CircularProgressIndicator(color: SyColors.sage)),
+        const SizedBox(height: 16),
+        Text(l10n.kBiometricScanningTitle, style: SyType.heading),
+        const SizedBox(height: 8),
       ],
     );
+  }
 }
 
 class _Success extends StatelessWidget {
   const _Success();
 
   @override
-  Widget build(final BuildContext context) => const Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(height: 8),
-        Icon(Symbols.check_circle, size: 48, color: SyColors.sageDeep, fill: 1),
-        SizedBox(height: 12),
-        Text('Verified', style: SyType.heading),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
+        const Icon(Symbols.check_circle, size: 48, color: SyColors.sageDeep, fill: 1),
+        const SizedBox(height: 12),
+        Text(l10n.kBiometricSuccessTitle, style: SyType.heading),
+        const SizedBox(height: 8),
       ],
     );
+  }
 }
 
 class _Pin extends StatelessWidget {
@@ -126,10 +136,12 @@ class _Pin extends StatelessWidget {
   final int digits;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Enter your PIN', style: SyType.heading.copyWith(fontSize: 19)),
+        Text(l10n.kBiometricPinTitle, style: SyType.heading.copyWith(fontSize: 19)),
         const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -158,10 +170,11 @@ class _Pin extends StatelessWidget {
         const SizedBox(height: 8),
         TextButton(
           onPressed: cubit.cancel,
-          child: const Text('Cancel', style: TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
+          child: Text(l10n.kBiometricCancelLink, style: const TextStyle(fontFamily: SyType.sans, fontSize: 13.5, fontWeight: FontWeight.w600, color: SyColors.muted)),
         ),
       ],
     );
+  }
 }
 
 class _Key extends StatelessWidget {

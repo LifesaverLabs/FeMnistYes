@@ -6,13 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/features/morning_after/cubit/morning_after_cubit.dart';
 import 'package:saferyes/features/morning_after/screens/morning_after_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   final MorningAfterCubit cubit = MorningAfterCubit()..open();
 
   Widget build() => BlocProvider.value(
     value: cubit,
-    child: const MaterialApp(home: MorningAfterScreen()),
+    child: const MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MorningAfterScreen(),
+    ),
   );
 }
 
@@ -36,7 +41,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('A'), findsOneWidget); // Good → A
     expect(find.text('Logged — all clear'), findsOneWidget);
+    expect(find.textContaining('A solid A.'), findsOneWidget); // Good sub copy
   });
+
+  testWidgets(
+    "'Not right' with no pressure shows the honest done view and its sub copy",
+    (final tester) async {
+      await tester.pumpWidget(_Harness().build());
+
+      await tester.tap(find.text('Not right'));
+      await tester.tap(find.text('None'));
+      await tester.pump();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('B−'), findsOneWidget); // Not right → B−
+      expect(find.text('Logged — thanks for being honest'), findsOneWidget);
+      expect(
+        find.textContaining('caps last night at B− before session cues'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('flagging pressure routes to support and sealing a record', (
     final tester,
@@ -54,6 +80,7 @@ void main() {
     expect(find.text('Talk with a counselor'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Seal it to my record'));
+    expect(find.text('Just record it for now'), findsOneWidget); // unsaved copy
     await tester.tap(find.text('Seal it to my record'));
     await tester.pump();
     expect(h.cubit.state.recordSaved, isTrue);

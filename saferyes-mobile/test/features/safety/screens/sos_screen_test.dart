@@ -12,6 +12,7 @@ import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/screens/sos_screen.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 class _Harness {
   _Harness() {
@@ -34,6 +35,8 @@ class _Harness {
       BlocProvider.value(value: gate),
     ],
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       builder: (final ctx, final child) => Stack(
         children: [?child, const BiometricGateOverlay()],
       ),

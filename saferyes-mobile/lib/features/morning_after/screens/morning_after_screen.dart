@@ -8,6 +8,7 @@ import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_copy.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_cubit.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_state.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Opens the morning-after check-in (spec 02 §6).
@@ -60,34 +61,37 @@ class _Form extends StatelessWidget {
   final MorningAfterState state;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(formTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
+        Text(l10n.formTitle, style: SyType.screenTitle.copyWith(fontSize: 26)),
         const SizedBox(height: 20),
-        const _Label(question1Label),
+        _Label(l10n.question1Label),
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 10, children: [
-          _Chip(label: chipWonderful, selected: state.rate == MorningAfterRating.wonderful, onTap: () => cubit.rateTap(MorningAfterRating.wonderful)),
-          _Chip(label: chipGood, selected: state.rate == MorningAfterRating.good, onTap: () => cubit.rateTap(MorningAfterRating.good)),
-          _Chip(label: chipNotRight, selected: state.rate == MorningAfterRating.notRight, onTap: () => cubit.rateTap(MorningAfterRating.notRight)),
+          _Chip(label: l10n.chipWonderful, selected: state.rate == MorningAfterRating.wonderful, onTap: () => cubit.rateTap(MorningAfterRating.wonderful)),
+          _Chip(label: l10n.chipGood, selected: state.rate == MorningAfterRating.good, onTap: () => cubit.rateTap(MorningAfterRating.good)),
+          _Chip(label: l10n.chipNotRight, selected: state.rate == MorningAfterRating.notRight, onTap: () => cubit.rateTap(MorningAfterRating.notRight)),
         ]),
         const SizedBox(height: 22),
-        const _Label(question2Label),
+        _Label(l10n.question2Label),
         const SizedBox(height: 10),
         Wrap(spacing: 10, runSpacing: 10, children: [
-          _Chip(label: chipNone, selected: state.pressure == MorningAfterPressure.none, onTap: () => cubit.pressureTap(MorningAfterPressure.none)),
-          _Chip(label: chipSome, selected: state.pressure == MorningAfterPressure.some, onTap: () => cubit.pressureTap(MorningAfterPressure.some)),
+          _Chip(label: l10n.chipNone, selected: state.pressure == MorningAfterPressure.none, onTap: () => cubit.pressureTap(MorningAfterPressure.none)),
+          _Chip(label: l10n.chipSome, selected: state.pressure == MorningAfterPressure.some, onTap: () => cubit.pressureTap(MorningAfterPressure.some)),
         ]),
         const SizedBox(height: 18),
-        Text(formNote, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
+        Text(l10n.formNote, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
         const SizedBox(height: 22),
         FilledButton(
           onPressed: state.submitEnabled ? cubit.submit : null,
-          child: const Text(formCta),
+          child: Text(l10n.formCta),
         ),
       ],
     );
+  }
 }
 
 // ── Done (spec 07 §4.12) ───────────────────────────────────────────────────
@@ -105,8 +109,21 @@ class _Done extends StatelessWidget {
     MorningAfterGradeTone.caution => SyColors.goldText3,
   };
 
+  /// Done-screen title (was `state.doneTitle`); resolved here from the rating.
+  String _doneTitle(final AppLocalizations l10n) =>
+      state.rate == MorningAfterRating.notRight ? l10n.doneTitleHonest : l10n.doneTitleClear;
+
+  /// Done-screen sub copy (was `state.doneSub`); resolved here from the rating.
+  String _doneSub(final AppLocalizations l10n) => switch (state.rate) {
+    MorningAfterRating.notRight => l10n.doneSubNotRight,
+    MorningAfterRating.good => l10n.doneSubGood,
+    MorningAfterRating.wonderful || MorningAfterRating.unanswered => l10n.doneSubDefault,
+  };
+
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
@@ -117,22 +134,22 @@ class _Done extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text(state.doneTitle, textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 23)),
+        Text(_doneTitle(l10n), textAlign: TextAlign.center, style: SyType.screenTitle.copyWith(fontSize: 23)),
         const SizedBox(height: 10),
-        Text(state.doneSub, textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
+        Text(_doneSub(l10n), textAlign: TextAlign.center, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 18),
         GestureDetector(
           onTap: cubit.toggleOverride,
           behavior: HitTestBehavior.opaque,
           child: Text(
-            state.overrideLogged ? overrideLogged : overrideLink,
+            state.overrideLogged ? l10n.overrideLogged : l10n.overrideLink,
             textAlign: TextAlign.center,
             style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.sage),
           ),
         ),
         if (state.overrideOpen) ...[
           const SizedBox(height: 12),
-          const _Label(overrideLabel),
+          _Label(l10n.overrideLabel),
           const SizedBox(height: 10),
           Wrap(
             spacing: 10,
@@ -144,9 +161,10 @@ class _Done extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        FilledButton(onPressed: onClose, child: const Text(doneCta)),
+        FilledButton(onPressed: onClose, child: Text(l10n.doneCta)),
       ],
     );
+  }
 }
 
 // ── Support hub (spec 02 §6.3) ─────────────────────────────────────────────
@@ -159,31 +177,34 @@ class _Support extends StatelessWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
-        Text(supportTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.supportTitle, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 10),
-        Text(supportBody, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.supportBody, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 18),
-        _SupportRow(icon: Symbols.forum, title: supportCounselorTitle, sub: supportCounselorSub, onTap: () => cubit.supportGo(MorningAfterSupport.counselor)),
+        _SupportRow(icon: Symbols.forum, title: l10n.supportCounselorTitle, sub: l10n.supportCounselorSub, onTap: () => cubit.supportGo(MorningAfterSupport.counselor)),
         const SizedBox(height: 10),
-        _SupportRow(icon: Symbols.local_police, title: supportPoliceTitle, sub: supportPoliceSub, onTap: () => cubit.supportGo(MorningAfterSupport.police)),
+        _SupportRow(icon: Symbols.local_police, title: l10n.supportPoliceTitle, sub: l10n.supportPoliceSub, onTap: () => cubit.supportGo(MorningAfterSupport.police)),
         const SizedBox(height: 10),
-        _SupportRow(icon: Symbols.groups, title: supportSurvivorTitle, sub: supportSurvivorSub, onTap: () => cubit.supportGo(MorningAfterSupport.survivor)),
+        _SupportRow(icon: Symbols.groups, title: l10n.supportSurvivorTitle, sub: l10n.supportSurvivorSub, onTap: () => cubit.supportGo(MorningAfterSupport.survivor)),
         const SizedBox(height: 14),
         _RecordCard(saved: state.recordSaved, onSeal: cubit.recordSave),
         const SizedBox(height: 20),
         TextButton(
           onPressed: onClose,
-          child: const Text(
-            supportDoneCta,
-            style: TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.muted),
+          child: Text(
+            l10n.supportDoneCta,
+            style: const TextStyle(fontFamily: SyType.sans, fontSize: 14, fontWeight: FontWeight.w600, color: SyColors.muted),
           ),
         ),
       ],
     );
+  }
 }
 
 class _SupportRow extends StatelessWidget {
@@ -231,22 +252,25 @@ class _RecordCard extends StatelessWidget {
   final VoidCallback onSeal;
 
   @override
-  Widget build(final BuildContext context) => Container(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: SyColors.sageTint, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(saved ? recordSavedTitle : recordUnsavedTitle, style: const TextStyle(fontFamily: SyType.sans, fontSize: 14.5, fontWeight: FontWeight.w700, color: SyColors.ink)),
+          Text(saved ? l10n.recordSavedTitle : l10n.recordUnsavedTitle, style: const TextStyle(fontFamily: SyType.sans, fontSize: 14.5, fontWeight: FontWeight.w700, color: SyColors.ink)),
           const SizedBox(height: 3),
-          Text(saved ? recordSavedSub : recordUnsavedSub, style: SyType.caption.copyWith(height: 1.4)),
+          Text(saved ? l10n.recordSavedSub : l10n.recordUnsavedSub, style: SyType.caption.copyWith(height: 1.4)),
           if (!saved) ...[
             const SizedBox(height: 12),
-            FilledButton(onPressed: onSeal, child: const Text(recordSealCta)),
+            FilledButton(onPressed: onSeal, child: Text(l10n.recordSealCta)),
           ],
         ],
       ),
     );
+  }
 }
 
 // ── Support detail (spec 02 §6.5–§6.6) ─────────────────────────────────────
@@ -257,19 +281,19 @@ class _SupportDetail extends StatelessWidget {
   final MorningAfterCubit cubit;
   final MorningAfterState state;
 
-  String get _title => switch (state.support) {
-    MorningAfterSupport.counselor => supportCounselorTitle,
-    MorningAfterSupport.police => supportPoliceTitle,
-    MorningAfterSupport.survivor => supportSurvivorTitle,
-    MorningAfterSupport.record => state.recordSaved ? recordSavedTitle : recordUnsavedTitle,
+  String _title(final AppLocalizations l10n) => switch (state.support) {
+    MorningAfterSupport.counselor => l10n.supportCounselorTitle,
+    MorningAfterSupport.police => l10n.supportPoliceTitle,
+    MorningAfterSupport.survivor => l10n.supportSurvivorTitle,
+    MorningAfterSupport.record => state.recordSaved ? l10n.recordSavedTitle : l10n.recordUnsavedTitle,
     MorningAfterSupport.none => '',
   };
 
-  String get _body => switch (state.support) {
-    MorningAfterSupport.counselor => supportCounselorSub,
-    MorningAfterSupport.police => policeBody,
-    MorningAfterSupport.survivor => survivorBody,
-    MorningAfterSupport.record => state.recordSaved ? recordSavedSub : recordUnsavedSub,
+  String _body(final AppLocalizations l10n) => switch (state.support) {
+    MorningAfterSupport.counselor => l10n.supportCounselorSub,
+    MorningAfterSupport.police => l10n.policeBody,
+    MorningAfterSupport.survivor => l10n.survivorBody,
+    MorningAfterSupport.record => state.recordSaved ? l10n.recordSavedSub : l10n.recordUnsavedSub,
     MorningAfterSupport.none => '',
   };
 
@@ -282,43 +306,46 @@ class _SupportDetail extends StatelessWidget {
   }
 
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
         _BackLink(onTap: cubit.supportBack),
         const SizedBox(height: 14),
-        Text(_title, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(_title(l10n), style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 10),
-        Text(_body, style: SyType.body.copyWith(height: 1.5)),
-        ..._detail(),
+        Text(_body(l10n), style: SyType.body.copyWith(height: 1.5)),
+        ..._detail(l10n),
       ],
     );
+  }
 
-  List<Widget> _detail() => switch (state.support) {
-    MorningAfterSupport.police => _police(),
-    MorningAfterSupport.survivor => _survivor(),
-    MorningAfterSupport.record => _record(),
+  List<Widget> _detail(final AppLocalizations l10n) => switch (state.support) {
+    MorningAfterSupport.police => _police(l10n),
+    MorningAfterSupport.survivor => _survivor(l10n),
+    MorningAfterSupport.record => _record(l10n),
     MorningAfterSupport.counselor || MorningAfterSupport.none => const <Widget>[],
   };
 
-  List<Widget> _police() => [
+  List<Widget> _police(final AppLocalizations l10n) => [
     const SizedBox(height: 18),
-    FilledButton(onPressed: cubit.policeRequest, child: const Text(policePrecomposeCta)),
+    FilledButton(onPressed: cubit.policeRequest, child: Text(l10n.policePrecomposeCta)),
     if (state.policeRequested) ...[
       const SizedBox(height: 16),
-      const _DraftCard(header: policeDraftHeader, body: policeDraftBody),
+      _DraftCard(header: l10n.policeDraftHeader, body: l10n.policeDraftBody),
       const SizedBox(height: 14),
-      FilledButton(onPressed: () {}, child: const Text(policeSendCta)),
+      FilledButton(onPressed: () {}, child: Text(l10n.policeSendCta)),
     ],
   ];
 
-  List<Widget> _survivor() => [
+  List<Widget> _survivor(final AppLocalizations l10n) => [
     const SizedBox(height: 18),
     if (state.survivorRequested)
-      const _CalloutCard(icon: Symbols.verified_user, title: survivorAddedTitle, body: survivorAddedBody)
+      _CalloutCard(icon: Symbols.verified_user, title: l10n.survivorAddedTitle, body: l10n.survivorAddedBody)
     else
-      FilledButton(onPressed: cubit.survivorOptIn, child: const Text(survivorOptInCta)),
+      FilledButton(onPressed: cubit.survivorOptIn, child: Text(l10n.survivorOptInCta)),
     const SizedBox(height: 14),
     GestureDetector(
       onTap: _openCallisto,
@@ -331,10 +358,10 @@ class _SupportDetail extends StatelessWidget {
     ),
   ];
 
-  List<Widget> _record() => [
+  List<Widget> _record(final AppLocalizations l10n) => [
     const SizedBox(height: 18),
     if (!state.recordSaved)
-      FilledButton(onPressed: cubit.recordSave, child: const Text(recordSealCta)),
+      FilledButton(onPressed: cubit.recordSave, child: Text(l10n.recordSealCta)),
   ];
 }
 

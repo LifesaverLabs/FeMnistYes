@@ -10,6 +10,7 @@ import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
 import 'package:saferyes/features/places/models/place_logic.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// The flows a Safety card can open (wired to real screens in later slices).
 enum SafetyFlow {
@@ -271,6 +272,7 @@ class _EmergencyCard extends StatelessWidget {
   Widget build(final BuildContext context) {
     final safety = context.watch<SafetyCubit>().state;
     final pulse = context.watch<ConsentPulseCubit>().state;
+    final l10n = AppLocalizations.of(context);
     return _Card(
       clip: true,
       child: Column(
@@ -286,7 +288,7 @@ class _EmergencyCard extends StatelessWidget {
             icon: Symbols.vpn_lock,
             iconColor: Color(safety.vpnStatusColor),
             title: 'VPN & location',
-            sub: safety.vpnStatus,
+            sub: safety.vpnOn ? l10n.vpnOnStatus : l10n.vpnOffStatus,
             subColor: Color(safety.vpnStatusColor),
             trailing: _MiniToggle(
               key: const ValueKey('vpnToggle'),

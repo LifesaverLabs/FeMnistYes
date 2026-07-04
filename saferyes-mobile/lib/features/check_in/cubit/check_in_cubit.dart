@@ -5,14 +5,13 @@ import 'dart:math' as math;
 import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/data/repositories/settings_store.dart';
-import 'package:saferyes/features/check_in/cubit/check_in_copy.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
 
 /// Cubit for the standard (4-step) and full (6-step) check-in flows plus the
 /// prepped-consent path (spec 07 §4.8, spec 02 §3–§4, spec 03 §2).
 ///
-/// The begin events return the `sessionKind` string the caller should start
-/// a session with — SessionCubit is deliberately not a dependency here.
+/// The begin events reset the wizard; the session's own kind label is resolved
+/// by the session feature — SessionCubit is deliberately not a dependency here.
 ///
 /// When a [SettingsStore] is supplied, the durable [CheckInState.preppedConsentSaved]
 /// flag is hydrated on construction and persisted on change (the transient
@@ -89,8 +88,8 @@ class CheckInCubit extends Cubit<CheckInState> {
   void standardBack() =>
       emit(state.copyWith(standardStep: math.max(1, state.standardStep - 1)));
 
-  /// Resets the flow and returns the session kind to start.
-  String beginStandard() {
+  /// Resets the flow so a session can begin.
+  void beginStandard() {
     emit(
       state.copyWith(
         standardOpen: false,
@@ -99,7 +98,6 @@ class CheckInCubit extends Cubit<CheckInState> {
         soberPartner: false,
       ),
     );
-    return sessionKindStandard;
   }
 
   // ── Full flow ──────────────────────────────────────────────────────────
@@ -166,8 +164,8 @@ class CheckInCubit extends Cubit<CheckInState> {
   void fullBack() =>
       emit(state.copyWith(fullStep: math.max(1, state.fullStep - 1)));
 
-  /// Resets the flow and returns the session kind to start.
-  String beginFull() {
+  /// Resets the flow so a session can begin.
+  void beginFull() {
     emit(
       state.copyWith(
         fullOpen: false,
@@ -177,7 +175,6 @@ class CheckInCubit extends Cubit<CheckInState> {
         feeling: Feeling.none,
       ),
     );
-    return sessionKindFull;
   }
 
   // ── Prepped consent (spec 07 §4.8) ─────────────────────────────────────
@@ -204,11 +201,10 @@ class CheckInCubit extends Cubit<CheckInState> {
   /// Opens the fresh re-sign confirmation.
   void beginPreppedConsent() => emit(state.copyWith(freshSignOpen: true));
 
-  /// Consumes the prep and returns the session kind.
-  String freshSign() {
+  /// Consumes the prep so a session can begin.
+  void freshSign() {
     emit(state.copyWith(freshSignOpen: false, preppedConsentSaved: false));
     _store?.setBool(_keyPreppedConsentSaved, value: state.preppedConsentSaved);
-    return sessionKindPrepped;
   }
 
   /// The prep is discarded.

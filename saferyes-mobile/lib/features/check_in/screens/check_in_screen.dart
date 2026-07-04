@@ -7,11 +7,11 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/domain/common.dart';
-import 'package:saferyes/features/check_in/cubit/check_in_copy.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/screens/session_screen.dart';
+import 'package:saferyes/l10n/app_localizations.dart';
 
 /// Which check-in depth this screen runs.
 enum CheckInKind { standard, full }
@@ -136,24 +136,25 @@ class _StandardStep extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     switch (step) {
       case 1:
         return _SobrietyStep(
-          title: standardStep1Title,
-          body: standardStep1Body,
-          note: standardStep1Note,
-          footnote: standardStep1Footnote,
+          title: l10n.standardStep1Title,
+          body: l10n.standardStep1Body,
+          note: l10n.standardStep1Note,
+          footnote: l10n.standardStep1Footnote,
           youSober: state.soberYou,
           partnerSober: state.soberPartner,
           onYou: cubit.soberYouTap,
           onPartner: cubit.soberPartnerTap,
         );
       case 2:
-        return const _SimpleStep(title: standardStep2Title);
+        return _SimpleStep(title: l10n.standardStep2Title);
       case 3:
-        return const _SimpleStep(title: standardStep3Title, body: standardStep3Body);
+        return _SimpleStep(title: l10n.standardStep3Title, body: l10n.standardStep3Body);
       default:
-        return const _GreenStep(title: standardStep4Title, body: standardStep4Body);
+        return _GreenStep(title: l10n.standardStep4Title, body: l10n.standardStep4Body);
     }
   }
 }
@@ -169,11 +170,12 @@ class _FullStep extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     switch (step) {
       case 1:
         return _SobrietyStep(
-          title: standardStep1Title,
-          body: fullStep1Body,
+          title: l10n.standardStep1Title,
+          body: l10n.fullStep1Body,
           youSober: state.fullSoberYou,
           partnerSober: state.fullSoberPartner,
           onYou: cubit.fullSoberYouTap,
@@ -182,13 +184,13 @@ class _FullStep extends StatelessWidget {
       case 2:
         return _FeelingStep(selected: state.feeling, onTap: cubit.feelingTap);
       case 3:
-        return const _SimpleStep(title: fullStep3Title, body: fullStep3Sub);
+        return _SimpleStep(title: l10n.fullStep3Title, body: l10n.fullStep3Sub);
       case 4:
-        return const _SimpleStep(title: standardStep2Title);
+        return _SimpleStep(title: l10n.standardStep2Title);
       case 5:
-        return const _SimpleStep(title: standardStep3Title, body: fullStep5Body);
+        return _SimpleStep(title: l10n.standardStep3Title, body: l10n.fullStep5Body);
       default:
-        return const _GreenStep(title: standardStep4Title, body: fullStep6Body);
+        return _GreenStep(title: l10n.standardStep4Title, body: l10n.fullStep6Body);
     }
   }
 }
@@ -280,26 +282,27 @@ class _FeelingStep extends StatelessWidget {
   final Feeling selected;
   final ValueChanged<Feeling> onTap;
 
-  static const List<(Feeling, String)> _options = [
-    (Feeling.excited, fullFeelingExcited),
-    (Feeling.comfortable, fullFeelingComfortable),
-    (Feeling.nervous, fullFeelingNervous),
-    (Feeling.unsure, fullFeelingUnsure),
-  ];
-
   @override
-  Widget build(final BuildContext context) => Column(
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final List<(Feeling, String)> options = [
+      (Feeling.excited, l10n.fullFeelingExcited),
+      (Feeling.comfortable, l10n.fullFeelingComfortable),
+      (Feeling.nervous, l10n.fullFeelingNervous),
+      (Feeling.unsure, l10n.fullFeelingUnsure),
+    ];
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(fullStep2Title, style: SyType.screenTitle.copyWith(fontSize: 24)),
+        Text(l10n.fullStep2Title, style: SyType.screenTitle.copyWith(fontSize: 24)),
         const SizedBox(height: 10),
-        Text(fullStep2Body, style: SyType.body.copyWith(height: 1.5)),
+        Text(l10n.fullStep2Body, style: SyType.body.copyWith(height: 1.5)),
         const SizedBox(height: 18),
         Wrap(
           spacing: 10,
           runSpacing: 10,
           children: [
-            for (final (feeling, label) in _options)
+            for (final (feeling, label) in options)
               GestureDetector(
                 onTap: () => onTap(feeling),
                 behavior: HitTestBehavior.opaque,
@@ -324,9 +327,10 @@ class _FeelingStep extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Text(fullStep2Note, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
+        Text(l10n.fullStep2Note, style: SyType.caption.copyWith(fontSize: 12, height: 1.5)),
       ],
     );
+  }
 }
 
 class _SimpleStep extends StatelessWidget {
@@ -405,24 +409,24 @@ class _StepButtons extends StatelessWidget {
     return true;
   }
 
-  String get _label {
+  String _label(final AppLocalizations l10n) {
     if (step == 1) {
-      return standardSignCta;
+      return l10n.standardSignCta;
     }
     if (step == _total) {
-      return standardBeginCta;
+      return l10n.standardBeginCta;
     }
     if (_isStandard && step == 2) {
-      return standardStep2Cta;
+      return l10n.standardStep2Cta;
     }
     if (_isStandard && step == 3) {
-      return standardStep3Cta;
+      return l10n.standardStep3Cta;
     }
     if (!_isStandard && step == 3) {
-      return fullStep3Cta;
+      return l10n.fullStep3Cta;
     }
     if (!_isStandard && step == 5) {
-      return standardStep3Cta;
+      return l10n.standardStep3Cta;
     }
     return 'Continue';
   }
@@ -455,6 +459,7 @@ class _StepButtons extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final bool isLast = step == _total;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -463,15 +468,15 @@ class _StepButtons extends StatelessWidget {
           width: double.infinity,
           child: FilledButton(
             onPressed: _gateReady ? (isLast ? onBegin : _next) : null,
-            child: Text(_label),
+            child: Text(_label(l10n)),
           ),
         ),
         if (isLast)
           TextButton(
             onPressed: onSaveForLater,
-            child: const Text(
-              standardSaveForLaterCta,
-              style: TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.muted),
+            child: Text(
+              l10n.standardSaveForLaterCta,
+              style: const TextStyle(fontFamily: SyType.sans, fontSize: 13, fontWeight: FontWeight.w600, color: SyColors.muted),
             ),
           ),
       ],
