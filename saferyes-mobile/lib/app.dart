@@ -13,6 +13,7 @@ import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
 import 'package:saferyes/features/closeness/screens/closeness_sheet.dart';
 import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
+import 'package:saferyes/features/ground_rules/screens/ground_rules_screen.dart';
 import 'package:saferyes/features/home/screens/home_screen.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
@@ -148,7 +149,20 @@ class RootShellHost extends StatelessWidget {
             }
           },
         ),
-        SyTab.partner: (_) => const PartnerScreen(),
+        SyTab.partner: (final tabCtx) => PartnerScreen(
+          onOpenFlow: (final flow) {
+            switch (flow) {
+              case PartnerFlow.groundRules:
+                showGroundRules(tabCtx);
+              case PartnerFlow.pairing:
+              case PartnerFlow.sharedHealth:
+              case PartnerFlow.birthControl:
+              case PartnerFlow.sti:
+              case PartnerFlow.bond:
+                break;
+            }
+          },
+        ),
         SyTab.safety: (_) => const SafetyScreen(),
         SyTab.journal: (_) => const JournalScreen(),
         SyTab.profile: (_) => const ProfileScreen(),
