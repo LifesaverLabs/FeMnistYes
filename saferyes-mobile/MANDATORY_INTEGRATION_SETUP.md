@@ -121,9 +121,10 @@ The persistence layer (`lib/data/db/app_database.dart`) is a drift database with
 an **injected** `QueryExecutor`. **Built and wired:** `main` opens the
 SQLCipher-encrypted database via `openEncryptedAppDatabase()`
 (`lib/data/db/connection.dart`) and injects the resulting `SettingsStore` into
-`SaferYesApp`, which hands it to the persistence-capable cubits (Identity,
-Profile, Safety, BirthControl, ConsentPulse). Tests and the demo construct
-`SaferYesApp` with no store and run entirely in memory.
+`SaferYesApp`, which hands it to the persistence-capable cubits — Identity,
+Profile, Safety, BirthControl, ConsentPulse, Journal, GroundRules, Partnership,
+Bond, CheckIn, Closeness, Session (settings only), and STI. Tests and the demo
+construct `SaferYesApp` with no store and run entirely in memory.
 
 How it works:
 
