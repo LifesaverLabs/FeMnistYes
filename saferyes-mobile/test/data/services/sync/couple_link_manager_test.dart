@@ -137,4 +137,54 @@ void main() {
     expect(transport.disposed, isTrue);
     expect(disconnects, 1);
   });
+
+  test('a fail-closed transport seam is caught: no crash, no link, retryable',
+      () async {
+    // The transport/session-key seams THROW when the link must stay closed
+    // (no durable partner / no persisted key). That must never surface as an
+    // unhandled exception — it did, on every unpaired app launch.
+    var attempts = 0;
+    final mgr = CoupleLinkManager(
+      openTransport: () async {
+        attempts++;
+        throw StateError(
+          'No durable partner identity — couple-sync link stays closed.',
+        );
+      },
+      sessionKey: () async => key,
+      groundRules: groundRules,
+      bond: bond,
+      session: session,
+    );
+
+    await mgr.connect(); // Must complete, not throw.
+    expect(mgr.isConnected, isFalse);
+    expect(attempts, 1);
+
+    // The failure leaves the manager ready for the next paired-state edge.
+    await mgr.connect();
+    expect(attempts, 2);
+    expect(mgr.isConnected, isFalse);
+  });
+
+  test('a fail-closed session-key seam disposes the opened transport',
+      () async {
+    final transport = _FakeTransport();
+    final mgr = CoupleLinkManager(
+      openTransport: () async => transport,
+      sessionKey: () async =>
+          throw StateError('No persisted session key for partner.'),
+      groundRules: groundRules,
+      bond: bond,
+      session: session,
+    );
+
+    await mgr.connect();
+    expect(mgr.isConnected, isFalse);
+    expect(
+      transport.disposed,
+      isTrue,
+      reason: 'a half-open link must not leak its transport',
+    );
+  });
 }

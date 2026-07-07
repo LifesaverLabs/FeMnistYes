@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
@@ -72,19 +73,36 @@ class CoupleLinkManager {
   bool get isConnected => _live != null;
 
   /// Opens the link and assembles the sync stack. No-op if already connected.
+  ///
+  /// The transport / session-key seams THROW by design when the link must
+  /// stay closed (no durable partner, no persisted key — fail-closed, never
+  /// a fabricated credential). That is an expected outcome, not a crash:
+  /// it's caught here, logged, and leaves the manager ready to retry on the
+  /// next paired-state edge.
   Future<void> connect() async {
     if (_live != null || _active) {
       return;
     }
     _active = true;
-    final DisposableSyncTransport transport = await _openTransport();
-    if (!_active) {
-      // disconnect() was called while the transport was opening.
-      await transport.dispose();
+    final DisposableSyncTransport transport;
+    final List<int> key;
+    try {
+      transport = await _openTransport();
+      if (!_active) {
+        // disconnect() was called while the transport was opening.
+        await transport.dispose();
+        return;
+      }
+      _transport = transport;
+      key = await _sessionKey();
+    } on Object catch (e) {
+      debugPrint('[CoupleLink] link stays closed: $e');
+      final DisposableSyncTransport? opened = _transport;
+      _transport = null;
+      _active = false;
+      await opened?.dispose();
       return;
     }
-    _transport = transport;
-    final List<int> key = await _sessionKey();
     _live = LiveCoupleSync.connect(
       transport: transport,
       sessionKey: key,
