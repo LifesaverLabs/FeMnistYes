@@ -89,7 +89,9 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       connect while unpaired). Device builds need `Scenario.newUser` or,
       better, PartnershipCubit hydrating real paired/plan state and
       scenarios confined to demo/tests.
-- [ ] **Demo partner renders in real paths** — `People.partner` /
+- [x] **Demo partner renders in real paths** — done: screens render the
+      REAL paired name (restored across restart); unpaired falls back to
+      the generic 'Partner' label, never a fabricated person. (Original:) — `People.partner` /
       `kDemoPartnerName` appear in bond certificate, partner screen,
       session speaker labels, check-in, STI, journal seeds, places seed
       (`bond_screen.dart:299`, `partner_screen.dart:43/152/158/829`,
