@@ -31,3 +31,7 @@ run = "flutter run -d android"
 [tasks.models]
 description = "Sync sherpa-onnx models from safeword-mobile (shared in this monorepo)"
 run = "./scripts/sync_models.sh"
+
+[tasks.speaker-eval]
+description = "Run the offline speaker-ID + safeword-ASR eval harness (generates the TTS corpus on first run)"
+run = "./tool/speaker_eval.zsh"
