@@ -19,6 +19,43 @@ Test devices on hand (per project notes): MediaTek Android phone + iPhone 13.
 - [ ] Background mode: lock the phone mid-session — listening should continue
       (iOS background audio mode / Android foreground service).
 
+## 1a. Safeword speak-check gate + speaker identification (real mic, ideally two people)
+- [ ] **Onboarding check step (new, mandatory):** after voice enrollment,
+      onboarding lands on "Prove they land". Tap, say the yellow word — expect
+      the bar to fill (ASR heard it AND the voiceprint matched you). Repeat for
+      the red word. Only then does "Safewords confirmed — continue" unlock.
+- [ ] **A word ASR can't hear is rejected:** pick a made-up word (e.g. "xyzzq")
+      at the words step, enroll, and run the check. Expect the honest
+      "We didn't catch it" failure and the "Pick different words" escape (which
+      also resets voice enrollment — the prompts speak the words).
+- [ ] **Someone else's voice is rejected:** have your partner (or any other
+      person) speak your safeword during the check. Expect "it didn't sound
+      like you" — never a pass.
+- [ ] **Custom words reach the session:** confirm custom words at onboarding,
+      start a session, and say them. The session must react to YOUR words (the
+      old build hardcoded "Yellow"/"Red light").
+- [ ] **Change words is gated the same way:** Profile → change safewords →
+      save → the speak-check runs before "Sent to partner" shows; a failed word
+      never takes effect (restart the app and check the session still uses the
+      old words).
+- [ ] **Voiceprint mirrors to the partner (two phones):** enroll on phone A,
+      pair over BLE, then on phone B start a session and have partner A speak a
+      safeword near phone B. Expect the caution card attributed to A (their
+      print synced over; check `[SherpaListening] Speaker matched` in logs with
+      a similarity + margin). Attribution must engage the two-voice margin rule:
+      similar-sounding couples should see `uncertain` (unattributed) rather
+      than a wrong name.
+- [ ] **Unlink forgets the partner's voiceprint:** unlink, restart, and verify
+      the partner's voice no longer attributes (their biometric print was
+      dropped with their key material).
+- [ ] **Voice check runs a real probe:** Profile → Voice check → "Run a
+      20-second check" → "Start the check", read the words aloud. Expect a real
+      pass/fail (normal voice AND a whisper — run it twice). A fail should read
+      honestly and offer re-record.
+- [ ] **Re-record actually re-enrolls:** run "Re-record my voiceprint from
+      scratch", then re-run the voice check; also verify the partner phone
+      re-receives the fresh print (watch for the `voiceprint` sync frame).
+
 ## 1b. Background listening + safeword-to-front
 - [ ] Start a session, then **background the app / lock the phone**. On Android a
       persistent "Safer Yes is listening" notification appears (the mic

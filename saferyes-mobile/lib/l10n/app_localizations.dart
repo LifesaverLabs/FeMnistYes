@@ -3375,6 +3375,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shown while Safer Yes listens for your safewords.'**
   String get sessionListeningChannelDescription;
+
+  /// No description provided for @kCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prove they land'**
+  String get kCheckTitle;
+
+  /// No description provided for @kCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Now say each safeword like you mean it. Your phone has to catch the word and know it\'s you — then they\'re locked in.'**
+  String get kCheckBody;
+
+  /// No description provided for @kCheckPhraseDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Both safewords land'**
+  String get kCheckPhraseDone;
+
+  /// No description provided for @kCheckBtnSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap, then say it'**
+  String get kCheckBtnSpeak;
+
+  /// No description provided for @kCheckBtnListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get kCheckBtnListening;
+
+  /// No description provided for @kCheckBtnRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it again'**
+  String get kCheckBtnRetry;
+
+  /// No description provided for @kCheckBtnConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Safewords confirmed'**
+  String get kCheckBtnConfirmed;
+
+  /// No description provided for @kCheckContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Safewords confirmed — continue'**
+  String get kCheckContinue;
+
+  /// No description provided for @kCheckFailNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t catch it. Give it one more go — a touch louder — or pick words that are easier to hear.'**
+  String get kCheckFailNotHeard;
+
+  /// No description provided for @kCheckFailNotYou.
+  ///
+  /// In en, this message translates to:
+  /// **'We heard the word, but it didn\'t sound like you. Try again, or re-record your voice.'**
+  String get kCheckFailNotYou;
+
+  /// No description provided for @kCheckFailUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone isn\'t available right now. Check the mic permission, then try again.'**
+  String get kCheckFailUnavailable;
+
+  /// No description provided for @kCheckLinkNewWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick different words'**
+  String get kCheckLinkNewWords;
+
+  /// No description provided for @kCheckLinkReRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-record my voice'**
+  String get kCheckLinkReRecord;
+
+  /// No description provided for @kChangeWordsCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prove they land'**
+  String get kChangeWordsCheckTitle;
+
+  /// No description provided for @kChangeWordsCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the new words take effect, say each one like you mean it — your phone has to catch the word and know it\'s you.'**
+  String get kChangeWordsCheckBody;
+
+  /// No description provided for @kChangeWordsCheckBtnSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap, then say it'**
+  String get kChangeWordsCheckBtnSpeak;
+
+  /// No description provided for @kChangeWordsCheckBtnListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get kChangeWordsCheckBtnListening;
+
+  /// No description provided for @kChangeWordsCheckBtnRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it again'**
+  String get kChangeWordsCheckBtnRetry;
+
+  /// No description provided for @kChangeWordsCheckFailNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t catch it. Give it one more go — a touch louder — or pick words that are easier to hear.'**
+  String get kChangeWordsCheckFailNotHeard;
+
+  /// No description provided for @kChangeWordsCheckFailNotYou.
+  ///
+  /// In en, this message translates to:
+  /// **'We heard the word, but it didn\'t sound like you. Try again, or re-record your voiceprint first.'**
+  String get kChangeWordsCheckFailNotYou;
+
+  /// No description provided for @kChangeWordsCheckFailUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone isn\'t available right now. Check the mic permission, then try again.'**
+  String get kChangeWordsCheckFailUnavailable;
+
+  /// No description provided for @kChangeWordsCheckBackEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick different words'**
+  String get kChangeWordsCheckBackEdit;
+
+  /// No description provided for @kReRecordButtonBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get kReRecordButtonBusy;
+
+  /// No description provided for @kReRecordButtonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch that — try again'**
+  String get kReRecordButtonRetry;
+
+  /// No description provided for @kVoiceCheckStartButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the check'**
+  String get kVoiceCheckStartButton;
+
+  /// No description provided for @kVoiceCheckListeningButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening — say it now'**
+  String get kVoiceCheckListeningButton;
+
+  /// No description provided for @kVoiceCheckPassedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched — that\'s you'**
+  String get kVoiceCheckPassedTitle;
+
+  /// No description provided for @kVoiceCheckPassedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard and matched, live on this phone. Your safewords will land, and your yeses get credited to you. Your partner should run one on their phone too.'**
+  String get kVoiceCheckPassedBody;
+
+  /// No description provided for @kVoiceCheckFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite — let\'s tune it'**
+  String get kVoiceCheckFailedTitle;
+
+  /// No description provided for @kVoiceCheckFailNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'We didn\'t hear a safeword. Somewhere quieter, a little louder — and give it another go.'**
+  String get kVoiceCheckFailNotHeard;
+
+  /// No description provided for @kVoiceCheckFailNotYou.
+  ///
+  /// In en, this message translates to:
+  /// **'We heard the word, but the match wasn\'t confident enough to be sure it\'s you. A fresh voiceprint usually fixes that.'**
+  String get kVoiceCheckFailNotYou;
+
+  /// No description provided for @kVoiceCheckFailUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone isn\'t available right now. Check the mic permission, then try again.'**
+  String get kVoiceCheckFailUnavailable;
+
+  /// No description provided for @kVoiceCheckTryAgainButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Run it again'**
+  String get kVoiceCheckTryAgainButton;
 }
 
 class _AppLocalizationsDelegate

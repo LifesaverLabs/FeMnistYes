@@ -1818,4 +1818,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sessionListeningChannelDescription =>
       'Shown while Safer Yes listens for your safewords.';
+
+  @override
+  String get kCheckTitle => 'Prove they land';
+
+  @override
+  String get kCheckBody =>
+      'Now say each safeword like you mean it. Your phone has to catch the word and know it\'s you — then they\'re locked in.';
+
+  @override
+  String get kCheckPhraseDone => 'Both safewords land';
+
+  @override
+  String get kCheckBtnSpeak => 'Tap, then say it';
+
+  @override
+  String get kCheckBtnListening => 'Listening…';
+
+  @override
+  String get kCheckBtnRetry => 'Try it again';
+
+  @override
+  String get kCheckBtnConfirmed => 'Safewords confirmed';
+
+  @override
+  String get kCheckContinue => 'Safewords confirmed — continue';
+
+  @override
+  String get kCheckFailNotHeard =>
+      'We didn\'t catch it. Give it one more go — a touch louder — or pick words that are easier to hear.';
+
+  @override
+  String get kCheckFailNotYou =>
+      'We heard the word, but it didn\'t sound like you. Try again, or re-record your voice.';
+
+  @override
+  String get kCheckFailUnavailable =>
+      'The microphone isn\'t available right now. Check the mic permission, then try again.';
+
+  @override
+  String get kCheckLinkNewWords => 'Pick different words';
+
+  @override
+  String get kCheckLinkReRecord => 'Re-record my voice';
+
+  @override
+  String get kChangeWordsCheckTitle => 'Prove they land';
+
+  @override
+  String get kChangeWordsCheckBody =>
+      'Before the new words take effect, say each one like you mean it — your phone has to catch the word and know it\'s you.';
+
+  @override
+  String get kChangeWordsCheckBtnSpeak => 'Tap, then say it';
+
+  @override
+  String get kChangeWordsCheckBtnListening => 'Listening…';
+
+  @override
+  String get kChangeWordsCheckBtnRetry => 'Try it again';
+
+  @override
+  String get kChangeWordsCheckFailNotHeard =>
+      'We didn\'t catch it. Give it one more go — a touch louder — or pick words that are easier to hear.';
+
+  @override
+  String get kChangeWordsCheckFailNotYou =>
+      'We heard the word, but it didn\'t sound like you. Try again, or re-record your voiceprint first.';
+
+  @override
+  String get kChangeWordsCheckFailUnavailable =>
+      'The microphone isn\'t available right now. Check the mic permission, then try again.';
+
+  @override
+  String get kChangeWordsCheckBackEdit => 'Pick different words';
+
+  @override
+  String get kReRecordButtonBusy => 'Listening…';
+
+  @override
+  String get kReRecordButtonRetry => 'Didn\'t catch that — try again';
+
+  @override
+  String get kVoiceCheckStartButton => 'Start the check';
+
+  @override
+  String get kVoiceCheckListeningButton => 'Listening — say it now';
+
+  @override
+  String get kVoiceCheckPassedTitle => 'Matched — that\'s you';
+
+  @override
+  String get kVoiceCheckPassedBody =>
+      'Heard and matched, live on this phone. Your safewords will land, and your yeses get credited to you. Your partner should run one on their phone too.';
+
+  @override
+  String get kVoiceCheckFailedTitle => 'Not quite — let\'s tune it';
+
+  @override
+  String get kVoiceCheckFailNotHeard =>
+      'We didn\'t hear a safeword. Somewhere quieter, a little louder — and give it another go.';
+
+  @override
+  String get kVoiceCheckFailNotYou =>
+      'We heard the word, but the match wasn\'t confident enough to be sure it\'s you. A fresh voiceprint usually fixes that.';
+
+  @override
+  String get kVoiceCheckFailUnavailable =>
+      'The microphone isn\'t available right now. Check the mic permission, then try again.';
+
+  @override
+  String get kVoiceCheckTryAgainButton => 'Run it again';
 }
