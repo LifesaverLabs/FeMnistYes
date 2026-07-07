@@ -28,6 +28,7 @@ const List<OnboardingStep> _progressSteps = <OnboardingStep>[
   OnboardingStep.lock,
   OnboardingStep.words,
   OnboardingStep.voice,
+  OnboardingStep.check,
   OnboardingStep.pair,
   OnboardingStep.trial,
 ];
@@ -214,6 +215,7 @@ class OnboardingHost extends StatelessWidget {
     OnboardingStep.lock => const LockStep(),
     OnboardingStep.words => const WordsStep(),
     OnboardingStep.voice => const VoiceStep(),
+    OnboardingStep.check => const CheckStep(),
     OnboardingStep.pair => const PairStep(),
     OnboardingStep.trial => const TrialStep(),
     OnboardingStep.done => const DoneStep(),

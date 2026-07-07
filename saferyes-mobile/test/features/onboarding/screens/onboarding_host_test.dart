@@ -130,6 +130,14 @@ void main() {
     await _tapText(tester, 'Record next phrase');
     expect(h.onboarding.voiceDone, isTrue);
     await _tapText(tester, 'Voiceprint ready — continue');
+    expect(h.onboarding.state.step, OnboardingStep.check);
+
+    // ── Check: prove each safeword lands (simulated pass ×2), confirm. ──
+    expect(find.text('Prove they land'), findsOneWidget);
+    await _tapText(tester, 'Tap, then say it');
+    await _tapText(tester, 'Tap, then say it');
+    expect(h.onboarding.checkDone, isTrue);
+    await _tapText(tester, 'Safewords confirmed — continue');
     expect(h.onboarding.state.step, OnboardingStep.pair);
 
     // ── Pair: skip straight to the trial gate (plan == none). ──

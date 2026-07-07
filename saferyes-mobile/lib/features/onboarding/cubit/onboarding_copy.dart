@@ -1,7 +1,10 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+
 /// Verbatim onboarding copy (spec 06 §3, spec 07 §4.17).
 library;
+
+import 'package:saferyes/data/repositories/safeword_words.dart';
 
 // ── Welcome carousel (06 §3.1) ──────────────────────────────────────────
 
@@ -56,8 +59,8 @@ const List<String> kRedWordOptions = <String>[
   'Mayday',
   'Stop now',
 ];
-const String kDefaultYellowWord = 'Yellow';
-const String kDefaultRedWord = 'Red light';
+const String kDefaultYellowWord = kDefaultYellowSafeword;
+const String kDefaultRedWord = kDefaultRedSafeword;
 
 // ── Voice step (06 §3.7, 07 §4.17) ──────────────────────────────────────
 
@@ -71,6 +74,30 @@ const String kVoiceBtnRecording = 'Listening…';
 const String kVoiceBtnSaving = 'Saving your voiceprint…';
 const String kVoiceBtnRetry = 'Didn’t catch that — try again';
 const String kVoiceContinue = 'Voiceprint ready — continue';
+
+// ── Check step: prove the safewords land (mandatory speak-check) ────────
+
+const String kCheckTitle = 'Prove they land';
+const String kCheckBody =
+    'Now say each safeword like you mean it. Your phone has to catch the '
+    "word and know it's you — then they're locked in.";
+const String kCheckPhraseDone = 'Both safewords land';
+const String kCheckBtnSpeak = 'Tap, then say it';
+const String kCheckBtnListening = 'Listening…';
+const String kCheckBtnRetry = 'Try it again';
+const String kCheckBtnConfirmed = 'Safewords confirmed';
+const String kCheckContinue = 'Safewords confirmed — continue';
+const String kCheckFailNotHeard =
+    "We didn't catch it. Give it one more go — a touch louder — or pick "
+    'words that are easier to hear.';
+const String kCheckFailNotYou =
+    "We heard the word, but it didn't sound like you. Try again, or "
+    're-record your voice.';
+const String kCheckFailUnavailable =
+    "The microphone isn't available right now. Check the mic permission, "
+    'then try again.';
+const String kCheckLinkNewWords = 'Pick different words';
+const String kCheckLinkReRecord = 'Re-record my voice';
 
 // ── Pair step (06 §3.8, 07 §4.17) ───────────────────────────────────────
 

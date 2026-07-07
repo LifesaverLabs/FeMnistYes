@@ -778,13 +778,156 @@ class VoiceStep extends StatelessWidget {
           ObContinueButton(
             label: l10n.kVoiceContinue,
             background: SyColors.sageDeep,
-            onTap: cubit.toPair,
+            onTap: cubit.toCheck,
           )
         else
           ObContinueButton(
             label: cubit.voiceButtonLabel,
             background: cubit.voiceBusy ? SyColors.mutedLight2 : SyColors.sage,
             onTap: cubit.recordVoice,
+          ),
+      ],
+    );
+  }
+}
+
+// ── Prove the safewords land (mandatory speak-check) ───────────────────────
+
+/// The gate between voice enrolment and pairing: each chosen safeword must be
+/// spoken aloud and pass the live on-device trial — the ASR heard the word AND
+/// the voiceprint matched this user — before the words are confirmed. Words
+/// that can't pass get changed here, not discovered failing mid-session.
+class CheckStep extends StatelessWidget {
+  const CheckStep({super.key});
+
+  @override
+  Widget build(final BuildContext context) {
+    final OnboardingCubit cubit = context.watch<OnboardingCubit>();
+    final int passed = cubit.checkPassedCount;
+    final String? fail = cubit.checkFailText;
+
+    return ObStepBody(
+      padding: const EdgeInsets.fromLTRB(26, 28, 26, 32),
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const ObTitle(kCheckTitle, align: TextAlign.center),
+        const SizedBox(height: 8),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4),
+          child: ObBody(kCheckBody, align: TextAlign.center),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (int i = 0; i < 2; i++)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4.5),
+                width: 44,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i < passed
+                      ? SyColors.sageDeep
+                      : (i == passed ? SyColors.sage : ObPalette.dotIdle),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          width: 150,
+          height: 150,
+          decoration: BoxDecoration(
+            color: cubit.state.checkListening
+                ? SyColors.red.withValues(alpha: 0.12)
+                : SyColors.sageTint,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            cubit.checkDone ? Symbols.verified : Symbols.hearing,
+            size: 64,
+            color: cubit.state.checkListening ? SyColors.red : SyColors.sage,
+            fill: 1,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          cubit.checkPhrase,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: SyType.sans,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: SyColors.ink,
+          ),
+        ),
+        if (fail != null) ...[
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              fail,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 13,
+                color: SyColors.red,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+        const Spacer(),
+        if (fail != null) ...[
+          GestureDetector(
+            onTap: cubit.checkPickNewWords,
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.all(6),
+              child: Text(
+                kCheckLinkNewWords,
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: SyColors.sage,
+                ),
+              ),
+            ),
+          ),
+          GestureDetector(
+            onTap: cubit.checkReRecordVoice,
+            behavior: HitTestBehavior.opaque,
+            child: const Padding(
+              padding: EdgeInsets.all(6),
+              child: Text(
+                kCheckLinkReRecord,
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: SyColors.sage,
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        if (cubit.checkDone)
+          ObContinueButton(
+            label: kCheckContinue,
+            background: SyColors.sageDeep,
+            onTap: cubit.checkConfirm,
+          )
+        else
+          ObContinueButton(
+            label: cubit.checkButtonLabel,
+            background: cubit.state.checkListening
+                ? SyColors.mutedLight2
+                : SyColors.sage,
+            onTap: cubit.checkSpeak,
           ),
       ],
     );

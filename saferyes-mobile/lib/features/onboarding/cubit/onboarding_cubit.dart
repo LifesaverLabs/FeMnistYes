@@ -5,9 +5,13 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/data/repositories/safeword_words.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
+import 'package:saferyes/data/services/listening/safeword_trial_service.dart';
 import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
+import 'package:saferyes/data/services/listening_service.dart'
+    show SafewordKind;
 import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/domain/common.dart';
@@ -49,11 +53,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final PermissionService? permissions,
     final BiometricAuthenticator? biometric,
     final VoiceEnrollmentService? voiceEnrollment,
+    final SafewordTrialService? safewordTrial,
     this.onTermsAccepted,
   }) : _identity = identity,
        _permissions = permissions,
        _biometric = biometric,
        _voiceEnrollment = voiceEnrollment,
+       _safewordTrial = safewordTrial,
        _authService = authService ?? LocalAuthService(),
        _planSnapshot =
            planSnapshot ??
@@ -138,6 +144,8 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     yellowWord: j['yellowWord'] as String? ?? kDefaultYellowWord,
     redWord: j['redWord'] as String? ?? kDefaultRedWord,
     voiceRecordings: (j['voiceRecordings'] as num?)?.toInt() ?? 0,
+    checkYellowPassed: j['checkYellowPassed'] as bool? ?? false,
+    checkRedPassed: j['checkRedPassed'] as bool? ?? false,
     pairSubStep: _byName(PairSubStep.values, j['pairSubStep'], PairSubStep.ask),
   );
 
@@ -185,6 +193,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// triggers the real enrolment.
   final VoiceEnrollmentService? _voiceEnrollment;
   final List<String> _voiceSamples = <String>[];
+
+  /// The live speak-check seam; `null` simulates an instant pass (demo /
+  /// tests). The check step refuses to confirm the chosen safewords until a
+  /// trial for EACH word reports [SafewordTrialOutcome.passed].
+  final SafewordTrialService? _safewordTrial;
   final PlanSnapshotProvider _planSnapshot;
   final TimerFactory _timerFactory;
   final String _storeName;
@@ -199,6 +212,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   @override
   Future<void> close() {
     _inviteTimer?.cancel();
+    unawaited(_safewordTrial?.cancel());
     return super.close();
   }
 
@@ -544,6 +558,160 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   /// The record button is disabled while a capture / enrol is in flight.
   bool get voiceBusy => state.voiceRecording || state.voiceEnrolling;
+
+  // ── Check step: prove the safewords land ───────────────────────────────
+  //
+  // The mandatory gate between enrolment and pairing: each chosen word must
+  // be spoken aloud and pass the live trial — the ASR heard it AND the
+  // voiceprint matched this user — before the words are confirmed and
+  // persisted. Words that can't pass are changed, not shipped.
+
+  void toCheck() => emit(
+    state.copyWith(
+      step: OnboardingStep.check,
+      checkListening: false,
+      checkOutcome: null,
+    ),
+  );
+
+  /// Which word the next trial targets — yellow first, then red.
+  SafewordKind get checkTargetKind =>
+      state.checkYellowPassed ? SafewordKind.red : SafewordKind.yellow;
+
+  String get checkTargetWord => checkTargetKind == SafewordKind.yellow
+      ? state.yellowWord
+      : state.redWord;
+
+  /// Both words proven — the confirm button unlocks.
+  bool get checkDone => state.checkYellowPassed && state.checkRedPassed;
+
+  /// Words checked so far (0–2), for the step's progress bars.
+  int get checkPassedCount =>
+      (state.checkYellowPassed ? 1 : 0) + (state.checkRedPassed ? 1 : 0);
+
+  /// Runs one live trial for [checkTargetKind]. With no service (demo /
+  /// tests) the trial just passes so the flow advances.
+  Future<void> checkSpeak() async {
+    if (checkDone || state.checkListening) {
+      return;
+    }
+    final SafewordTrialService? trial = _safewordTrial;
+    if (trial == null) {
+      _applyTrialOutcome(SafewordTrialOutcome.passed, checkTargetKind);
+      return;
+    }
+    final SafewordKind target = checkTargetKind;
+    emit(state.copyWith(checkListening: true, checkOutcome: null));
+    final SafewordTrialOutcome outcome = await trial.run(
+      yellowWord: state.yellowWord,
+      redWord: state.redWord,
+      expectKind: target,
+    );
+    if (isClosed) {
+      return;
+    }
+    _applyTrialOutcome(outcome, target);
+  }
+
+  void _applyTrialOutcome(
+    final SafewordTrialOutcome outcome,
+    final SafewordKind target,
+  ) {
+    switch (outcome) {
+      case SafewordTrialOutcome.passed:
+        emit(
+          state.copyWith(
+            checkListening: false,
+            checkOutcome: null,
+            checkYellowPassed:
+                state.checkYellowPassed || target == SafewordKind.yellow,
+            checkRedPassed:
+                state.checkRedPassed || target == SafewordKind.red,
+          ),
+        );
+      case SafewordTrialOutcome.cancelled:
+        emit(state.copyWith(checkListening: false, checkOutcome: null));
+      case SafewordTrialOutcome.notHeard:
+      case SafewordTrialOutcome.notYourVoice:
+      case SafewordTrialOutcome.unavailable:
+        emit(state.copyWith(checkListening: false, checkOutcome: outcome));
+    }
+  }
+
+  /// The word didn't land — go back and choose different words. The voice
+  /// enrolment is reset too: its second and third prompts speak the chosen
+  /// words, so new words need a fresh voiceprint.
+  void checkPickNewWords() {
+    _voiceSamples.clear();
+    emit(
+      state.copyWith(
+        step: OnboardingStep.words,
+        voiceRecordings: 0,
+        voiceEnrollFailed: false,
+        checkYellowPassed: false,
+        checkRedPassed: false,
+        checkListening: false,
+        checkOutcome: null,
+      ),
+    );
+  }
+
+  /// The voice didn't match — keep the words, redo the voiceprint.
+  void checkReRecordVoice() {
+    _voiceSamples.clear();
+    emit(
+      state.copyWith(
+        step: OnboardingStep.voice,
+        voiceRecordings: 0,
+        voiceEnrollFailed: false,
+        checkYellowPassed: false,
+        checkRedPassed: false,
+        checkListening: false,
+        checkOutcome: null,
+      ),
+    );
+  }
+
+  /// Both words proven: persist them as the couple's CONFIRMED safewords —
+  /// the ones the live session will listen for — and move on to pairing.
+  Future<void> checkConfirm() async {
+    if (!checkDone) {
+      return;
+    }
+    final SettingsStore? store = _store;
+    if (store != null) {
+      await SafewordWordsStore(
+        store,
+      ).save(yellow: state.yellowWord, red: state.redWord);
+      if (isClosed) {
+        return;
+      }
+    }
+    toPair();
+  }
+
+  String get checkPhrase => checkDone
+      ? kCheckPhraseDone
+      : '“$checkTargetWord”';
+
+  String get checkButtonLabel {
+    if (state.checkListening) {
+      return kCheckBtnListening;
+    }
+    if (checkDone) {
+      return kCheckBtnConfirmed;
+    }
+    return state.checkOutcome == null ? kCheckBtnSpeak : kCheckBtnRetry;
+  }
+
+  /// The failure explainer under the button, or null when there is nothing
+  /// to explain.
+  String? get checkFailText => switch (state.checkOutcome) {
+    SafewordTrialOutcome.notHeard => kCheckFailNotHeard,
+    SafewordTrialOutcome.notYourVoice => kCheckFailNotYou,
+    SafewordTrialOutcome.unavailable => kCheckFailUnavailable,
+    _ => null,
+  };
 
   // ── Pair step (spec 06 §3.8) ───────────────────────────────────────────
 

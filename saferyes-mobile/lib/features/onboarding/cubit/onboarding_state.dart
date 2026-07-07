@@ -3,6 +3,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:saferyes/data/repositories/settings_store.dart'
     show SettingsStore;
+import 'package:saferyes/data/services/listening/safeword_trial_service.dart'
+    show SafewordTrialOutcome;
 
 import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
 import 'package:saferyes/features/onboarding/screens/onboarding_host.dart'
@@ -17,6 +19,7 @@ enum OnboardingStep {
   lock,
   words,
   voice,
+  check,
   pair,
   trial,
   done,
@@ -37,6 +40,8 @@ enum PairLaunch { qr, bump }
 /// The user's choice on the trial gate — the caller applies it to
 /// PartnershipCubit (`startTrialAsPrimary` / `becomeSecondary`).
 enum TrialChoice { subscribe, partnerCovers, keep }
+
+const Object _unsetOutcome = Object();
 
 /// Onboarding / first-run state (spec 07 §1.2 "Onboarding / first run").
 class OnboardingState extends Equatable {
@@ -63,6 +68,10 @@ class OnboardingState extends Equatable {
     this.voiceRecording = false,
     this.voiceEnrolling = false,
     this.voiceEnrollFailed = false,
+    this.checkYellowPassed = false,
+    this.checkRedPassed = false,
+    this.checkListening = false,
+    this.checkOutcome,
     this.pairSubStep = PairSubStep.ask,
     this.inviteCopied = false,
     this.resumeAfterPairing = false,
@@ -136,6 +145,20 @@ class OnboardingState extends Equatable {
   /// the UI offers a re-record.
   final bool voiceEnrollFailed;
 
+  /// The mandatory safeword speak-check (check step): each chosen word must
+  /// be spoken aloud, heard by the ASR, AND attributed to this user by the
+  /// voiceprint before the words are confirmed. Yellow is checked first,
+  /// then red; both true unlocks continue.
+  final bool checkYellowPassed;
+  final bool checkRedPassed;
+
+  /// A speak-check trial is live right now (mic listening).
+  final bool checkListening;
+
+  /// How the LAST trial ended — null before the first attempt and while one
+  /// is running; [SafewordTrialOutcome.passed] clears to null on advance.
+  final SafewordTrialOutcome? checkOutcome;
+
   /// Pair-step sub-state.
   final PairSubStep pairSubStep;
 
@@ -186,6 +209,10 @@ class OnboardingState extends Equatable {
     final bool? voiceRecording,
     final bool? voiceEnrolling,
     final bool? voiceEnrollFailed,
+    final bool? checkYellowPassed,
+    final bool? checkRedPassed,
+    final bool? checkListening,
+    final Object? checkOutcome = _unsetOutcome,
     final PairSubStep? pairSubStep,
     final bool? inviteCopied,
     final bool? resumeAfterPairing,
@@ -216,6 +243,12 @@ class OnboardingState extends Equatable {
     voiceRecording: voiceRecording ?? this.voiceRecording,
     voiceEnrolling: voiceEnrolling ?? this.voiceEnrolling,
     voiceEnrollFailed: voiceEnrollFailed ?? this.voiceEnrollFailed,
+    checkYellowPassed: checkYellowPassed ?? this.checkYellowPassed,
+    checkRedPassed: checkRedPassed ?? this.checkRedPassed,
+    checkListening: checkListening ?? this.checkListening,
+    checkOutcome: identical(checkOutcome, _unsetOutcome)
+        ? this.checkOutcome
+        : checkOutcome as SafewordTrialOutcome?,
     pairSubStep: pairSubStep ?? this.pairSubStep,
     inviteCopied: inviteCopied ?? this.inviteCopied,
     resumeAfterPairing: resumeAfterPairing ?? this.resumeAfterPairing,
@@ -248,6 +281,8 @@ class OnboardingState extends Equatable {
     'yellowWord': yellowWord,
     'redWord': redWord,
     'voiceRecordings': voiceRecordings,
+    'checkYellowPassed': checkYellowPassed,
+    'checkRedPassed': checkRedPassed,
     'pairSubStep': pairSubStep.name,
   };
 
@@ -275,6 +310,10 @@ class OnboardingState extends Equatable {
     voiceRecording,
     voiceEnrolling,
     voiceEnrollFailed,
+    checkYellowPassed,
+    checkRedPassed,
+    checkListening,
+    checkOutcome,
     pairSubStep,
     inviteCopied,
     resumeAfterPairing,
