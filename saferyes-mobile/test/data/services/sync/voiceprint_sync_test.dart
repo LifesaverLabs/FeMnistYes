@@ -51,10 +51,21 @@ class FakeSyncTransport implements SyncTransport {
   }
 }
 
-Future<void> pump([final int turns = 12]) async {
-  for (var i = 0; i < turns; i++) {
-    await Future<void>.delayed(Duration.zero);
+/// Polls [ready] until it returns true or the deadline passes. Fixed
+/// event-loop-turn pumping is flaky here: the stores do real file I/O,
+/// which under a loaded test machine outlives any fixed number of turns.
+Future<void> pumpUntil(
+  final Future<bool> Function() ready, {
+  final Duration timeout = const Duration(seconds: 5),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(deadline)) {
+    if (await ready()) {
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 10));
   }
+  // Let the expectations report the actual state.
 }
 
 Voiceprint _ownPrint(final List<List<double>> embeddings) =>
@@ -128,7 +139,7 @@ void main() {
         [0.4, 0.5, 0.6],
       ]),
     );
-    await pump();
+    await pumpUntil(() async => (await bobStore.load()).isNotEmpty);
 
     final bobPrints = await bobStore.load();
     expect(bobPrints, hasLength(1));
@@ -156,7 +167,11 @@ void main() {
         [0.0, 1.0],
       ]),
     );
-    await pump();
+    await pumpUntil(
+      () async =>
+          (await aliceStore.load()).length == 2 &&
+          (await bobStore.load()).length == 2,
+    );
 
     final alicePrints = await aliceStore.load();
     final bobPrints = await bobStore.load();
@@ -186,13 +201,16 @@ void main() {
         [0.1, 0.1],
       ]),
     );
-    await pump();
+    await pumpUntil(() async => (await bobStore.load()).isNotEmpty);
     await aliceStore.save(
       _ownPrint([
         [0.9, 0.9],
       ]),
     );
-    await pump();
+    await pumpUntil(() async {
+      final prints = await bobStore.load();
+      return prints.isNotEmpty && prints.first.embeddings.first[0] == 0.9;
+    });
 
     final bobPrints = await bobStore.load();
     expect(bobPrints, hasLength(1));
@@ -205,7 +223,7 @@ void main() {
     VoiceprintSyncHandler(bobStore).applyRemote(<String, Object?>{
       'embeddings': 'garbage',
     });
-    await pump();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(await bobStore.load(), isEmpty);
   });
 }
