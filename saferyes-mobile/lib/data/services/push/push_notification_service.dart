@@ -129,11 +129,18 @@ class FirebasePushNotificationService implements PushNotificationService {
   @override
   Future<String?> initialize() async {
     try {
-      await _messaging.requestPermission();
-      // Deliberately NO onMessage → show handler: a foreground wake reaches the
-      // author too, and showing it there would notify them of their own action.
-      // The couple-sync inbound path calls showPartnerUpdate() for real partner
-      // frames only; a backgrounded partner is covered by the background handler.
+      // Deliberately NO requestPermission() here: this runs at cold launch
+      // (before runApp), where an out-of-the-blue OS dialog has no context
+      // and — worse — burns Android 13+'s two-strike prompt budget before
+      // the onboarding permissions step ever gets to ask properly. The
+      // onboarding step owns the notification prompt; the FCM token doesn't
+      // need the permission (alerts simply stay hidden until granted).
+      //
+      // Deliberately NO onMessage → show handler either: a foreground wake
+      // reaches the author too, and showing it there would notify them of
+      // their own action. The couple-sync inbound path calls
+      // showPartnerUpdate() for real partner frames only; a backgrounded
+      // partner is covered by the background handler.
       return await _messaging.getToken();
     } on Object catch (e) {
       debugPrint('[Push] initialize failed: $e');
