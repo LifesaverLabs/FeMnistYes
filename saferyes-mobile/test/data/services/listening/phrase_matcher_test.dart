@@ -168,4 +168,45 @@ void main() {
       expect(window.joined(t0), isEmpty);
     });
   });
+
+  group('ASR word-split and apostrophe robustness (speaker_eval findings)', () {
+    test('a compound safeword split by the ASR still matches', () {
+      // Streaming BPE ASR emits "Mayday" as "MAY DAY".
+      final m = PhraseMatcher(yellowWord: 'Pineapple', redWord: 'Mayday');
+      final matches = m.match('MAY DAY');
+      expect(matches, hasLength(1));
+      expect(matches.single.kind, SafewordKind.red);
+      expect(matches.single.confidence, 1.0);
+    });
+
+    test('a split compound inside a sentence matches', () {
+      final m = PhraseMatcher(yellowWord: 'Butterfly', redWord: 'Mayday');
+      expect(
+        m.match('i said may day everything stops now').single.kind,
+        SafewordKind.red,
+      );
+      expect(
+        m.match('wait butter fly slow down').single.kind,
+        SafewordKind.yellow,
+      );
+    });
+
+    test('possessive ASR artifacts cost edit distance, not the word', () {
+      // "banana split" often comes out "BANANA'S SPLIT".
+      final m = PhraseMatcher(yellowWord: 'Zinnia', redWord: 'Banana split');
+      final matches = m.match("BANANA'S SPLIT");
+      expect(matches, hasLength(1));
+      expect(matches.single.kind, SafewordKind.red);
+    });
+
+    test('short-word strictness survives joining', () {
+      final m = PhraseMatcher(yellowWord: 'Yellow', redWord: 'Red');
+      // The classic guard stays: "rad" never fires "red" (short words get
+      // zero tolerance), even though joins add candidate windows.
+      expect(m.match('rad idea'), isEmpty);
+      // A safeword the ASR split in half still lands (joined "yelow" is
+      // within the 6-letter tolerance) — safety-first fuzziness on purpose.
+      expect(m.match('ye low battery').single.kind, SafewordKind.yellow);
+    });
+  });
 }

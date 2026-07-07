@@ -47,6 +47,11 @@ class PhraseMatcher {
   /// All configured phrases found in [transcript] (at most one match per
   /// kind), best-scoring window first per entry, red before yellow before
   /// green.
+  ///
+  /// Besides the transcript as heard, each adjacent word pair is also tried
+  /// joined: streaming BPE ASR splits compound safewords ("Mayday" comes out
+  /// "MAY DAY"), which per-word alignment alone can never absorb — measured
+  /// by tool/speaker_eval.dart on the TTS corpus.
   List<PhraseMatch> match(final String transcript) {
     final words = normalize(transcript);
     if (words.isEmpty) {
@@ -55,25 +60,45 @@ class PhraseMatcher {
 
     final matches = <PhraseMatch>[];
     for (final entry in _entries) {
-      final confidence = _bestWindowScore(words, entry.words);
-      if (confidence != null) {
+      double? best = _bestWindowScore(words, entry.words);
+      for (final variant in _joinedVariants(words)) {
+        final score = _bestWindowScore(variant, entry.words);
+        if (score != null && (best == null || score > best)) {
+          best = score;
+        }
+      }
+      if (best != null) {
         matches.add(
-          PhraseMatch(
-            kind: entry.kind,
-            phrase: entry.phrase,
-            confidence: confidence,
-          ),
+          PhraseMatch(kind: entry.kind, phrase: entry.phrase, confidence: best),
         );
       }
     }
     return matches;
   }
 
+  /// Every variant of [words] with one adjacent pair joined —
+  /// ["i", "said", "may", "day"] yields (among others)
+  /// ["i", "said", "mayday"].
+  static Iterable<List<String>> _joinedVariants(
+    final List<String> words,
+  ) sync* {
+    for (var i = 0; i + 1 < words.length; i++) {
+      yield [
+        ...words.take(i),
+        words[i] + words[i + 1],
+        ...words.skip(i + 2),
+      ];
+    }
+  }
+
   /// Lowercased words with punctuation stripped — "Yes, yes!" becomes
-  /// ["yes", "yes"].
+  /// ["yes", "yes"]. Apostrophes are dropped entirely (not split on): the
+  /// ASR loves possessive artifacts ("BANANA'S" for "bananas"), and a
+  /// stray apostrophe must cost edit distance 1, not break the word.
   static List<String> normalize(final String text) => text
       .toLowerCase()
-      .replaceAll(RegExp("[^a-z0-9']+"), ' ')
+      .replaceAll("'", '')
+      .replaceAll(RegExp('[^a-z0-9]+'), ' ')
       .trim()
       .split(' ')
       .where((final w) => w.isNotEmpty)
