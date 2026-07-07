@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_copy.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_state.dart';
@@ -18,8 +19,9 @@ import 'package:saferyes/features/ground_rules/cubit/ground_rules_state.dart';
 /// awaitingPartner) are never stored. With no store the cubit runs purely
 /// in-memory.
 class GroundRulesCubit extends Cubit<GroundRulesState> {
-  GroundRulesCubit({final SettingsStore? store})
+  GroundRulesCubit({final SettingsStore? store, final Clock? clock})
     : _store = store,
+      _clock = clock,
       super(const GroundRulesState()) {
     if (store != null) {
       _hydrate(store);
@@ -27,6 +29,24 @@ class GroundRulesCubit extends Cubit<GroundRulesState> {
   }
 
   final SettingsStore? _store;
+
+  /// Real confirm-date stamps ("Jul 7") when supplied; the demo keeps the
+  /// prototype's literal 'today'.
+  final Clock? _clock;
+
+  static const List<String> _months = <String>[
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  String get _stampNow {
+    final Clock? clock = _clock;
+    if (clock == null) {
+      return groundRulesStampToday;
+    }
+    final DateTime now = clock.now();
+    return '${_months[now.month - 1]} ${now.day}';
+  }
 
   static const String _keyRules = 'groundRules.rules';
   static const String _keyConfirmStamp = 'groundRules.confirmStamp';
@@ -140,7 +160,7 @@ class GroundRulesCubit extends Cubit<GroundRulesState> {
         view: GroundRulesView.edit,
         hasUnsentChanges: false,
         awaitingPartner: false,
-        confirmStamp: groundRulesStampToday,
+        confirmStamp: _stampNow,
         newRuleInput: '',
       ),
     );

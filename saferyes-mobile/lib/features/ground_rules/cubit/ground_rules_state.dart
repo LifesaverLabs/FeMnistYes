@@ -54,7 +54,9 @@ class GroundRulesState extends Equatable {
       (mySex == Sex.male && partnerSex == Sex.female);
 
   /// "No choking" always; "No anal sex" only for different-sex
-  /// pairings; then the three universal suggestions.
+  /// pairings; then the universal suggestions — including the messy
+  /// modern-dating realities (testing, exes, endings) couples rarely
+  /// raise unprompted.
   List<RuleSuggestion> get suggestions => [
     const RuleSuggestion(groundRulesSuggestChoking, hasInfo: true),
     if (differentSex)
@@ -62,6 +64,10 @@ class GroundRulesState extends Equatable {
     const RuleSuggestion(groundRulesSuggestPhones),
     const RuleSuggestion(groundRulesSuggestPhotos),
     const RuleSuggestion(groundRulesSuggestSober),
+    const RuleSuggestion(groundRulesSuggestTested),
+    const RuleSuggestion(groundRulesSuggestMorningText),
+    const RuleSuggestion(groundRulesSuggestNoGhosting),
+    const RuleSuggestion(groundRulesSuggestExes),
   ];
 
   /// Collapsed-row subtitle.

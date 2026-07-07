@@ -406,7 +406,8 @@ class SaferYesApp extends StatelessWidget {
                 create: (_) => ConsentPulseCubit(store: settingsStore),
               ),
               BlocProvider(
-                create: (_) => GroundRulesCubit(store: settingsStore),
+                create: (_) =>
+                    GroundRulesCubit(store: settingsStore, clock: clock),
               ),
               BlocProvider(
                 create: (_) => BirthControlCubit(store: settingsStore),

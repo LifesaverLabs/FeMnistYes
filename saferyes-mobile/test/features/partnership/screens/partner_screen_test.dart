@@ -53,7 +53,7 @@ void main() {
     expect(find.text('Linked · phone paired'), findsOneWidget);
     expect(find.text('SET UP TOGETHER'), findsOneWidget);
     expect(find.text('Ground rules'), findsOneWidget);
-    expect(find.text('3 rules · confirmed May 12'), findsOneWidget);
+    expect(find.text('10 rules · confirmed May 12'), findsOneWidget);
     expect(find.text('STI conversation'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget); // STI not done → Start pill
     expect(find.textContaining('Six months together'), findsOneWidget);

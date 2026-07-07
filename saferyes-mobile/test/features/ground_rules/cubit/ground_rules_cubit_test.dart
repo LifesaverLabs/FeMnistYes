@@ -11,14 +11,11 @@ void main() {
   group('defaults', () {
     test('starts with GR_DEF, May 12 stamp, and derived subs', () {
       const s = GroundRulesState();
-      expect(s.rules, [
-        'Condoms, every time',
-        'Check in before anything new',
-        '“Yellow” means pause, no questions',
-      ]);
+      expect(s.rules, groundRulesDefaultRules);
+      expect(s.rules, hasLength(10));
       expect(s.confirmStamp, 'May 12');
-      expect(s.rowSub, '3 rules · confirmed May 12');
-      expect(s.flowSub, '3 of them, as you agreed on May 12.');
+      expect(s.rowSub, '10 rules · confirmed May 12');
+      expect(s.flowSub, '10 of them, as you agreed on May 12.');
       expect(s.hasUnsentChanges, isFalse);
       expect(s.awaitingPartner, isFalse);
       expect(s.sendEnabled, isFalse);
@@ -39,6 +36,10 @@ void main() {
         'Phones stay out of reach',
         'No photos, ever',
         'Nothing new without a sober yes',
+        'Fresh STI results before we go further',
+        'Morning-after text, always',
+        'If it’s over, we say so — no ghosting',
+        'Exes come up before they come around',
       ]);
       expect(s.suggestions[0].hasInfo, isTrue);
       expect(s.suggestions[1].hasInfo, isTrue);
@@ -60,6 +61,10 @@ void main() {
         'Phones stay out of reach',
         'No photos, ever',
         'Nothing new without a sober yes',
+        'Fresh STI results before we go further',
+        'Morning-after text, always',
+        'If it’s over, we say so — no ghosting',
+        'Exes come up before they come around',
       ]);
     });
 
@@ -100,8 +105,8 @@ void main() {
       act: (final cubit) => cubit.deleteRule(1),
       verify: (final cubit) {
         expect(cubit.state.rules, [
-          'Condoms, every time',
-          '“Yellow” means pause, no questions',
+          for (var i = 0; i < groundRulesDefaultRules.length; i++)
+            if (i != 1) groundRulesDefaultRules[i],
         ]);
         expect(cubit.state.hasUnsentChanges, isTrue);
       },
@@ -110,7 +115,7 @@ void main() {
     blocTest<GroundRulesCubit, GroundRulesState>(
       'deleting an out-of-range index is a no-op',
       build: GroundRulesCubit.new,
-      act: (final cubit) => cubit.deleteRule(7),
+      act: (final cubit) => cubit.deleteRule(99),
       expect: () => const <GroundRulesState>[],
     );
 
@@ -121,7 +126,7 @@ void main() {
         ..newRuleChanged('   ')
         ..addRule(),
       verify: (final cubit) {
-        expect(cubit.state.rules.length, 3);
+        expect(cubit.state.rules.length, groundRulesDefaultRules.length);
         expect(cubit.state.hasUnsentChanges, isFalse);
       },
     );
@@ -269,8 +274,8 @@ void main() {
         expect(s.awaitingPartner, isFalse);
         expect(s.confirmStamp, 'today');
         expect(s.newRuleInput, '');
-        expect(s.rules.length, 4);
-        expect(s.rowSub, '4 rules · confirmed today');
+        expect(s.rules.length, groundRulesDefaultRules.length + 1);
+        expect(s.rowSub, '${groundRulesDefaultRules.length + 1} rules · confirmed today');
       },
     );
   });
