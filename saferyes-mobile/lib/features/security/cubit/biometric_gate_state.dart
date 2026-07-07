@@ -25,6 +25,7 @@ class BiometricGateState extends Equatable {
     this.action,
     this.phase = BiometricPhase.prompt,
     this.pinDigits = 0,
+    this.pinError = false,
   });
 
   /// Pending gated action key; `null` = gate closed.
@@ -36,6 +37,9 @@ class BiometricGateState extends Equatable {
   /// Backup-PIN digits entered (0–4).
   final int pinDigits;
 
+  /// The last full PIN entry didn't match (cleared on the next digit).
+  final bool pinError;
+
   /// The gate sheet is showing.
   bool get isOpen => action != null;
 
@@ -43,14 +47,16 @@ class BiometricGateState extends Equatable {
     final Object? action = _unset,
     final BiometricPhase? phase,
     final int? pinDigits,
+    final bool? pinError,
   }) => BiometricGateState(
     action: identical(action, _unset)
         ? this.action
         : action as BiometricAction?,
     phase: phase ?? this.phase,
     pinDigits: pinDigits ?? this.pinDigits,
+    pinError: pinError ?? this.pinError,
   );
 
   @override
-  List<Object?> get props => <Object?>[action, phase, pinDigits];
+  List<Object?> get props => <Object?>[action, phase, pinDigits, pinError];
 }

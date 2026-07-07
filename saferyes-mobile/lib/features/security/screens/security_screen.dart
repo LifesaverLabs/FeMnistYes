@@ -110,7 +110,7 @@ class _PinDots extends StatelessWidget {
 class _Keypad extends StatelessWidget {
   const _Keypad({required this.onDigit, required this.onBackspace});
 
-  final VoidCallback onDigit;
+  final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
 
   @override
@@ -152,7 +152,7 @@ class _Key extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onDigit;
+  final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
 
   @override
@@ -169,7 +169,7 @@ class _Key extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: back ? onBackspace : onDigit,
+          onTap: back ? onBackspace : () => onDigit(label),
           child: Center(
             child: back
                 ? const Icon(Symbols.backspace, size: 23, color: SyColors.ink)

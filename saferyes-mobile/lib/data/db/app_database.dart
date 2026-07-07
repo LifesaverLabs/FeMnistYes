@@ -60,6 +60,14 @@ class AppDatabase extends _$AppDatabase {
     },
   );
 
+  /// Deletes EVERY row in EVERY table (delete-account): settings, recording
+  /// metadata, and encrypted clip blobs. One transaction — all or nothing.
+  Future<void> eraseEverything() => transaction(() async {
+    for (final table in allTables) {
+      await delete(table).go();
+    }
+  });
+
   /// Reads a raw value, or null when the key is unset.
   Future<String?> getValue(final String key) async {
     final row = await (select(

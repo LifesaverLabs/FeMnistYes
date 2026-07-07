@@ -45,7 +45,11 @@ class BiometricGateOverlay extends StatelessWidget {
               BiometricPhase.prompt => _Prompt(cubit: cubit),
               BiometricPhase.scanning => const _Scanning(),
               BiometricPhase.success => const _Success(),
-              BiometricPhase.pin => _Pin(cubit: cubit, digits: state.pinDigits),
+              BiometricPhase.pin => _Pin(
+                cubit: cubit,
+                digits: state.pinDigits,
+                error: state.pinError,
+              ),
             },
           ),
         ),
@@ -176,10 +180,11 @@ class _Success extends StatelessWidget {
 }
 
 class _Pin extends StatelessWidget {
-  const _Pin({required this.cubit, required this.digits});
+  const _Pin({required this.cubit, required this.digits, required this.error});
 
   final BiometricGateCubit cubit;
   final int digits;
+  final bool error;
 
   @override
   Widget build(final BuildContext context) {
@@ -203,11 +208,26 @@ class _Pin extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: i < digits ? SyColors.sage : Colors.transparent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: SyColors.mutedLight2, width: 1.5),
+                  border: Border.all(
+                    color: error ? SyColors.red : SyColors.mutedLight2,
+                    width: 1.5,
+                  ),
                 ),
               ),
           ],
         ),
+        if (error) ...[
+          const SizedBox(height: 10),
+          const Text(
+            "That's not it — try again",
+            style: TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: SyColors.red,
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         for (final row in const [
           ['1', '2', '3'],
@@ -253,7 +273,7 @@ class _Key extends StatelessWidget {
       width: 72,
       height: 56,
       child: TextButton(
-        onPressed: back ? cubit.pinBackspace : cubit.pinDigit,
+        onPressed: back ? cubit.pinBackspace : () => cubit.pinDigit(label),
         child: back
             ? const Icon(Symbols.backspace, size: 22, color: SyColors.ink)
             : Text(

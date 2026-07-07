@@ -6,8 +6,12 @@ import 'dart:ui' show VoidCallback;
 import 'package:bloc/bloc.dart';
 
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
+import 'package:saferyes/data/services/security/pin_store.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_copy.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
+
+/// Verifies an entered backup PIN — [PinStore.verify] in production.
+typedef PinVerifier = Future<PinVerdict> Function(String digits);
 
 /// Builds timers — injectable so tests fire them manually.
 typedef TimerFactory =
@@ -30,8 +34,12 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
   BiometricGateCubit({
     final TimerFactory? timerFactory,
     final BiometricAuthenticator? authenticator,
+    final PinVerifier? pinVerifier,
+    final VoidCallback? onDuress,
   }) : _timerFactory = timerFactory ?? _realTimer,
        _authenticator = authenticator,
+       _pinVerifier = pinVerifier,
+       _onDuress = onDuress,
        super(const BiometricGateState());
 
   final TimerFactory _timerFactory;
@@ -39,6 +47,17 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
   /// When supplied, [scan] confirms through the real OS prompt; otherwise it
   /// runs the built-in simulated scan (demo).
   final BiometricAuthenticator? _authenticator;
+
+  /// Real backup-PIN check ([PinStore.verify]); null keeps the prototype's
+  /// any-4-digits pass (demo / tests only — production MUST inject this,
+  /// otherwise the PIN fallback verifies nothing).
+  final PinVerifier? _pinVerifier;
+
+  /// Fired when the DURESS PIN opens the gate: the gate proceeds normally on
+  /// screen (indistinguishable to an onlooker) while this silently raises
+  /// the alarm.
+  final VoidCallback? _onDuress;
+  final StringBuffer _pinInput = StringBuffer();
   VoidCallback? _onSuccess;
   Timer? _scanTimer;
   Timer? _holdTimer;
@@ -116,32 +135,69 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
     if (!state.isOpen) {
       return;
     }
-    emit(state.copyWith(phase: BiometricPhase.pin, pinDigits: 0));
+    _pinInput.clear();
+    emit(
+      state.copyWith(phase: BiometricPhase.pin, pinDigits: 0, pinError: false),
+    );
   }
 
-  /// PIN keypad digit. The 4th digit holds 140 ms, flips to success, then
-  /// runs the action after the 560 ms hold.
-  void pinDigit() {
+  /// PIN keypad digit. The 4th digit holds 140 ms, VERIFIES against the
+  /// stored backup PIN, then flips to success and runs the action after the
+  /// 560 ms hold. A wrong PIN (or none stored — fail-closed) resets the
+  /// entry with [BiometricGateState.pinError]; the duress PIN succeeds on
+  /// screen while silently raising the alarm.
+  void pinDigit(final String digit) {
     if (state.phase != BiometricPhase.pin || state.pinDigits >= 4) {
       return;
     }
+    _pinInput.write(digit);
     final int n = state.pinDigits + 1;
-    emit(state.copyWith(pinDigits: n));
+    emit(state.copyWith(pinDigits: n, pinError: false));
     if (n < 4) {
       return;
     }
+    final String entered = _pinInput.toString();
+    _pinInput.clear();
     _scanTimer = _timerFactory(kBiometricPinFourthDigitHold, () {
       if (isClosed ||
           state.phase != BiometricPhase.pin ||
           state.pinDigits < 4) {
         return;
       }
-      emit(state.copyWith(phase: BiometricPhase.success));
-      _holdTimer = _timerFactory(kBiometricSuccessHold, () {
-        if (!isClosed && state.phase == BiometricPhase.success) {
-          _runAction();
-        }
-      });
+      final PinVerifier? verify = _pinVerifier;
+      if (verify == null) {
+        _pinVerified(); // Demo / tests: no stored PIN to check against.
+        return;
+      }
+      unawaited(
+        verify(entered).then((final verdict) {
+          if (isClosed || state.phase != BiometricPhase.pin) {
+            return;
+          }
+          switch (verdict) {
+            case PinVerdict.duress:
+              // Open normally on screen; raise the alarm silently.
+              _onDuress?.call();
+              _pinVerified();
+            case PinVerdict.match:
+              _pinVerified();
+            case PinVerdict.noMatch:
+            case PinVerdict.notSet:
+              // Fail closed — notSet means no backup PIN exists, so the
+              // fallback cannot vouch for the owner. Biometrics still work.
+              emit(state.copyWith(pinDigits: 0, pinError: true));
+          }
+        }),
+      );
+    });
+  }
+
+  void _pinVerified() {
+    emit(state.copyWith(phase: BiometricPhase.success));
+    _holdTimer = _timerFactory(kBiometricSuccessHold, () {
+      if (!isClosed && state.phase == BiometricPhase.success) {
+        _runAction();
+      }
     });
   }
 
@@ -149,6 +205,10 @@ class BiometricGateCubit extends Cubit<BiometricGateState> {
     if (state.phase != BiometricPhase.pin || state.pinDigits == 0) {
       return;
     }
+    final String s = _pinInput.toString();
+    _pinInput
+      ..clear()
+      ..write(s.isEmpty ? '' : s.substring(0, s.length - 1));
     emit(state.copyWith(pinDigits: state.pinDigits - 1));
   }
 

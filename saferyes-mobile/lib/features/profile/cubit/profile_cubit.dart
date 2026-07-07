@@ -32,7 +32,9 @@ class ProfileCubit extends Cubit<ProfileState> {
     final FlicButtonService? flicButton,
     final VoiceEnrollmentService? voiceEnrollment,
     final SafewordTrialService? safewordTrial,
+    final Future<void> Function()? onDeleteAccount,
   }) : _store = store,
+       _onDeleteAccount = onDeleteAccount,
        _flic = flicButton,
        _voiceEnrollment = voiceEnrollment,
        _safewordTrial = safewordTrial,
@@ -56,6 +58,12 @@ class ProfileCubit extends Cubit<ProfileState> {
   /// widget tests). Changed words only take effect after each new word
   /// passes a trial, and the voice check runs a real probe through it.
   final SafewordTrialService? _safewordTrial;
+
+  /// The REAL account deletion (AccountEraser at the composition root):
+  /// wipes the encrypted DB, voiceprints, every keychain secret, and revokes
+  /// the cloud identity. `null` keeps the prototype's state-only flip
+  /// (demo / widget tests).
+  final Future<void> Function()? _onDeleteAccount;
 
   /// The real Flic seam; `null` on the demo path (widget tests) where the
   /// bystander flow is fully simulated.
@@ -291,10 +299,21 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   void armDelete() => emit(state.copyWith(deleteArmed: true));
 
-  /// Only ever run as the biometric gate's success callback.
-  void confirmDelete() => emit(
-    state.copyWith(deleteOpen: false, deleteArmed: false, deleteDone: true),
-  );
+  /// Only ever run as the biometric gate's success callback. With a real
+  /// eraser this ACTUALLY deletes everything (DB, voiceprints, keychain,
+  /// cloud identity) before showing the done state.
+  Future<void> confirmDelete() async {
+    final Future<void> Function()? erase = _onDeleteAccount;
+    if (erase != null) {
+      await erase();
+    }
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(deleteOpen: false, deleteArmed: false, deleteDone: true),
+    );
+  }
 
   // ── Practice safewords ─────────────────────────────────────────────────
 

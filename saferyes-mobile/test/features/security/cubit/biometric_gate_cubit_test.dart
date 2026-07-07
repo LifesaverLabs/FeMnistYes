@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:saferyes/data/services/security/pin_store.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 
@@ -113,7 +114,7 @@ void main() {
       final BiometricGateCubit c = build()
         ..scan()
         ..usePin()
-        ..pinDigit();
+        ..pinDigit('1');
       expect(c.state, const BiometricGateState());
       expect(timers.timers, isEmpty);
     });
@@ -193,13 +194,13 @@ void main() {
       expect(c.state.phase, BiometricPhase.pin);
 
       c
-        ..pinDigit()
-        ..pinDigit()
-        ..pinDigit();
+        ..pinDigit('1')
+        ..pinDigit('1')
+        ..pinDigit('1');
       expect(c.state.pinDigits, 3);
       expect(timers.timers, isEmpty, reason: 'no timer until the 4th digit');
 
-      c.pinDigit();
+      c.pinDigit('1');
       expect(c.state.pinDigits, 4, reason: 'holds at 4 during the beat');
       expect(c.state.phase, BiometricPhase.pin);
       expect(timers.timers.single.duration, const Duration(milliseconds: 140));
@@ -217,8 +218,8 @@ void main() {
       final BiometricGateCubit c = build()
         ..arm(BiometricAction.journalDeleteAll, () {})
         ..usePin()
-        ..pinDigit()
-        ..pinDigit()
+        ..pinDigit('1')
+        ..pinDigit('1')
         ..pinBackspace();
       expect(c.state.pinDigits, 1);
       c.pinBackspace();
@@ -232,10 +233,10 @@ void main() {
       c
         ..arm(BiometricAction.standDown, () => runs++)
         ..usePin()
-        ..pinDigit()
-        ..pinDigit()
-        ..pinDigit()
-        ..pinDigit()
+        ..pinDigit('1')
+        ..pinDigit('1')
+        ..pinDigit('1')
+        ..pinDigit('1')
         ..cancel();
       for (final _FakeTimer t in timers.timers) {
         t.fire();
@@ -258,6 +259,104 @@ void main() {
       timers.fireLast(); // success hold → run
       expect(firstRuns, 0);
       expect(secondRuns, 1);
+    });
+  });
+
+  group('real PIN verification (PinVerifier injected)', () {
+    BiometricGateCubit buildVerified({
+      required final PinVerdict verdict,
+      final void Function()? onDuress,
+      final List<String>? entered,
+    }) {
+      timers = _FakeTimerFactory();
+      return BiometricGateCubit(
+        timerFactory: timers.call,
+        pinVerifier: (final digits) async {
+          entered?.add(digits);
+          return verdict;
+        },
+        onDuress: onDuress,
+      );
+    }
+
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    test('the RIGHT pin opens the gate and runs the action', () async {
+      final entered = <String>[];
+      var ran = 0;
+      final c = buildVerified(verdict: PinVerdict.match, entered: entered)
+        ..arm(BiometricAction.end, () => ran++)
+        ..usePin()
+        ..pinDigit('4')
+        ..pinDigit('8')
+        ..pinDigit('2')
+        ..pinDigit('1');
+      timers.fireLast(); // 140 ms hold
+      await settle();
+      expect(entered, ['4821'], reason: 'the actual digits reach the store');
+      expect(c.state.phase, BiometricPhase.success);
+      timers.fireLast(); // 560 ms hold
+      expect(ran, 1);
+    });
+
+    test('a WRONG pin never opens the gate — error, reset, retryable',
+        () async {
+      var ran = 0;
+      final c = buildVerified(verdict: PinVerdict.noMatch)
+        ..arm(BiometricAction.deleteAccount, () => ran++)
+        ..usePin()
+        ..pinDigit('0')
+        ..pinDigit('0')
+        ..pinDigit('0')
+        ..pinDigit('0');
+      timers.fireLast();
+      await settle();
+      expect(ran, 0);
+      expect(c.state.phase, BiometricPhase.pin, reason: 'still gated');
+      expect(c.state.pinDigits, 0);
+      expect(c.state.pinError, isTrue);
+      // The next digit clears the error banner.
+      c.pinDigit('1');
+      expect(c.state.pinError, isFalse);
+    });
+
+    test('no stored PIN fails CLOSED (an attacker cannot pick the fallback '
+        'to bypass biometrics)', () async {
+      var ran = 0;
+      final c = buildVerified(verdict: PinVerdict.notSet)
+        ..arm(BiometricAction.standDown, () => ran++)
+        ..usePin()
+        ..pinDigit('1')
+        ..pinDigit('2')
+        ..pinDigit('3')
+        ..pinDigit('4');
+      timers.fireLast();
+      await settle();
+      expect(ran, 0);
+      expect(c.state.pinError, isTrue);
+    });
+
+    test('the DURESS pin opens the gate normally AND silently raises the '
+        'alarm', () async {
+      var ran = 0;
+      var alarms = 0;
+      final c = buildVerified(
+        verdict: PinVerdict.duress,
+        onDuress: () => alarms++,
+      )
+        ..arm(BiometricAction.imSafe, () => ran++)
+        ..usePin()
+        ..pinDigit('7')
+        ..pinDigit('3')
+        ..pinDigit('6')
+        ..pinDigit('5');
+      timers.fireLast();
+      await settle();
+      expect(alarms, 1);
+      expect(c.state.phase, BiometricPhase.success,
+          reason: 'indistinguishable from a normal unlock on screen');
+      timers.fireLast();
+      expect(ran, 1, reason: 'the on-screen action still runs');
     });
   });
 }

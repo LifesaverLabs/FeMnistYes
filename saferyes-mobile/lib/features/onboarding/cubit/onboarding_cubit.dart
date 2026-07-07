@@ -16,6 +16,7 @@ import 'package:saferyes/data/services/listening_service.dart'
 import 'package:saferyes/data/services/pairing/invite_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
+import 'package:saferyes/data/services/security/pin_store.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/onboarding/cubit/onboarding_copy.dart';
@@ -57,8 +58,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final VoiceEnrollmentService? voiceEnrollment,
     final SafewordTrialService? safewordTrial,
     final InviteService? invite,
+    final PinStore? pins,
     this.onTermsAccepted,
   }) : _identity = identity,
+       _pins = pins,
        _permissions = permissions,
        _biometric = biometric,
        _voiceEnrollment = voiceEnrollment,
@@ -211,6 +214,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// The real partner-invite system; `null` keeps the prototype's placeholder
   /// link + copied-toast affordance (demo / tests).
   final InviteService? _invite;
+
+  /// Real backup-PIN storage (salted hash in the keychain); `null` keeps the
+  /// prototype's count-only lock step (demo / tests).
+  final PinStore? _pins;
+  final StringBuffer _pinInput = StringBuffer();
   final PlanSnapshotProvider _planSnapshot;
   final TimerFactory _timerFactory;
   final String _storeName;
@@ -435,14 +443,28 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   // ── Lock step (PIN + biometrics opt-in) ────────────────────────────────
 
-  void pinDigit() {
+  /// A lock-step keypad digit. The 4th digit — with a real [PinStore] —
+  /// actually stores the backup PIN the biometric gate's fallback verifies
+  /// against.
+  void pinDigit(final String digit) {
     if (state.pinDigits < 4) {
-      emit(state.copyWith(pinDigits: state.pinDigits + 1));
+      _pinInput.write(digit);
+      final int n = state.pinDigits + 1;
+      emit(state.copyWith(pinDigits: n));
+      if (n >= 4) {
+        final String pin = _pinInput.toString();
+        _pinInput.clear();
+        unawaited(_pins?.setPin(pin) ?? Future<void>.value());
+      }
     }
   }
 
   void pinBackspace() {
     if (state.pinDigits > 0) {
+      final String s = _pinInput.toString();
+      _pinInput
+        ..clear()
+        ..write(s.isEmpty ? '' : s.substring(0, s.length - 1));
       emit(state.copyWith(pinDigits: state.pinDigits - 1));
     }
   }
@@ -905,9 +927,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   // ── Sign out (spec 07 §4.17 `soConfirm`, biometric-gated upstream) ─────
 
-  /// Signing out restarts onboarding at the welcome carousel. Clears the
-  /// persisted completion flag so the first-run gate shows onboarding again.
+  /// Signing out REALLY signs out (revokes the auth session), then restarts
+  /// onboarding at the welcome carousel. Clears the persisted completion
+  /// flag so the first-run gate shows onboarding again. On-device data
+  /// (consents, journal, voiceprints) deliberately stays — sign-out is not
+  /// delete-account.
   void restartAfterSignOut() {
+    unawaited(_authService.signOut());
     unawaited(
       _store?.setBool(_kCompleted, value: false) ?? Future<void>.value(),
     );

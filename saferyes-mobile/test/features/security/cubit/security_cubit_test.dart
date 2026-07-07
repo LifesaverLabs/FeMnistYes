@@ -13,15 +13,15 @@ void main() {
       expect(c.state.changePinDone, isFalse);
 
       c
-        ..changePinDigit()
-        ..changePinDigit()
-        ..changePinDigit();
+        ..changePinDigit('1')
+        ..changePinDigit('1')
+        ..changePinDigit('1');
       expect(c.state.changePinDigits, 3);
       expect(c.state.changePinDone, isFalse);
-      c.changePinDigit();
+      c.changePinDigit('1');
       expect(c.state.changePinDigits, 4);
       expect(c.state.changePinDone, isTrue);
-      c.changePinDigit(); // capped
+      c.changePinDigit('1'); // capped
       expect(c.state.changePinDigits, 4);
 
       c.changePinClose();
@@ -33,7 +33,7 @@ void main() {
     test('backspace floors at 0', () {
       final SecurityCubit c = SecurityCubit()
         ..changePinOpen()
-        ..changePinDigit()
+        ..changePinDigit('1')
         ..changePinBackspace()
         ..changePinBackspace();
       expect(c.state.changePinDigits, 0);
@@ -48,12 +48,12 @@ void main() {
       c.duressStart();
       expect(c.state.duressStage, 1);
       c
-        ..duressDigit()
-        ..duressDigit()
-        ..duressDigit();
+        ..duressDigit('1')
+        ..duressDigit('1')
+        ..duressDigit('1');
       expect(c.state.duressStage, 1);
       expect(c.state.duressSet, isFalse);
-      c.duressDigit();
+      c.duressDigit('1');
       expect(c.state.duressDigits, 4);
       expect(c.state.duressStage, 2);
       expect(c.state.duressSet, isTrue);
@@ -63,16 +63,16 @@ void main() {
       final SecurityCubit c = SecurityCubit()
         ..duressOpen()
         ..duressStart()
-        ..duressDigit()
+        ..duressDigit('1')
         ..duressBackspace()
         ..duressBackspace();
       expect(c.state.duressDigits, 0);
 
       c
-        ..duressDigit()
-        ..duressDigit()
-        ..duressDigit()
-        ..duressDigit()
+        ..duressDigit('1')
+        ..duressDigit('1')
+        ..duressDigit('1')
+        ..duressDigit('1')
         ..duressRemove();
       expect(c.state.duressSet, isFalse);
       expect(c.state.duressOpen, isFalse);
@@ -88,10 +88,10 @@ void main() {
       c
         ..duressOpen()
         ..duressStart()
-        ..duressDigit()
-        ..duressDigit()
-        ..duressDigit()
-        ..duressDigit();
+        ..duressDigit('1')
+        ..duressDigit('1')
+        ..duressDigit('1')
+        ..duressDigit('1');
       expect(
         c.duressSub,
         'On · a decoy code that silently alerts Neighbor 911',

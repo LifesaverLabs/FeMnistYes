@@ -17,6 +17,10 @@ abstract class SecureStore {
   Future<String?> read(final String key);
   Future<void> write(final String key, final String value);
   Future<void> delete(final String key);
+
+  /// Wipes EVERY secret this app stored (delete-account): pairing identity,
+  /// session keys, clip key, PINs.
+  Future<void> deleteAll();
 }
 
 /// [SecureStore] backed by the platform keychain/keystore.
@@ -34,6 +38,9 @@ class FlutterSecureStore implements SecureStore {
 
   @override
   Future<void> delete(final String key) => _storage.delete(key: key);
+
+  @override
+  Future<void> deleteAll() => _storage.deleteAll();
 }
 
 /// In-memory [SecureStore] for tests.
@@ -49,6 +56,9 @@ class InMemorySecureStore implements SecureStore {
 
   @override
   Future<void> delete(final String key) async => _values.remove(key);
+
+  @override
+  Future<void> deleteAll() async => _values.clear();
 }
 
 /// The device's long-lived pairing identity and the crypto around it.

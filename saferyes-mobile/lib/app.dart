@@ -12,6 +12,7 @@ import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/ledger/secure_ledger_signer.dart';
 import 'package:saferyes/data/ledger/settings_ledger_store.dart';
+import 'package:saferyes/data/repositories/account_eraser.dart';
 import 'package:saferyes/data/repositories/paired_partner_repository.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
@@ -49,6 +50,7 @@ import 'package:saferyes/data/services/push/firestore_cloud_relay_gateway.dart';
 import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/data/services/safety/trusted_contact_invite_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
+import 'package:saferyes/data/services/security/pin_store.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart'
     show PlatformSessionForegroundService;
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
@@ -282,6 +284,10 @@ class SaferYesApp extends StatelessWidget {
             signer: const SecureLedgerSigner(),
             clock: clock,
           );
+    // Real salted-hash PIN storage when the platform keychain is available
+    // (device); null keeps the prototype's count-only PIN flows (demo/tests).
+    final SecureStore? secure = secureStore;
+    final PinStore? pins = secure == null ? null : PinStore(store: secure);
     return Provider<Clock>.value(
       value: clock,
       child: Provider<AuthService>.value(
@@ -360,6 +366,9 @@ class SaferYesApp extends StatelessWidget {
                   invite: store == null
                       ? null
                       : ShareInviteService(store: store),
+                  // The lock step actually stores the backup PIN the gate's
+                  // fallback verifies against.
+                  pins: pins,
                 ),
               ),
               BlocProvider(
@@ -434,21 +443,48 @@ class SaferYesApp extends StatelessWidget {
                       ctx.read<BondCubit>().markDrillComplete(),
                 ),
               ),
-              BlocProvider(create: (_) => SecurityCubit()),
+              BlocProvider(create: (_) => SecurityCubit(pins: pins)),
               BlocProvider(
-                create: (_) =>
-                    BiometricGateCubit(authenticator: biometricAuthenticator),
+                create: (final ctx) => BiometricGateCubit(
+                  authenticator: biometricAuthenticator,
+                  // Real backup-PIN verification (fail-closed without a
+                  // stored PIN); the DURESS PIN opens the gate normally on
+                  // screen while silently raising the quiet SOS.
+                  pinVerifier: pins?.verify,
+                  onDuress: () =>
+                      unawaited(ctx.read<SafetyCubit>().sosQuiet()),
+                ),
               ),
               BlocProvider(
                 // The bystander-button pairing flow drives the real Flic scan when
                 // a service is injected (device); `null` keeps the simulated flow.
-                create: (_) => ProfileCubit(
+                create: (final ctx) => ProfileCubit(
                   store: settingsStore,
                   flicButton: flicButton,
                   // Real re-record + the live speak-check for changed words
                   // and the voice check; null keeps the simulated flows.
                   voiceEnrollment: voiceEnrollment,
                   safewordTrial: safewordTrial,
+                  // REAL account deletion: DB + voiceprints + keychain +
+                  // cloud identity, then back to onboarding. Null (demo /
+                  // widget tests) keeps the state-only flip.
+                  onDeleteAccount:
+                      (store == null || secure == null || voiceprints == null)
+                      ? null
+                      : () async {
+                          // Read both before the await: no BuildContext use
+                          // across the async gap.
+                          final AuthService auth = ctx.read<AuthService>();
+                          final OnboardingCubit onboarding = ctx
+                              .read<OnboardingCubit>();
+                          await AccountEraser(
+                            db: store.db,
+                            secureStore: secure,
+                            voiceprints: voiceprints!,
+                            auth: auth,
+                          ).eraseAll();
+                          onboarding.restartAfterSignOut();
+                        },
                 ),
               ),
             ],

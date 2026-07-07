@@ -149,6 +149,17 @@ class FirebaseAuthService implements AuthService {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    try {
+      await _auth.currentUser?.delete();
+    } on Object {
+      // requires-recent-login (or offline) — the local wipe still runs;
+      // fall through to a plain sign-out so no session lingers.
+    }
+    await signOut();
+  }
+
+  @override
   Future<void> signOut() async {
     await _auth.signOut();
     try {

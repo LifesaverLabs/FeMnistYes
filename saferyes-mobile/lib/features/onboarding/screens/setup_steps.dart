@@ -411,7 +411,7 @@ class LockStep extends StatelessWidget {
 class _Keypad extends StatelessWidget {
   const _Keypad({required this.onDigit, required this.onDelete});
 
-  final VoidCallback onDigit;
+  final ValueChanged<String> onDigit;
   final VoidCallback onDelete;
 
   @override
@@ -443,7 +443,7 @@ class _Keypad extends StatelessWidget {
               child: k.isEmpty
                   ? const SizedBox.shrink()
                   : GestureDetector(
-                      onTap: k == 'del' ? onDelete : onDigit,
+                      onTap: k == 'del' ? onDelete : () => onDigit(k),
                       behavior: HitTestBehavior.opaque,
                       child: Container(
                         decoration: BoxDecoration(

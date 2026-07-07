@@ -29,6 +29,12 @@ abstract interface class AuthService {
   });
 
   Future<void> signOut();
+
+  /// Permanently deletes the signed-in account (delete-account flow). Never
+  /// throws: providers that require a recent login fall back to signing out
+  /// (the local data wipe is what protects the user; the cloud identity can
+  /// be re-deleted on next sign-in).
+  Future<void> deleteAccount();
 }
 
 /// Demo / offline implementation: creates a local profile with no cloud, and
@@ -58,6 +64,11 @@ class LocalAuthService implements AuthService {
 
   @override
   Future<void> signOut() async {
+    _current = null;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
     _current = null;
   }
 

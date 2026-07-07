@@ -43,6 +43,11 @@ class _FakeAuthService implements AuthService {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    _current = null;
+  }
+
+  @override
   Future<AuthUser?> signInWithEmail({
     required final String email,
     required final String password,
@@ -459,7 +464,7 @@ void main() {
     test('digits cap at 4; backspace floors at 0', () {
       final OnboardingCubit c = build();
       for (var i = 0; i < 6; i++) {
-        c.pinDigit();
+        c.pinDigit('1');
       }
       expect(c.state.pinDigits, 4);
       expect(c.pinSet, isTrue);

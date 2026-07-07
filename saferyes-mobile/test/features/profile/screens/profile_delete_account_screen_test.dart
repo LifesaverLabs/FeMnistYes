@@ -67,8 +67,8 @@ void main() {
 
       final ProfileCubit profile = ProfileCubit()
         ..openDelete()
-        ..armDelete()
-        ..confirmDelete();
+        ..armDelete();
+      await profile.confirmDelete();
       final BiometricGateCubit gate = BiometricGateCubit();
       addTearDown(gate.close);
       await tester.pumpWidget(
