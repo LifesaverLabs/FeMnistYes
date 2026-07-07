@@ -140,7 +140,15 @@ class PairStep extends StatelessWidget {
       ),
       child: Column(
         children: [
-          QrImageView(data: kInviteUrl, size: 188),
+          // The tight SizedBox is load-bearing: QrImageView is built on a
+          // LayoutBuilder, which cannot answer the intrinsic-size queries
+          // ObStepBody's IntrinsicHeight makes — unwrapped, the whole step
+          // fails layout and renders blank. Tight constraints short-circuit
+          // the intrinsic walk before it reaches the LayoutBuilder.
+          SizedBox.square(
+            dimension: 188,
+            child: QrImageView(data: kInviteUrl, size: 188),
+          ),
           const SizedBox(height: 12),
           const Row(
             mainAxisSize: MainAxisSize.min,

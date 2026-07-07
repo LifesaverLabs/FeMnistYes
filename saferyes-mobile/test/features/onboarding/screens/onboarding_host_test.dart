@@ -248,4 +248,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget); // route popped
   });
+
+  testWidgets('pair step "needs the app" sub-step renders (QR inside the '
+      'intrinsic-height step body)', (final tester) async {
+    // Regression: QrImageView is built on a LayoutBuilder, which cannot
+    // answer IntrinsicHeight's intrinsic-size queries — unwrapped it blanked
+    // the whole step on device. The tight SizedBox around it must keep the
+    // intrinsic walk from reaching the LayoutBuilder.
+    final h = _Harness();
+    await h.pump(tester);
+    h.onboarding
+      ..toPair()
+      ..pairNeedsPartner();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Share invite link'), findsOneWidget);
+  });
 }
