@@ -120,6 +120,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       }
     }
     emit(resumed);
+    if (resumed.step == OnboardingStep.pair &&
+        resumed.pairSubStep == PairSubStep.needs) {
+      _ensureInviteUrl();
+    }
   }
 
   /// Restores the durable progress fields from a persisted snapshot onto [base].
@@ -737,16 +741,25 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   void pairNeedsPartner() {
     emit(state.copyWith(pairSubStep: PairSubStep.needs));
+    _ensureInviteUrl();
+  }
+
+  /// Loads the personalized invite URL once. Called when the "needs the
+  /// app" sub-step opens AND after hydration lands there directly (a
+  /// background kill on that screen would otherwise resume showing the
+  /// placeholder).
+  void _ensureInviteUrl() {
     final InviteService? invite = _invite;
-    if (invite != null && state.inviteUrl == null) {
-      unawaited(
-        invite.inviteUrl(firstName: _firstName).then((final url) {
-          if (!isClosed) {
-            emit(state.copyWith(inviteUrl: url));
-          }
-        }),
-      );
+    if (invite == null || state.inviteUrl != null) {
+      return;
     }
+    unawaited(
+      invite.inviteUrl(firstName: _firstName).then((final url) {
+        if (!isClosed) {
+          emit(state.copyWith(inviteUrl: url));
+        }
+      }),
+    );
   }
 
   /// First name for the personalized invite (null before the account step).

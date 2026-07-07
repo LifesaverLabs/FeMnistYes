@@ -1,8 +1,13 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:convert';
+
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/db/app_database.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/pairing/invite_link_receiver.dart';
 import 'package:saferyes/data/services/pairing/invite_service.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
@@ -82,6 +87,42 @@ void main() {
       await c.shareInvite();
       expect(c.state.inviteCopied, isTrue, reason: 'the prototype state '
           'effect is the contract on the demo path');
+      await c.close();
+    });
+  });
+
+  group('resume hydration', () {
+    test('resuming directly onto the needs sub-step still loads the URL',
+        () async {
+      // A background kill on the invite screen resumes via the persisted
+      // snapshot without ever calling pairNeedsPartner() — the personalized
+      // URL must load anyway (seen on device: placeholder link after kill).
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final store = SettingsStore(db);
+      await store.setString(
+        'onboarding.progress',
+        jsonEncode(<String, Object?>{
+          'step': 'pair',
+          'pairSubStep': 'needs',
+          'accountName': 'Jess Chen',
+        }),
+      );
+
+      final invite = _FakeInvite();
+      final c = OnboardingCubit(
+        identity: IdentityCubit(clock: FixedClock(DateTime(2026, 7, 7))),
+        store: store,
+        invite: invite,
+      );
+      await _settle();
+      await _settle();
+      expect(c.state.pairSubStep.name, 'needs');
+      expect(
+        c.state.inviteUrl,
+        'https://saferyes-mobile.web.app/j/JESS-7K2P',
+      );
+      expect(invite.sharedFor, isEmpty);
       await c.close();
     });
   });
