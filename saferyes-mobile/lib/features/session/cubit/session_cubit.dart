@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:bloc/bloc.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/repositories/safeword_words.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
@@ -148,12 +149,21 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   /// Starts on-device listening for the session (no-op without a service).
+  ///
+  /// The matcher is configured with the couple's CONFIRMED safewords — the
+  /// ones that passed the live speak-check — re-read from the store at every
+  /// session start so a change-words flow completed mid-app takes effect on
+  /// the very next session.
   Future<void> _startListening() async {
     final ListeningService? listening = _listening;
     if (listening == null) {
       return;
     }
-    await listening.configure(yellowWord: 'Yellow', redWord: 'Red light');
+    final SettingsStore? store = _store;
+    final ({String yellow, String red}) words = store == null
+        ? (yellow: kDefaultYellowSafeword, red: kDefaultRedSafeword)
+        : await SafewordWordsStore(store).load();
+    await listening.configure(yellowWord: words.yellow, redWord: words.red);
     await _detectionSub?.cancel();
     _detectionSub = listening.start().listen(_onDetection);
   }
