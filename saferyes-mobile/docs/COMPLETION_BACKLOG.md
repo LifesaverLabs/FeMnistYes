@@ -16,19 +16,19 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
 
 ## 1. P0 — Safety-critical fakes (UI claims protection that doesn't exist)
 
-- [ ] **Delete account deletes nothing** — `profile_cubit.dart:295`
+- [x] **Delete account deletes nothing** — `profile_cubit.dart:295`
       `confirmDelete()` sets `deleteDone: true` only. Must: wipe the
       encrypted DB + secure storage + voiceprints + recordings, revoke the
       Firebase account, sever the couple link, unsubscribe push.
-- [ ] **Sign-out doesn't sign out** — `onboarding_cubit.dart` `restartAfterSignOut()`
+- [x] **Sign-out doesn't sign out** — `onboarding_cubit.dart` `restartAfterSignOut()`
       clears the completed flag only; never calls `AuthService.signOut()`
       or clears identity/partnership/secure state.
-- [ ] **PIN is theater** — onboarding lock step and Security's change-PIN
+- [x] **PIN is theater** — onboarding lock step and Security's change-PIN
       count 4 digits and store nothing (`security_cubit.dart:33-40`); the
       biometric gate's PIN fallback (`biometric_gate_cubit.dart:124`)
       accepts ANY 4 digits. Must: store a salted hash (secure storage),
       verify on fallback.
-- [ ] **Duress PIN triggers nothing** — `security_cubit.dart:58-69` sets a
+- [x] **Duress PIN triggers nothing** — `security_cubit.dart:58-69` sets a
       flag; no decoy PIN stored, no silent alert wired to dispatch.
 - [ ] **SOS default path is inert** — `SafetyCubit` ships with
       `StubDispatchService` + `NoopTrustedContactInviteService`
@@ -41,7 +41,7 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       copy (`safety_copy.dart:13-26`); `trustedContactLinkAccepted()` is a
       demo transition with no counterparty; the invite message has a
       placeholder link (`safety_cubit.dart:57` TODO(product)).
-- [ ] **"On-site GPS capture" reads no GPS** — `places_cubit.dart:77-101`
+- [x] **"On-site GPS capture" reads no GPS** — `places_cubit.dart:77-101`
       fakes an accuracy schedule (11→7→5→…); no `LocationProvider` wired.
       Also: "Floor confirmed from nearby Wi-Fi" is copy over a non-empty
       text field — no Wi-Fi fingerprinting (`place.dart:52-53`).
@@ -50,31 +50,31 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       increments a counter over a `sin()` waveform. Must: decrypt + play the
       real clip (ClipCipher), partner co-signature over couple-sync,
       durable delete in the RecordingStore.
-- [ ] **Bond certification pre-passes 3 of 5 checks** — `bond_cubit.dart:199-205`
+- [x] **Bond certification pre-passes 3 of 5 checks** — `bond_cubit.dart:199-205`
       hardcodes "learned the words / honored a pause / came back" `true`.
       Must derive from real session/safeword history.
 
 ## 2. P1 — Says "sent," sends nothing (cross-partner deliveries)
 
-- [ ] Ground rules `send()` transmits nothing; `partnerConfirm()` fakes the
-      counterparty and stamps the literal string `'today'`
-      (`ground_rules_cubit.dart:128-148`). Inbound `applyRemoteRules` is
-      real — the outbound needs to enqueue via the couple-sync handler and
-      the confirm needs a real partner-side ceremony.
+- [ ] Ground rules — CORRECTION: the outbound IS real (the state-watching
+      `GroundRulesSyncHandler` broadcasts on every rules/stamp change).
+      What remains fake: `partnerConfirm()` plays the counterparty locally
+      and stamps the literal `'today'` — needs a real partner-side confirm
+      ceremony over the link (`ground_rules_cubit.dart:136-148`).
 - [ ] Closeness `send()` persists locally, never reaches the partner
       (`closeness_cubit.dart:113-119`).
-- [ ] STI `appointmentTellPartner()` claims BLE+cloud broadcast, mutates
-      local state only (`sti_cubit.dart:446-454`) — the
-      `StiAppointmentSyncHandler` exists; wire the outbound emit.
+- [x] STI `appointmentTellPartner()` — CORRECTION: already real. The
+      state-watching `StiAppointmentSyncHandler` broadcasts once `told`
+      flips (booked + told gates the snapshot); nothing to wire.
 - [ ] Journal "your partner has been notified" is copy with no delivery
       (`journal_copy.dart:141`).
-- [ ] Feedback `feedbackSend()` goes nowhere (`profile_cubit.dart:167-172`) —
+- [x] Feedback `feedbackSend()` goes nowhere (`profile_cubit.dart:167-172`) —
       needs a support channel (email composer at minimum).
-- [ ] Morning-after: nothing persists (no store), `submit()` discards the
+- [x] Morning-after: nothing persists (no store), `submit()` discards the
       rating, `recordSave()` "seals" nothing, `policeRequest()` composes no
       text (`morning_after_cubit.dart:36-73`). The 911-text path should
       reuse `DispatchService.sendText911`-style composition.
-- [ ] Check-in sobriety/feeling attestations are never recorded
+- [x] Check-in sobriety/feeling attestations are never recorded
       (`check_in_cubit.dart`) — a consent-relevant record that should land
       in the drift store (and arguably the ledger).
 - [ ] Consent pulse is a simulated nudge — no scheduler/haptics ever fires
@@ -83,7 +83,7 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
 
 ## 3. P1 — Demo residue leaking into the DEVICE build
 
-- [ ] **`Scenario.subscriber` is the production default** —
+- [x] **`Scenario.subscriber` is the production default** —
       `app.dart:129` + `partnership_cubit.dart` boot the real device as a
       *paired primary subscriber* (this is why the couple link tried to
       connect while unpaired). Device builds need `Scenario.newUser` or,
@@ -226,6 +226,18 @@ dropped the `sign_in_with_apple` pod while it's still in pubspec — next
 - [ ] Five stale "Not yet wired" docstrings on recording files that ARE
       wired (`rolling_audio_buffer.dart:14`, `recording_store.dart:11`,
       `recording_replicator.dart:14`, `sealed_recording.dart:6`).
+
+## Closed in the second pass (2026-07-07 PM)
+
+Real PINs + duress alarm + verified gate fallback; real delete-account
+(full wipe + cloud revoke) and gated sign-out (was a dead row); bond
+verifications earn themselves from real session history (and fresh
+installs start at zero greens); real GPS place capture (demo places no
+longer seed devices); devices boot as `Scenario.newUser`; morning-after
+feedback/sealed records persist and the police text opens the real 911
+composer; check-in attestations are recorded; voice-check status shows a
+real persisted timestamp; feedback opens a mail composer; About shows
+the installed version. Checked items above.
 
 ## Recently closed (this cycle, for context)
 
