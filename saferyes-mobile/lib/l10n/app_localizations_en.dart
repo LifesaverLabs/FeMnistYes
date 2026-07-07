@@ -1049,7 +1049,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kReRecordPhraseDone => 'All three re-captured';
 
   @override
-  String get kReRecordPhraseFirst => '“Safeword, safeword”';
+  String get kReRecordPhraseFirst =>
+      '“Safeword, safeword — this is my voice, and I want Safer Yes to know it well.”';
 
   @override
   String get kTooYoungBody =>
@@ -1111,7 +1112,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kVoicePhraseDone => 'All three captured';
 
   @override
-  String get kVoicePhraseFirst => '“Safeword, safeword”';
+  String get kVoicePhraseFirst =>
+      '“Safeword, safeword — this is my voice, and I want Safer Yes to know it well.”';
 
   @override
   String get kVoiceTitle => 'Teach it your voice';

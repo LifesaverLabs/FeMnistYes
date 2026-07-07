@@ -33,19 +33,19 @@ void main() {
 
       // First phrase + hold-to-record prompt.
       expect(find.text('Re-record your voiceprint'), findsOneWidget);
-      expect(find.text('“Safeword, safeword”'), findsOneWidget);
+      expect(find.text('“Safeword, safeword — this is my voice, and I want Safer Yes to know it well.”'), findsOneWidget);
       expect(find.text('Hold to record'), findsOneWidget);
 
       // Capture 1 → the slow word, and the button becomes "record next".
       await tester.tap(find.text('Hold to record'));
       await tester.pump();
-      expect(find.text('“Yellow”'), findsOneWidget);
+      expect(find.text('“Yellow. Yellow.”'), findsOneWidget);
       expect(find.text('Record next phrase'), findsOneWidget);
 
       // Capture 2 → the stop word.
       await tester.tap(find.text('Record next phrase'));
       await tester.pump();
-      expect(find.text('“Red light”'), findsOneWidget);
+      expect(find.text('“Red light. Red light.” — then once more in a whisper'), findsOneWidget);
 
       // Capture 3 → all captured; done button replaces the recorder.
       await tester.tap(find.text('Record next phrase'));

@@ -92,7 +92,9 @@ class _FakeVoiceEnrollment implements VoiceEnrollmentService {
   List<String>? enrolledWith;
 
   @override
-  Future<String?> captureSample() async {
+  Future<String?> captureSample({
+    final Duration duration = const Duration(seconds: 4),
+  }) async {
     captures++;
     return capturePath;
   }
@@ -508,13 +510,13 @@ void main() {
       final OnboardingCubit c = build()
         ..setYellowWord('Slow down')
         ..setRedWord('Stop now');
-      expect(c.voicePhrase, '“Safeword, safeword”');
+      expect(c.voicePhrase, '“Safeword, safeword — this is my voice, and I want Safer Yes to know it well.”');
       expect(c.voiceButtonLabel, 'Tap to record');
       await c.recordVoice();
-      expect(c.voicePhrase, '“Slow down”');
+      expect(c.voicePhrase, '“Slow down. Slow down.”');
       expect(c.voiceButtonLabel, 'Record next phrase');
       await c.recordVoice();
-      expect(c.voicePhrase, '“Stop now”');
+      expect(c.voicePhrase, '“Stop now. Stop now.” — then once more in a whisper');
       await c.recordVoice();
       expect(c.voicePhrase, 'All three captured');
       expect(c.voiceButtonLabel, 'Voiceprint ready');

@@ -287,13 +287,13 @@ void main() {
     test('phrases use the effective safewords, defaults first', () {
       final ProfileCubit c = ProfileCubit()..openReRecord();
       expect(c.state.reRecordOpen, isTrue);
-      expect(c.reRecordPhrase, '“Safeword, safeword”');
+      expect(c.reRecordPhrase, '“Safeword, safeword — this is my voice, and I want Safer Yes to know it well.”');
       expect(c.reRecordButtonLabel, 'Hold to record');
       c.reRecordCapture();
-      expect(c.reRecordPhrase, '“Yellow”');
+      expect(c.reRecordPhrase, '“Yellow. Yellow.”');
       expect(c.reRecordButtonLabel, 'Record next phrase');
       c.reRecordCapture();
-      expect(c.reRecordPhrase, '“Red light”');
+      expect(c.reRecordPhrase, '“Red light. Red light.” — then once more in a whisper');
       c.reRecordCapture();
       expect(c.reRecordPhrase, 'All three re-captured');
       expect(c.reRecordDone, isTrue);
@@ -310,9 +310,9 @@ void main() {
         ..changeWordsRedChanged('Mayday')
         ..openReRecord()
         ..reRecordCapture();
-      expect(c.reRecordPhrase, '“Pause”');
+      expect(c.reRecordPhrase, '“Pause. Pause.”');
       c.reRecordCapture();
-      expect(c.reRecordPhrase, '“Mayday”');
+      expect(c.reRecordPhrase, '“Mayday. Mayday.” — then once more in a whisper');
     });
   });
 

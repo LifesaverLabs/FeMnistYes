@@ -9,6 +9,7 @@ import 'package:saferyes/data/repositories/safeword_words.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/auth/auth_service.dart';
 import 'package:saferyes/data/services/listening/safeword_trial_service.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_script.dart';
 import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/listening_service.dart'
     show SafewordKind;
@@ -483,7 +484,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     }
 
     emit(state.copyWith(voiceRecording: true, voiceEnrollFailed: false));
-    final String? path = await service.captureSample();
+    final String? path = await service.captureSample(
+      duration: _voicePrompts[state.voiceRecordings].capture,
+    );
     if (isClosed) {
       return;
     }
@@ -533,12 +536,15 @@ class OnboardingCubit extends Cubit<OnboardingState> {
       !state.voiceEnrolling &&
       !state.voiceEnrollFailed;
 
-  String get voicePhrase => switch (state.voiceRecordings) {
-    0 => kVoicePhraseFirst,
-    1 => '“${state.yellowWord}”',
-    2 => '“${state.redWord}”',
-    _ => kVoicePhraseDone,
-  };
+  /// The three enrollment prompts for the currently chosen words.
+  List<EnrollmentPrompt> get _voicePrompts => VoiceEnrollmentScript.prompts(
+    yellowWord: state.yellowWord,
+    redWord: state.redWord,
+  );
+
+  String get voicePhrase => state.voiceRecordings < _voicePrompts.length
+      ? _voicePrompts[state.voiceRecordings].text
+      : kVoicePhraseDone;
 
   String get voiceButtonLabel {
     if (state.voiceRecording) {

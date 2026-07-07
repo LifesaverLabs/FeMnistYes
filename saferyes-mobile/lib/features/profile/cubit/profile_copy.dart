@@ -5,6 +5,7 @@
 library;
 
 import 'package:saferyes/data/repositories/safeword_words.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_script.dart';
 
 // ── Preference cycling lists (04 §6, 07 §1.2) ───────────────────────────
 
@@ -98,7 +99,7 @@ const String kChangeWordsCheckBackEdit = 'Pick different words';
 
 // ── Voice re-record (04 §13) ────────────────────────────────────────────
 
-const String kReRecordPhraseFirst = '“Safeword, safeword”';
+const String kReRecordPhraseFirst = VoiceEnrollmentScript.passage;
 const String kReRecordPhraseDone = 'All three re-captured';
 const String kReRecordButtonHold = 'Hold to record';
 const String kReRecordButtonNext = 'Record next phrase';

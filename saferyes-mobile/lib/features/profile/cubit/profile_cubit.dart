@@ -9,6 +9,7 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/listening/safeword_trial_service.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_script.dart';
 import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/listening_service.dart'
     show SafewordKind;
@@ -522,7 +523,9 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
 
     emit(state.copyWith(reRecordBusy: true, reRecordFailed: false));
-    final String? path = await service.captureSample();
+    final String? path = await service.captureSample(
+      duration: _reRecordPrompts[state.reRecordCount].capture,
+    );
     if (isClosed) {
       return;
     }
@@ -559,12 +562,15 @@ class ProfileCubit extends Cubit<ProfileState> {
   bool get reRecordDone =>
       state.reRecordCount >= 3 && !state.reRecordBusy && !state.reRecordFailed;
 
-  String get reRecordPhrase => switch (state.reRecordCount) {
-    0 => kReRecordPhraseFirst,
-    1 => '“${state.changeWordsYellowEffective}”',
-    2 => '“${state.changeWordsRedEffective}”',
-    _ => kReRecordPhraseDone,
-  };
+  /// The same three prompts onboarding uses — one script, one voiceprint.
+  List<EnrollmentPrompt> get _reRecordPrompts => VoiceEnrollmentScript.prompts(
+    yellowWord: state.changeWordsYellowEffective,
+    redWord: state.changeWordsRedEffective,
+  );
+
+  String get reRecordPhrase => state.reRecordCount < _reRecordPrompts.length
+      ? _reRecordPrompts[state.reRecordCount].text
+      : kReRecordPhraseDone;
 
   String get reRecordButtonLabel {
     if (state.reRecordBusy) {

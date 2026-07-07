@@ -1963,7 +1963,7 @@ abstract class AppLocalizations {
   /// No description provided for @kReRecordPhraseFirst.
   ///
   /// In en, this message translates to:
-  /// **'“Safeword, safeword”'**
+  /// **'“Safeword, safeword — this is my voice, and I want Safer Yes to know it well.”'**
   String get kReRecordPhraseFirst;
 
   /// No description provided for @kTooYoungBody.
@@ -2077,7 +2077,7 @@ abstract class AppLocalizations {
   /// No description provided for @kVoicePhraseFirst.
   ///
   /// In en, this message translates to:
-  /// **'“Safeword, safeword”'**
+  /// **'“Safeword, safeword — this is my voice, and I want Safer Yes to know it well.”'**
   String get kVoicePhraseFirst;
 
   /// No description provided for @kVoiceTitle.

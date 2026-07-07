@@ -19,8 +19,12 @@ import 'package:saferyes/domain/common.dart';
 /// stays testable (spec 06 §3.7).
 abstract interface class VoiceEnrollmentService {
   /// Record one enrolment sample to a WAV file and return its path, or `null`
-  /// if the mic permission is missing or capture failed.
-  Future<String?> captureSample();
+  /// if the mic permission is missing or capture failed. [duration] is how
+  /// long the mic records — each `VoiceEnrollmentScript` prompt sizes its
+  /// own window.
+  Future<String?> captureSample({
+    final Duration duration = const Duration(seconds: 4),
+  });
 
   /// Enrol the captured [samplePaths] as the user's ([Speaker.you]) voiceprint.
   /// Returns `true` on success; `false` (never throws) if the audio was too
@@ -35,21 +39,21 @@ class PlatformVoiceEnrollmentService implements VoiceEnrollmentService {
   PlatformVoiceEnrollmentService({
     required final ListeningService listening,
     final AudioRecorder? recorder,
-    this.sampleDuration = const Duration(seconds: 4),
   }) : _listening = listening,
        _recorder = recorder ?? AudioRecorder();
 
   final ListeningService _listening;
   final AudioRecorder _recorder;
 
-  /// How long each prompt records — must exceed the 3 s enrolment window used
-  /// by `SherpaListeningService` so at least one window yields an embedding.
-  final Duration sampleDuration;
-
   int _seq = 0;
 
+  /// [duration] must exceed the 3 s enrolment window used by
+  /// `SherpaListeningService` so the recording yields at least one
+  /// voiceprint sample.
   @override
-  Future<String?> captureSample() async {
+  Future<String?> captureSample({
+    final Duration duration = const Duration(seconds: 4),
+  }) async {
     try {
       if (!await _recorder.hasPermission()) {
         return null;
@@ -64,7 +68,7 @@ class PlatformVoiceEnrollmentService implements VoiceEnrollmentService {
         ),
         path: path,
       );
-      await Future<void>.delayed(sampleDuration);
+      await Future<void>.delayed(duration);
       final String? out = await _recorder.stop();
       return out ?? path;
     } on Object catch (e) {

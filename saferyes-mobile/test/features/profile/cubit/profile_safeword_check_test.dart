@@ -48,7 +48,9 @@ class _FakeEnrollment implements VoiceEnrollmentService {
   List<String>? enrolled;
 
   @override
-  Future<String?> captureSample() async {
+  Future<String?> captureSample({
+    final Duration duration = const Duration(seconds: 4),
+  }) async {
     captures++;
     return captures <= pathsToReturn ? 'sample_$captures.wav' : null;
   }

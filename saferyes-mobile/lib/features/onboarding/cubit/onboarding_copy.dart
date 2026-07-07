@@ -5,6 +5,7 @@
 library;
 
 import 'package:saferyes/data/repositories/safeword_words.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_script.dart';
 
 // ── Welcome carousel (06 §3.1) ──────────────────────────────────────────
 
@@ -65,7 +66,7 @@ const String kDefaultRedWord = kDefaultRedSafeword;
 // ── Voice step (06 §3.7, 07 §4.17) ──────────────────────────────────────
 
 const String kVoiceTitle = 'Teach it your voice';
-const String kVoicePhraseFirst = '“Safeword, safeword”';
+const String kVoicePhraseFirst = VoiceEnrollmentScript.passage;
 const String kVoicePhraseDone = 'All three captured';
 const String kVoiceBtnHold = 'Tap to record';
 const String kVoiceBtnNext = 'Record next phrase';
