@@ -6,12 +6,15 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/widgets/sy_buttons.dart';
+import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
 import 'package:saferyes/features/profile/screens/profile_section_scaffold.dart';
 
-/// Change the safewords (spec 05 §7, spec 07 §4.18). Two-step: edit the stop /
-/// slow words (each must be null-or-length>1 to send), then a "sent to partner"
+/// Change the safewords (spec 05 §7, spec 07 §4.18). Three-step: edit the
+/// stop / slow words (each must be null-or-length>1 to send), then the
+/// mandatory live speak-check — each NEW word must be heard by the ASR and
+/// attributed to this user before it takes effect — then a "sent to partner"
 /// confirmation that can jump straight into practice.
 class ProfileChangeWordsScreen extends StatelessWidget {
   const ProfileChangeWordsScreen({super.key});
@@ -19,13 +22,113 @@ class ProfileChangeWordsScreen extends StatelessWidget {
   @override
   Widget build(final BuildContext context) =>
       BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (final BuildContext context, final ProfileState state) {
-          if (state.changeWordsStep == ChangeWordsStep.saved) {
-            return const _SavedView();
-          }
-          return const _EditView();
-        },
+        builder: (final BuildContext context, final ProfileState state) =>
+            switch (state.changeWordsStep) {
+              ChangeWordsStep.saved => const _SavedView(),
+              ChangeWordsStep.check => const _CheckView(),
+              ChangeWordsStep.none ||
+              ChangeWordsStep.edit => const _EditView(),
+            },
       );
+}
+
+/// The mandatory speak-check over the NEW words: yellow first, then red;
+/// a failed word goes back to editing instead of taking effect unproven.
+class _CheckView extends StatelessWidget {
+  const _CheckView();
+
+  @override
+  Widget build(final BuildContext context) {
+    final ProfileCubit cubit = context.watch<ProfileCubit>();
+    final ProfileState state = cubit.state;
+    final bool failed = state.changeWordsCheckOutcome != null;
+    final int passed = cubit.changeWordsCheckPassedCount;
+    return ProfileSectionScaffold(
+      backLabel: 'Safety',
+      title: kChangeWordsCheckTitle,
+      children: <Widget>[
+        const Text(
+          kChangeWordsCheckBody,
+          style: TextStyle(
+            fontFamily: 'Albert Sans',
+            fontSize: 13,
+            color: SyColors.muted,
+            height: 1.55,
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            for (int i = 0; i < 2; i++)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4.5),
+                width: 44,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i < passed
+                      ? SyColors.sageDeep
+                      : (i == passed ? SyColors.sage : SyColors.divider),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+          ],
+        ),
+        Center(
+          child: Text(
+            '“${cubit.changeWordsCheckTargetWord}”',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Lora',
+              fontSize: 24,
+              fontWeight: FontWeight.w500,
+              color: SyColors.ink,
+            ),
+          ),
+        ),
+        if (failed)
+          Text(
+            cubit.changeWordsCheckFailText,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Albert Sans',
+              fontSize: 12.5,
+              color: SyColors.red,
+              height: 1.5,
+            ),
+          ),
+        SyPrimaryButton(
+          label: state.changeWordsChecking
+              ? kChangeWordsCheckBtnListening
+              : (failed
+                    ? kChangeWordsCheckBtnRetry
+                    : kChangeWordsCheckBtnSpeak),
+          onTap: state.changeWordsChecking
+              ? null
+              : cubit.changeWordsCheckSpeak,
+          radius: 16,
+          disabledBackground: SyColors.mutedLight2,
+        ),
+        GestureDetector(
+          onTap: cubit.changeWordsCheckBack,
+          behavior: HitTestBehavior.opaque,
+          child: const Padding(
+            padding: EdgeInsets.all(2),
+            child: Center(
+              child: Text(
+                kChangeWordsCheckBackEdit,
+                style: TextStyle(
+                  fontFamily: 'Albert Sans',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: SyColors.muted,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _EditView extends StatelessWidget {

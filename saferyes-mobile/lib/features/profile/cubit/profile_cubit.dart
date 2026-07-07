@@ -4,9 +4,14 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/data/repositories/safeword_words.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/safeword_trial_service.dart';
+import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
+import 'package:saferyes/data/services/listening_service.dart'
+    show SafewordKind;
 import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
 
@@ -24,8 +29,12 @@ class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit({
     final SettingsStore? store,
     final FlicButtonService? flicButton,
+    final VoiceEnrollmentService? voiceEnrollment,
+    final SafewordTrialService? safewordTrial,
   }) : _store = store,
        _flic = flicButton,
+       _voiceEnrollment = voiceEnrollment,
+       _safewordTrial = safewordTrial,
        super(const ProfileState()) {
     if (store != null) {
       _hydrate(store);
@@ -36,6 +45,16 @@ class ProfileCubit extends Cubit<ProfileState> {
   }
 
   final SettingsStore? _store;
+
+  /// Real voiceprint re-enrolment (the same capture + enrol pipeline the
+  /// onboarding voice step uses); `null` keeps the simulated counter.
+  final VoiceEnrollmentService? _voiceEnrollment;
+  final List<String> _reRecordSamples = <String>[];
+
+  /// The live safeword speak-check; `null` simulates an instant pass (demo /
+  /// widget tests). Changed words only take effect after each new word
+  /// passes a trial, and the voice check runs a real probe through it.
+  final SafewordTrialService? _safewordTrial;
 
   /// The real Flic seam; `null` on the demo path (widget tests) where the
   /// bystander flow is fully simulated.
@@ -82,11 +101,16 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
     final String accountPronouns =
         await store.getString(_keyAccountPronouns) ?? state.accountPronouns;
+    final ({String yellow, String red}) words = await SafewordWordsStore(
+      store,
+    ).load();
     if (isClosed) {
       return;
     }
     emit(
       state.copyWith(
+        changeWordsYellow: words.yellow,
+        changeWordsRed: words.red,
         prefLanguage: prefLanguage,
         prefCoach: prefCoach,
         prefMorningAfterTime: prefMorningAfterTime,
@@ -305,12 +329,149 @@ class ProfileCubit extends Cubit<ProfileState> {
   static bool _changeWordOk(final String? word) =>
       word == null || word.length > 1;
 
-  void changeWordsSave() {
+  /// Ready words move to the mandatory speak-check: each NEW word must be
+  /// heard by the ASR and attributed to this user before it takes effect.
+  /// With no trial service (demo / widget tests) the check passes silently
+  /// and the words persist right away.
+  Future<void> changeWordsSave() async {
     if (!changeWordsReady) {
       return;
     }
+    if (_safewordTrial == null) {
+      await _confirmChangedWords();
+      return;
+    }
+    emit(
+      state.copyWith(
+        changeWordsStep: ChangeWordsStep.check,
+        changeWordsYellowChecked: false,
+        changeWordsRedChecked: false,
+        changeWordsChecking: false,
+        changeWordsCheckOutcome: null,
+      ),
+    );
+  }
+
+  /// Which new word the next trial targets — yellow first, then red.
+  SafewordKind get changeWordsCheckTargetKind => state.changeWordsYellowChecked
+      ? SafewordKind.red
+      : SafewordKind.yellow;
+
+  String get changeWordsCheckTargetWord =>
+      changeWordsCheckTargetKind == SafewordKind.yellow
+      ? state.changeWordsYellowEffective
+      : state.changeWordsRedEffective;
+
+  bool get changeWordsCheckDone =>
+      state.changeWordsYellowChecked && state.changeWordsRedChecked;
+
+  int get changeWordsCheckPassedCount =>
+      (state.changeWordsYellowChecked ? 1 : 0) +
+      (state.changeWordsRedChecked ? 1 : 0);
+
+  /// Runs one live trial for the current target word.
+  Future<void> changeWordsCheckSpeak() async {
+    if (changeWordsCheckDone || state.changeWordsChecking) {
+      return;
+    }
+    final SafewordTrialService? trial = _safewordTrial;
+    final SafewordKind target = changeWordsCheckTargetKind;
+    if (trial == null) {
+      await _applyChangeWordsOutcome(SafewordTrialOutcome.passed, target);
+      return;
+    }
+    emit(
+      state.copyWith(changeWordsChecking: true, changeWordsCheckOutcome: null),
+    );
+    final SafewordTrialOutcome outcome = await trial.run(
+      yellowWord: state.changeWordsYellowEffective,
+      redWord: state.changeWordsRedEffective,
+      expectKind: target,
+    );
+    if (isClosed) {
+      return;
+    }
+    await _applyChangeWordsOutcome(outcome, target);
+  }
+
+  Future<void> _applyChangeWordsOutcome(
+    final SafewordTrialOutcome outcome,
+    final SafewordKind target,
+  ) async {
+    switch (outcome) {
+      case SafewordTrialOutcome.passed:
+        emit(
+          state.copyWith(
+            changeWordsChecking: false,
+            changeWordsCheckOutcome: null,
+            changeWordsYellowChecked:
+                state.changeWordsYellowChecked ||
+                target == SafewordKind.yellow,
+            changeWordsRedChecked:
+                state.changeWordsRedChecked || target == SafewordKind.red,
+          ),
+        );
+        if (changeWordsCheckDone) {
+          await _confirmChangedWords();
+        }
+      case SafewordTrialOutcome.cancelled:
+        emit(
+          state.copyWith(
+            changeWordsChecking: false,
+            changeWordsCheckOutcome: null,
+          ),
+        );
+      case SafewordTrialOutcome.notHeard:
+      case SafewordTrialOutcome.notYourVoice:
+      case SafewordTrialOutcome.unavailable:
+        emit(
+          state.copyWith(
+            changeWordsChecking: false,
+            changeWordsCheckOutcome: outcome,
+          ),
+        );
+    }
+  }
+
+  /// Back to editing (a failed word gets changed, not forced through).
+  Future<void> changeWordsCheckBack() async {
+    await (_safewordTrial?.cancel() ?? Future<void>.value());
+    if (isClosed) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        changeWordsStep: ChangeWordsStep.edit,
+        changeWordsYellowChecked: false,
+        changeWordsRedChecked: false,
+        changeWordsChecking: false,
+        changeWordsCheckOutcome: null,
+      ),
+    );
+  }
+
+  /// Both new words proven — persist them as the CONFIRMED safewords the
+  /// session listens for, and show the saved confirmation.
+  Future<void> _confirmChangedWords() async {
+    final SettingsStore? store = _store;
+    if (store != null) {
+      await SafewordWordsStore(store).save(
+        yellow: state.changeWordsYellowEffective,
+        red: state.changeWordsRedEffective,
+      );
+      if (isClosed) {
+        return;
+      }
+    }
     emit(state.copyWith(changeWordsStep: ChangeWordsStep.saved));
   }
+
+  String get changeWordsCheckFailText => switch (state
+      .changeWordsCheckOutcome) {
+    SafewordTrialOutcome.notYourVoice => kChangeWordsCheckFailNotYou,
+    SafewordTrialOutcome.unavailable => kChangeWordsCheckFailUnavailable,
+    _ => kChangeWordsCheckFailNotHeard,
+  };
 
   /// Jump straight into practicing the (possibly new) words.
   void changeWordsPractice() => emit(
@@ -322,19 +483,81 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   // ── Voice re-record (04 §13) ───────────────────────────────────────────
 
-  void openReRecord() =>
-      emit(state.copyWith(reRecordOpen: true, reRecordCount: 0));
+  void openReRecord() {
+    _reRecordSamples.clear();
+    emit(
+      state.copyWith(
+        reRecordOpen: true,
+        reRecordCount: 0,
+        reRecordBusy: false,
+        reRecordFailed: false,
+      ),
+    );
+  }
 
-  void closeReRecord() =>
-      emit(state.copyWith(reRecordOpen: false, reRecordCount: 0));
+  void closeReRecord() {
+    _reRecordSamples.clear();
+    emit(
+      state.copyWith(
+        reRecordOpen: false,
+        reRecordCount: 0,
+        reRecordBusy: false,
+        reRecordFailed: false,
+      ),
+    );
+  }
 
-  void reRecordCapture() {
-    if (state.reRecordCount < 3) {
+  /// Captures one re-record phrase through the REAL enrolment pipeline; the
+  /// third capture replaces the stored voiceprint (which also re-mirrors it
+  /// to the partner over the couple link). With no service (demo / widget
+  /// tests) it just steps the counter.
+  Future<void> reRecordCapture() async {
+    if (state.reRecordCount >= 3 || state.reRecordBusy) {
+      return;
+    }
+    final VoiceEnrollmentService? service = _voiceEnrollment;
+    if (service == null) {
       emit(state.copyWith(reRecordCount: state.reRecordCount + 1));
+      return;
+    }
+
+    emit(state.copyWith(reRecordBusy: true, reRecordFailed: false));
+    final String? path = await service.captureSample();
+    if (isClosed) {
+      return;
+    }
+    if (path == null) {
+      emit(state.copyWith(reRecordBusy: false, reRecordFailed: true));
+      return;
+    }
+    _reRecordSamples.add(path);
+    final int captured = state.reRecordCount + 1;
+    if (captured < 3) {
+      emit(state.copyWith(reRecordBusy: false, reRecordCount: captured));
+      return;
+    }
+
+    final bool ok = await service.enroll(List<String>.of(_reRecordSamples));
+    if (isClosed) {
+      return;
+    }
+    _reRecordSamples.clear();
+    if (ok) {
+      emit(state.copyWith(reRecordBusy: false, reRecordCount: captured));
+    } else {
+      // No usable speech — reset for a clean retry.
+      emit(
+        state.copyWith(
+          reRecordBusy: false,
+          reRecordCount: 0,
+          reRecordFailed: true,
+        ),
+      );
     }
   }
 
-  bool get reRecordDone => state.reRecordCount >= 3;
+  bool get reRecordDone =>
+      state.reRecordCount >= 3 && !state.reRecordBusy && !state.reRecordFailed;
 
   String get reRecordPhrase => switch (state.reRecordCount) {
     0 => kReRecordPhraseFirst,
@@ -343,8 +566,15 @@ class ProfileCubit extends Cubit<ProfileState> {
     _ => kReRecordPhraseDone,
   };
 
-  String get reRecordButtonLabel =>
-      state.reRecordCount == 0 ? kReRecordButtonHold : kReRecordButtonNext;
+  String get reRecordButtonLabel {
+    if (state.reRecordBusy) {
+      return kReRecordButtonBusy;
+    }
+    if (state.reRecordFailed) {
+      return kReRecordButtonRetry;
+    }
+    return state.reRecordCount == 0 ? kReRecordButtonHold : kReRecordButtonNext;
+  }
 
   // ── Bystander button (Flic) ────────────────────────────────────────────
 
@@ -433,21 +663,79 @@ class ProfileCubit extends Cubit<ProfileState> {
   void voiceCheckOpen() =>
       emit(state.copyWith(voiceCheckStep: VoiceCheckStep.menu));
 
-  void voiceCheckTest() =>
-      emit(state.copyWith(voiceCheckStep: VoiceCheckStep.test));
-
-  void voiceCheckResult() => emit(
+  void voiceCheckTest() => emit(
     state.copyWith(
-      voiceCheckStep: VoiceCheckStep.result,
-      voiceCheckFresh: true,
+      voiceCheckStep: VoiceCheckStep.test,
+      voiceCheckRunning: false,
+      voiceCheckOutcome: null,
     ),
   );
 
-  void voiceCheckBackMenu() =>
-      emit(state.copyWith(voiceCheckStep: VoiceCheckStep.menu));
+  /// Runs the REAL check: a live trial over the confirmed safewords — the
+  /// listener must hear the red word and the voiceprint must match this
+  /// user. With no trial service (demo / widget tests) it just passes, which
+  /// replaces the prototype's "Simulate the check" affordance.
+  Future<void> voiceCheckRun() async {
+    if (state.voiceCheckRunning) {
+      return;
+    }
+    final SafewordTrialService? trial = _safewordTrial;
+    if (trial == null) {
+      emit(
+        state.copyWith(
+          voiceCheckStep: VoiceCheckStep.result,
+          voiceCheckFresh: true,
+          voiceCheckPassed: true,
+          voiceCheckOutcome: null,
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(voiceCheckRunning: true, voiceCheckOutcome: null));
+    final SafewordTrialOutcome outcome = await trial.run(
+      yellowWord: state.changeWordsYellowEffective,
+      redWord: state.changeWordsRedEffective,
+      expectKind: SafewordKind.red,
+      listenFor: const Duration(seconds: 20),
+    );
+    if (isClosed) {
+      return;
+    }
+    if (outcome == SafewordTrialOutcome.cancelled) {
+      emit(state.copyWith(voiceCheckRunning: false));
+      return;
+    }
+    final bool passed = outcome == SafewordTrialOutcome.passed;
+    emit(
+      state.copyWith(
+        voiceCheckRunning: false,
+        voiceCheckStep: VoiceCheckStep.result,
+        voiceCheckPassed: passed,
+        voiceCheckFresh: passed || state.voiceCheckFresh,
+        voiceCheckOutcome: passed ? null : outcome,
+      ),
+    );
+  }
 
-  void voiceCheckClose() =>
-      emit(state.copyWith(voiceCheckStep: VoiceCheckStep.none));
+  void voiceCheckBackMenu() {
+    unawaited(_safewordTrial?.cancel());
+    emit(
+      state.copyWith(
+        voiceCheckStep: VoiceCheckStep.menu,
+        voiceCheckRunning: false,
+      ),
+    );
+  }
+
+  void voiceCheckClose() {
+    unawaited(_safewordTrial?.cancel());
+    emit(
+      state.copyWith(
+        voiceCheckStep: VoiceCheckStep.none,
+        voiceCheckRunning: false,
+      ),
+    );
+  }
 
   String get voiceCheckStatusLine =>
       state.voiceCheckFresh ? kVoiceCheckStatusFresh : kVoiceCheckStatusStale;
@@ -455,9 +743,17 @@ class ProfileCubit extends Cubit<ProfileState> {
   String get voiceCheckRowSub =>
       state.voiceCheckFresh ? kVoiceCheckRowFresh : kVoiceCheckRowStale;
 
+  /// Why the last real check failed, for the result screen.
+  String get voiceCheckFailText => switch (state.voiceCheckOutcome) {
+    SafewordTrialOutcome.notYourVoice => kVoiceCheckFailNotYou,
+    SafewordTrialOutcome.unavailable => kVoiceCheckFailUnavailable,
+    _ => kVoiceCheckFailNotHeard,
+  };
+
   @override
   Future<void> close() {
     unawaited(_flicSub?.cancel());
+    unawaited(_safewordTrial?.cancel());
     return super.close();
   }
 }

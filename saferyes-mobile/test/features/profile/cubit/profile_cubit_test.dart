@@ -420,7 +420,7 @@ void main() {
   });
 
   group('voice check', () {
-    test('menu → test → result marks fresh; strings verbatim', () {
+    test('menu → test → result marks fresh; strings verbatim', () async {
       final ProfileCubit c = ProfileCubit();
       expect(c.voiceCheckStatusLine, 'Verified 3 days ago · strong match');
       expect(c.voiceCheckRowSub, 'Your voice, verified 3 days ago');
@@ -429,9 +429,10 @@ void main() {
       expect(c.state.voiceCheckStep, VoiceCheckStep.menu);
       c.voiceCheckTest();
       expect(c.state.voiceCheckStep, VoiceCheckStep.test);
-      c.voiceCheckResult();
+      await c.voiceCheckRun();
       expect(c.state.voiceCheckStep, VoiceCheckStep.result);
       expect(c.state.voiceCheckFresh, isTrue);
+      expect(c.state.voiceCheckPassed, isTrue);
       expect(c.voiceCheckStatusLine, 'Verified just now · strong match');
       expect(c.voiceCheckRowSub, 'Your voice, verified just now');
 

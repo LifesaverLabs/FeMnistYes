@@ -1,7 +1,10 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+
 /// Verbatim profile / preferences / account copy (specs 04, 07 §4.18).
 library;
+
+import 'package:saferyes/data/repositories/safeword_words.dart';
 
 // ── Preference cycling lists (04 §6, 07 §1.2) ───────────────────────────
 
@@ -70,8 +73,28 @@ const List<String> kFeedbackCategories = <String>['Bug', 'Idea', 'Other'];
 
 // ── Change safewords (07 §4.18) ─────────────────────────────────────────
 
-const String kDefaultRedWord = 'Red light';
-const String kDefaultYellowWord = 'Yellow';
+const String kDefaultRedWord = kDefaultRedSafeword;
+const String kDefaultYellowWord = kDefaultYellowSafeword;
+
+// ── Change-safewords speak-check (mandatory before words take effect) ──
+
+const String kChangeWordsCheckTitle = 'Prove they land';
+const String kChangeWordsCheckBody =
+    'Before the new words take effect, say each one like you mean it — your '
+    "phone has to catch the word and know it's you.";
+const String kChangeWordsCheckBtnSpeak = 'Tap, then say it';
+const String kChangeWordsCheckBtnListening = 'Listening…';
+const String kChangeWordsCheckBtnRetry = 'Try it again';
+const String kChangeWordsCheckFailNotHeard =
+    "We didn't catch it. Give it one more go — a touch louder — or pick "
+    'words that are easier to hear.';
+const String kChangeWordsCheckFailNotYou =
+    "We heard the word, but it didn't sound like you. Try again, or "
+    're-record your voiceprint first.';
+const String kChangeWordsCheckFailUnavailable =
+    "The microphone isn't available right now. Check the mic permission, "
+    'then try again.';
+const String kChangeWordsCheckBackEdit = 'Pick different words';
 
 // ── Voice re-record (04 §13) ────────────────────────────────────────────
 
@@ -79,6 +102,8 @@ const String kReRecordPhraseFirst = '“Safeword, safeword”';
 const String kReRecordPhraseDone = 'All three re-captured';
 const String kReRecordButtonHold = 'Hold to record';
 const String kReRecordButtonNext = 'Record next phrase';
+const String kReRecordButtonBusy = 'Listening…';
+const String kReRecordButtonRetry = 'Didn’t catch that — try again';
 const String kReRecordDoneButton = 'Voiceprint replaced — done';
 
 // ── Bystander button (07 §4.18) ─────────────────────────────────────────
@@ -92,6 +117,24 @@ const String kBystanderRowOff =
 
 // ── Voice check (07 §4.18) ──────────────────────────────────────────────
 
+const String kVoiceCheckStartButton = 'Start the check';
+const String kVoiceCheckListeningButton = 'Listening — say it now';
+const String kVoiceCheckPassedTitle = "Matched — that's you";
+const String kVoiceCheckPassedBody =
+    'Heard and matched, live on this phone. Your safewords will land, and '
+    'your yeses get credited to you. Your partner should run one on their '
+    'phone too.';
+const String kVoiceCheckFailedTitle = "Not quite — let's tune it";
+const String kVoiceCheckFailNotHeard =
+    "We didn't hear a safeword. Somewhere quieter, a little louder — and "
+    'give it another go.';
+const String kVoiceCheckFailNotYou =
+    "We heard the word, but the match wasn't confident enough to be sure "
+    "it's you. A fresh voiceprint usually fixes that.";
+const String kVoiceCheckFailUnavailable =
+    "The microphone isn't available right now. Check the mic permission, "
+    'then try again.';
+const String kVoiceCheckTryAgainButton = 'Run it again';
 const String kVoiceCheckStatusFresh = 'Verified just now · strong match';
 const String kVoiceCheckStatusStale = 'Verified 3 days ago · strong match';
 const String kVoiceCheckRowFresh = 'Your voice, verified just now';

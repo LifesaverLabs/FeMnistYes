@@ -40,7 +40,7 @@ void main() {
       await tester.pump();
       expect(find.text('Say it like you mean it'), findsOneWidget);
 
-      await tester.tap(find.text('Simulate the check'));
+      await tester.tap(find.text('Start the check'));
       await tester.pump();
       expect(find.text("Matched — that's you"), findsOneWidget);
       expect(cubit.state.voiceCheckFresh, isTrue);

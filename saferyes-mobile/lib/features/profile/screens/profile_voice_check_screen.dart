@@ -7,6 +7,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/widgets/sy_card.dart';
 import 'package:saferyes/core/widgets/sy_rows.dart';
+import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/cubit/profile_state.dart';
 import 'package:saferyes/features/profile/screens/profile_section_scaffold.dart';
@@ -279,10 +280,10 @@ class _TestView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(
+                  const Text(
                     'READ ALOUD',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -293,11 +294,13 @@ class _TestView extends StatelessWidget {
                       color: SyColors.muted,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
-                    '“Red light. Yellow.\nRed light.”',
+                    '“${cubit.state.changeWordsRedEffective}. '
+                    '${cubit.state.changeWordsYellowEffective}.\n'
+                    '${cubit.state.changeWordsRedEffective}.”',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontFamily: 'Lora',
                       fontSize: 21,
                       color: Color(0xFFE8CE9A),
@@ -324,19 +327,23 @@ class _TestView extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             GestureDetector(
-              onTap: cubit.voiceCheckResult,
+              onTap: cubit.state.voiceCheckRunning ? null : cubit.voiceCheckRun,
               behavior: HitTestBehavior.opaque,
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cubit.state.voiceCheckRunning
+                      ? Colors.white70
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Text(
-                  'Simulate the check',
-                  style: TextStyle(
+                child: Text(
+                  cubit.state.voiceCheckRunning
+                      ? kVoiceCheckListeningButton
+                      : kVoiceCheckStartButton,
+                  style: const TextStyle(
                     fontFamily: 'Albert Sans',
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
@@ -366,67 +373,82 @@ class _ResultView extends StatelessWidget {
   final ProfileCubit cubit;
 
   @override
-  Widget build(final BuildContext context) => Scaffold(
-    backgroundColor: SyColors.canvas,
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(26, 24, 26, 30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: const BoxDecoration(
-                  color: SyColors.sageTint,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Symbols.verified,
-                  size: 38,
-                  color: SyColors.sageDeep,
-                  fill: 1,
-                ),
-              ),
-            ),
-            const SizedBox(height: 15),
-            const Center(
-              child: Text(
-                "Matched — that's you",
-                style: TextStyle(
-                  fontFamily: 'Lora',
-                  fontSize: 26,
-                  fontWeight: FontWeight.w500,
-                  color: SyColors.ink,
+  Widget build(final BuildContext context) {
+    // A real check reports its actual outcome; the demo path (no trial
+    // service) always lands here as passed.
+    final bool passed = cubit.state.voiceCheckPassed ?? true;
+    return Scaffold(
+      backgroundColor: SyColors.canvas,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(26, 24, 26, 30),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: passed ? SyColors.sageTint : SyColors.goldTint2,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    passed ? Symbols.verified : Symbols.hearing_disabled,
+                    size: 38,
+                    color: passed ? SyColors.sageDeep : SyColors.goldText3,
+                    fill: 1,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 15),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                '94% confidence, spoken and whispered. Your safewords will '
-                'land, and your yeses get credited to you. Your partner should '
-                'run one on their phone too.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Albert Sans',
-                  fontSize: 13.5,
-                  color: SyColors.muted,
-                  height: 1.6,
+              const SizedBox(height: 15),
+              Center(
+                child: Text(
+                  passed ? kVoiceCheckPassedTitle : kVoiceCheckFailedTitle,
+                  style: const TextStyle(
+                    fontFamily: 'Lora',
+                    fontSize: 26,
+                    fontWeight: FontWeight.w500,
+                    color: SyColors.ink,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 22),
-            _GreenPill(label: 'Done', onTap: cubit.voiceCheckBackMenu),
-          ],
+              const SizedBox(height: 15),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  passed ? kVoiceCheckPassedBody : cubit.voiceCheckFailText,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Albert Sans',
+                    fontSize: 13.5,
+                    color: SyColors.muted,
+                    height: 1.6,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              if (passed)
+                _GreenPill(label: 'Done', onTap: cubit.voiceCheckBackMenu)
+              else ...<Widget>[
+                _GreenPill(
+                  label: kVoiceCheckTryAgainButton,
+                  onTap: cubit.voiceCheckTest,
+                ),
+                const SizedBox(height: 10),
+                _TextLink(
+                  label: 'Re-record my voiceprint from scratch',
+                  onTap: () => showReRecordVoiceprintFlow(context),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // ── Shared pieces ────────────────────────────────────────────────────────────

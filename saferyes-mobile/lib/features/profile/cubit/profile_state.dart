@@ -2,6 +2,8 @@
 
 import 'package:equatable/equatable.dart';
 
+import 'package:saferyes/data/services/listening/safeword_trial_service.dart'
+    show SafewordTrialOutcome;
 import 'package:saferyes/features/profile/cubit/profile_copy.dart';
 
 /// Profile sub-screen; `none` = the profile tab root.
@@ -23,8 +25,10 @@ enum EditField { none, name, pronouns }
 /// Practice-safewords flow.
 enum PracticeStep { none, red, yellow, done }
 
-/// Change-safewords flow.
-enum ChangeWordsStep { none, edit, saved }
+/// Change-safewords flow. `check` is the mandatory live speak-check: the
+/// new words only take effect (are persisted) after each one is heard by
+/// the ASR and attributed to this user by the voiceprint.
+enum ChangeWordsStep { none, edit, check, saved }
 
 /// Bystander button (Flic) flow. `scanning` is the live BLE scan that runs
 /// while the real service looks for a button (skipped on the demo path).
@@ -61,14 +65,23 @@ class ProfileState extends Equatable {
     this.changeWordsStep = ChangeWordsStep.none,
     this.changeWordsRed,
     this.changeWordsYellow,
+    this.changeWordsYellowChecked = false,
+    this.changeWordsRedChecked = false,
+    this.changeWordsChecking = false,
+    this.changeWordsCheckOutcome,
     this.reRecordOpen = false,
     this.reRecordCount = 0,
+    this.reRecordBusy = false,
+    this.reRecordFailed = false,
     this.bystanderStep = BystanderStep.none,
     this.bystanderPaired = false,
     this.bystanderOrdered = false,
     this.bystanderButtonId,
     this.voiceCheckStep = VoiceCheckStep.none,
     this.voiceCheckFresh = false,
+    this.voiceCheckRunning = false,
+    this.voiceCheckPassed,
+    this.voiceCheckOutcome,
   });
 
   /// Open profile sub-screen.
@@ -117,9 +130,21 @@ class ProfileState extends Equatable {
   final String? changeWordsRed;
   final String? changeWordsYellow;
 
+  /// Live speak-check over the NEW words (check step): which have passed,
+  /// whether a trial is live, and how the last one ended.
+  final bool changeWordsYellowChecked;
+  final bool changeWordsRedChecked;
+  final bool changeWordsChecking;
+  final SafewordTrialOutcome? changeWordsCheckOutcome;
+
   /// Voice re-record sheet; recordings captured 0–3.
   final bool reRecordOpen;
   final int reRecordCount;
+
+  /// A re-record capture/enrol is in flight; the last enrol failed (no
+  /// usable speech) and the flow reset for a clean retry.
+  final bool reRecordBusy;
+  final bool reRecordFailed;
 
   /// Bystander button: flow, paired, ordered, and the short id of a freshly
   /// found button (`null` until a real scan surfaces one — the demo path leaves
@@ -132,6 +157,12 @@ class ProfileState extends Equatable {
   /// Voice check flow; freshly verified.
   final VoiceCheckStep voiceCheckStep;
   final bool voiceCheckFresh;
+
+  /// A live voice-check probe is running; how the last one ended. `null`
+  /// [voiceCheckPassed] means no real check has completed yet.
+  final bool voiceCheckRunning;
+  final bool? voiceCheckPassed;
+  final SafewordTrialOutcome? voiceCheckOutcome;
 
   /// Crash reports effectively on (`null` treated as true).
   bool get crashOn => crashReports ?? true;
@@ -165,14 +196,23 @@ class ProfileState extends Equatable {
     final ChangeWordsStep? changeWordsStep,
     final String? changeWordsRed,
     final String? changeWordsYellow,
+    final bool? changeWordsYellowChecked,
+    final bool? changeWordsRedChecked,
+    final bool? changeWordsChecking,
+    final Object? changeWordsCheckOutcome = _unset,
     final bool? reRecordOpen,
     final int? reRecordCount,
+    final bool? reRecordBusy,
+    final bool? reRecordFailed,
     final BystanderStep? bystanderStep,
     final bool? bystanderPaired,
     final bool? bystanderOrdered,
     final Object? bystanderButtonId = _unset,
     final VoiceCheckStep? voiceCheckStep,
     final bool? voiceCheckFresh,
+    final bool? voiceCheckRunning,
+    final Object? voiceCheckPassed = _unset,
+    final Object? voiceCheckOutcome = _unset,
   }) => ProfileState(
     screen: screen ?? this.screen,
     researchSharing: researchSharing ?? this.researchSharing,
@@ -199,8 +239,18 @@ class ProfileState extends Equatable {
     changeWordsStep: changeWordsStep ?? this.changeWordsStep,
     changeWordsRed: changeWordsRed ?? this.changeWordsRed,
     changeWordsYellow: changeWordsYellow ?? this.changeWordsYellow,
+    changeWordsYellowChecked:
+        changeWordsYellowChecked ?? this.changeWordsYellowChecked,
+    changeWordsRedChecked:
+        changeWordsRedChecked ?? this.changeWordsRedChecked,
+    changeWordsChecking: changeWordsChecking ?? this.changeWordsChecking,
+    changeWordsCheckOutcome: identical(changeWordsCheckOutcome, _unset)
+        ? this.changeWordsCheckOutcome
+        : changeWordsCheckOutcome as SafewordTrialOutcome?,
     reRecordOpen: reRecordOpen ?? this.reRecordOpen,
     reRecordCount: reRecordCount ?? this.reRecordCount,
+    reRecordBusy: reRecordBusy ?? this.reRecordBusy,
+    reRecordFailed: reRecordFailed ?? this.reRecordFailed,
     bystanderStep: bystanderStep ?? this.bystanderStep,
     bystanderPaired: bystanderPaired ?? this.bystanderPaired,
     bystanderOrdered: bystanderOrdered ?? this.bystanderOrdered,
@@ -209,6 +259,13 @@ class ProfileState extends Equatable {
         : bystanderButtonId as String?,
     voiceCheckStep: voiceCheckStep ?? this.voiceCheckStep,
     voiceCheckFresh: voiceCheckFresh ?? this.voiceCheckFresh,
+    voiceCheckRunning: voiceCheckRunning ?? this.voiceCheckRunning,
+    voiceCheckPassed: identical(voiceCheckPassed, _unset)
+        ? this.voiceCheckPassed
+        : voiceCheckPassed as bool?,
+    voiceCheckOutcome: identical(voiceCheckOutcome, _unset)
+        ? this.voiceCheckOutcome
+        : voiceCheckOutcome as SafewordTrialOutcome?,
   );
 
   @override
@@ -236,13 +293,22 @@ class ProfileState extends Equatable {
     changeWordsStep,
     changeWordsRed,
     changeWordsYellow,
+    changeWordsYellowChecked,
+    changeWordsRedChecked,
+    changeWordsChecking,
+    changeWordsCheckOutcome,
     reRecordOpen,
     reRecordCount,
+    reRecordBusy,
+    reRecordFailed,
     bystanderStep,
     bystanderPaired,
     bystanderOrdered,
     bystanderButtonId,
     voiceCheckStep,
     voiceCheckFresh,
+    voiceCheckRunning,
+    voiceCheckPassed,
+    voiceCheckOutcome,
   ];
 }
