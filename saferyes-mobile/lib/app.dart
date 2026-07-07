@@ -32,7 +32,9 @@ import 'package:saferyes/data/services/dispatch/stub_dispatch_service.dart'
     show StubDispatchService;
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/safeword_trial_service.dart';
 import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
+import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
@@ -48,6 +50,7 @@ import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart'
     show PlatformSessionForegroundService;
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
+import 'package:saferyes/domain/common.dart' show Speaker;
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/birth_control/screens/birth_control_screen.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
@@ -128,6 +131,8 @@ class SaferYesApp extends StatelessWidget {
     this.biometricAuthenticator,
     this.permissions,
     this.voiceEnrollment,
+    this.safewordTrial,
+    this.voiceprints,
     this.qrPairingService,
     this.settingsStore,
     this.secureStore,
@@ -171,6 +176,17 @@ class SaferYesApp extends StatelessWidget {
   /// and enrols via the shared listening service). Null keeps the simulated
   /// counter (demo / tests); `main` injects [PlatformVoiceEnrollmentService].
   final VoiceEnrollmentService? voiceEnrollment;
+
+  /// Live safeword speak-check over the real listening pipeline: chosen
+  /// safewords are only confirmed once the ASR heard them AND the voiceprint
+  /// matched the speaker. Null simulates a pass (demo / tests); `main`
+  /// injects [ListeningSafewordTrialService].
+  final SafewordTrialService? safewordTrial;
+
+  /// The device's enrolled voiceprints, shared between the listening service
+  /// and the couple link so each phone can mirror its own print to the
+  /// partner. Null in demo/tests (no live link, simulated listening).
+  final VoiceprintStore? voiceprints;
 
   /// Real QR pairing crypto (ECDH + signed payload). Null switches the
   /// pairing UI to its simulated affordance (demo / tests); `main` injects
@@ -329,6 +345,9 @@ class SaferYesApp extends StatelessWidget {
                   biometric: biometricAuthenticator,
                   // Real mic capture + voiceprint enrolment on device.
                   voiceEnrollment: voiceEnrollment,
+                  // The mandatory live speak-check: safewords are only
+                  // confirmed once they are heard AND attributed on-device.
+                  safewordTrial: safewordTrial,
                 ),
               ),
               BlocProvider(
@@ -411,8 +430,14 @@ class SaferYesApp extends StatelessWidget {
               BlocProvider(
                 // The bystander-button pairing flow drives the real Flic scan when
                 // a service is injected (device); `null` keeps the simulated flow.
-                create: (_) =>
-                    ProfileCubit(store: settingsStore, flicButton: flicButton),
+                create: (_) => ProfileCubit(
+                  store: settingsStore,
+                  flicButton: flicButton,
+                  // Real re-record + the live speak-check for changed words
+                  // and the voice check; null keeps the simulated flows.
+                  voiceEnrollment: voiceEnrollment,
+                  safewordTrial: safewordTrial,
+                ),
               ),
             ],
             child: MaterialApp(
@@ -433,6 +458,7 @@ class SaferYesApp extends StatelessWidget {
                   child: CoupleLinkHost(
                     store: store,
                     secureStore: secureStore,
+                    voiceprints: voiceprints,
                     keys: ecdhKeys,
                     deviceId: myDeviceId,
                     clipKey: clipKey,
@@ -488,12 +514,17 @@ class CoupleLinkHost extends StatefulWidget {
     this.ledger,
     this.flicConfig,
     this.push,
+    this.voiceprints,
   });
 
   final Widget child;
   final Clock clock;
   final SettingsStore? store;
   final SecureStore? secureStore;
+
+  /// Shared voiceprint store: the couple link mirrors this device's own
+  /// print to the partner (and receives theirs) while connected.
+  final VoiceprintStore? voiceprints;
   final EcdhKeyService? keys;
   final String? deviceId;
   final List<int>? clipKey;
@@ -566,6 +597,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       bond: context.read<BondCubit>(),
       session: context.read<SessionCubit>(),
       flicConfig: widget.flicConfig,
+      voiceprints: widget.voiceprints,
       sti: context.read<StiCubit>(),
       push: widget.push,
       recordingStore: DriftRecordingStore(store.db),
@@ -670,6 +702,12 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
     _sessionKeyRef = null;
     if (ref != null && ref.isNotEmpty) {
       unawaited(secureStore.delete(ref));
+    }
+    // The partner's voiceprint is their biometric data — an unlink forgets it
+    // the same way it forgets their key material.
+    final VoiceprintStore? voiceprints = widget.voiceprints;
+    if (voiceprints != null) {
+      unawaited(voiceprints.remove(Speaker.partner));
     }
   }
 

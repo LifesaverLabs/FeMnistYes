@@ -14,8 +14,10 @@ import 'package:saferyes/data/services/dispatch/geolocator_location_provider.dar
 import 'package:saferyes/data/services/dispatch/platform_dispatch_service.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/safeword_trial_service.dart';
 import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
 import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
+import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
@@ -84,11 +86,19 @@ Future<void> main() async {
       ? null
       : FlicConfigRepository(settingsStore);
 
+  // One shared voiceprint store: the listening service reads it for
+  // attribution, enrolment writes it, and the couple link mirrors this
+  // device's own print to the partner's phone (and stores theirs) so BOTH
+  // voices are enrolled on BOTH phones.
+  final VoiceprintStore voiceprints = VoiceprintStore();
+
   // One shared on-device listening service: the live session uses it to detect
   // safewords + attribute the speaker, and onboarding enrols the voiceprint
   // through the very same instance (so its VoiceprintStore is the one that
   // attribution later reads back).
-  final SherpaListeningService listening = SherpaListeningService();
+  final SherpaListeningService listening = SherpaListeningService(
+    voiceprintStore: voiceprints,
+  );
 
   runApp(
     SaferYesApp(
@@ -101,6 +111,10 @@ Future<void> main() async {
       permissions: const PlatformPermissionService(),
       // Real mic capture + voiceprint enrolment for the onboarding voice step.
       voiceEnrollment: PlatformVoiceEnrollmentService(listening: listening),
+      // The mandatory live speak-check (ASR + speaker-ID over the SAME
+      // pipeline the session runs) that safewords must pass to be confirmed.
+      safewordTrial: ListeningSafewordTrialService(listening: listening),
+      voiceprints: voiceprints,
       // Real cross-distance push: subscribed to the couple's wake topic while
       // linked (FirebaseMessaging), so a relayed event reaches the partner even
       // when they're apart and BLE can't connect.
