@@ -23,7 +23,7 @@ class PlatformHealthRecordsService implements HealthRecordsService {
        _platform = platform ?? defaultTargetPlatform;
 
   static const MethodChannel _channel = MethodChannel(
-    'app.saferyes/health_records',
+    'com.saferyes/health_records',
   );
 
   final FhirStiParser _parser;

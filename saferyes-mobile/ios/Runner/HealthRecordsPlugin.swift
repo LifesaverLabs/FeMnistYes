@@ -12,12 +12,12 @@ import HealthKit
 /// from a connected provider. Nothing is written; the data is processed
 /// on-device and never leaves the phone.
 ///
-/// Channel `app.saferyes/health_records`:
+/// Channel `com.saferyes/health_records`:
 /// - `isAvailable`        → Bool (HealthKit + clinical records available)
 /// - `requestAuthorization` → Bool (read access granted)
 /// - `readStiResults`    → [String] (FHIR JSON for every lab record on file)
 public class HealthRecordsPlugin: NSObject, FlutterPlugin {
-  private static let channelName = "app.saferyes/health_records"
+  private static let channelName = "com.saferyes/health_records"
   private let store = HKHealthStore()
 
   public static func register(with registrar: FlutterPluginRegistrar) {

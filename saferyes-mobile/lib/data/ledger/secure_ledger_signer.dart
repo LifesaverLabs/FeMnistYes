@@ -21,7 +21,7 @@ class SecureLedgerSigner implements LedgerSigner {
   const SecureLedgerSigner();
 
   static const MethodChannel _channel = MethodChannel(
-    'app.saferyes/ledger_signer',
+    'com.saferyes/ledger_signer',
   );
 
   @override

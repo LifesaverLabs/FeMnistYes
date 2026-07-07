@@ -1,6 +1,6 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-package app.saferyes.mobile
+package com.saferyes.mobile
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient

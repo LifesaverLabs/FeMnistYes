@@ -30,7 +30,7 @@ class PlatformSessionForegroundService implements SessionForegroundService {
        _binding = binding ?? WidgetsBinding.instance;
 
   static const MethodChannel _channel = MethodChannel(
-    'app.saferyes/session_service',
+    'com.saferyes/session_service',
   );
   static const String _androidChannelId = 'saferyes_safeword_alerts';
   static const int _alertNotificationId = 7001;

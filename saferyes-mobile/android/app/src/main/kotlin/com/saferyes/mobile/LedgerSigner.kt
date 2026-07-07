@@ -1,6 +1,6 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-package app.saferyes.mobile
+package com.saferyes.mobile
 
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
@@ -25,8 +25,8 @@ import java.security.spec.ECGenParameterSpec
  */
 class LedgerSigner : MethodChannel.MethodCallHandler {
     companion object {
-        const val CHANNEL = "app.saferyes/ledger_signer"
-        private const val ALIAS = "app.saferyes.ledger.signing.key"
+        const val CHANNEL = "com.saferyes/ledger_signer"
+        private const val ALIAS = "com.saferyes.ledger.signing.key"
         private const val KEYSTORE = "AndroidKeyStore"
     }
 

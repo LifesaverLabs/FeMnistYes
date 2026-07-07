@@ -1,4 +1,4 @@
-package app.saferyes.mobile
+package com.saferyes.mobile
 
 import android.Manifest
 import android.content.Intent
@@ -38,7 +38,7 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler(LedgerSigner())
 
         // Health Connect medical records (clinical lab results) for the STI flow.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.saferyes/health_records")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.saferyes/health_records")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "isAvailable" -> result.success(healthReader.isAvailable())
@@ -63,7 +63,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.saferyes/session_service")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.saferyes/session_service")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "start" -> {

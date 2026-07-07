@@ -20,7 +20,7 @@ if (keystorePropertiesFile.exists()) {
 val hasReleaseSigning = keystorePropertiesFile.exists()
 
 android {
-    namespace = "app.saferyes.mobile"
+    namespace = "com.saferyes.mobile"
     // Health Connect's Personal Health Record (medical records) beta API needs
     // compiling against Android 16 (SDK 36).
     compileSdk = maxOf(36, flutter.compileSdkVersion)
@@ -34,7 +34,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.saferyes.mobile"
+        applicationId = "com.saferyes.mobile"
         // 26+ (Android 8.0): sherpa_onnx / BLE need 24+, and Health Connect
         // (medical records) requires 26. Android 7.x is negligible today.
         minSdk = maxOf(26, flutter.minSdkVersion)

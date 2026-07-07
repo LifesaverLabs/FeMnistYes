@@ -11,7 +11,7 @@ import 'package:saferyes/features/sti/health/sti_test_result.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const MethodChannel channel = MethodChannel('app.saferyes/health_records');
+  const MethodChannel channel = MethodChannel('com.saferyes/health_records');
   final TestDefaultBinaryMessenger messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

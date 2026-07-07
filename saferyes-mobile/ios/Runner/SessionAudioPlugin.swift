@@ -20,7 +20,7 @@ import Foundation
 /// front-and-center reaction to a backgrounded safeword is delivered as a
 /// time-sensitive local notification from Dart (see PlatformSessionForegroundService).
 public class SessionAudioPlugin: NSObject, FlutterPlugin {
-  private static let channelName = "app.saferyes/session_service"
+  private static let channelName = "com.saferyes/session_service"
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(

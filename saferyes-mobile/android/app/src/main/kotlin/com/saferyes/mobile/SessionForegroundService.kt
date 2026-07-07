@@ -1,6 +1,6 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-package app.saferyes.mobile
+package com.saferyes.mobile
 
 import android.Manifest
 import android.app.Notification
@@ -20,7 +20,7 @@ import android.os.IBinder
  * keeps that process foregrounded (with the required ongoing notification) so
  * Android doesn't suspend it or revoke background mic access.
  *
- * Started/stopped from [MainActivity] over the `app.saferyes/session_service`
+ * Started/stopped from [MainActivity] over the `com.saferyes/session_service`
  * channel, driven by SessionCubit's session lifecycle.
  */
 class SessionForegroundService : Service() {

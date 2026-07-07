@@ -13,8 +13,8 @@ import Security
 /// exported ledger offline. On the simulator (no Secure Enclave) it falls back
 /// to a software keychain key so the flow still works in development.
 public class LedgerSignerPlugin: NSObject, FlutterPlugin {
-  private static let channelName = "app.saferyes/ledger_signer"
-  private static let keyTag = "app.saferyes.ledger.signing.key".data(using: .utf8)!
+  private static let channelName = "com.saferyes/ledger_signer"
+  private static let keyTag = "com.saferyes.ledger.signing.key".data(using: .utf8)!
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
