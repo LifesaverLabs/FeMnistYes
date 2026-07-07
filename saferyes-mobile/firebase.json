@@ -1,11 +1,1 @@
-{
-  "firestore": {
-    "rules": "firestore.rules"
-  },
-  "functions": [
-    {
-      "source": "functions",
-      "codebase": "default"
-    }
-  ]
-}
+{"firestore":{"rules":"firestore.rules"},"functions":[{"source":"functions","codebase":"default"}],"flutter":{"platforms":{"android":{"default":{"projectId":"saferyes-mobile","appId":"1:435941965596:android:c1e28580806e10ac1a04d9","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"saferyes-mobile","appId":"1:435941965596:ios:2dd2870bf41cd8d11a04d9","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"saferyes-mobile","configurations":{"android":"1:435941965596:android:c1e28580806e10ac1a04d9","ios":"1:435941965596:ios:2dd2870bf41cd8d11a04d9"}}}}}}
