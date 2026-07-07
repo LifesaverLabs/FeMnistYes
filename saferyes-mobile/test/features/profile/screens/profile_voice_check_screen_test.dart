@@ -34,7 +34,7 @@ void main() {
       // Menu shows the user's voiceprint row with the stale status.
       expect(find.text('Voice check'), findsOneWidget);
       expect(find.text('Jess — your voiceprint'), findsOneWidget);
-      expect(find.text('Verified 3 days ago · strong match'), findsOneWidget);
+      expect(find.text('Not verified yet — run a check'), findsOneWidget);
 
       await tester.tap(find.text('Run a 20-second check'));
       await tester.pump();

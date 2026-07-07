@@ -97,7 +97,7 @@ class _MenuView extends StatelessWidget {
                 initial: 'P',
                 avatarColor: SyColors.gold,
                 title: 'Your partner — on their phone',
-                status: 'Verified 2 weeks ago · worth refreshing',
+                status: 'Ask them to run a check on their phone too',
                 statusColor: SyColors.goldText3,
                 bars: <_Bar>[
                   _Bar(8, SyColors.goldText3),

@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/repositories/safeword_words.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/flic/flic_button_service.dart';
@@ -33,8 +34,12 @@ class ProfileCubit extends Cubit<ProfileState> {
     final VoiceEnrollmentService? voiceEnrollment,
     final SafewordTrialService? safewordTrial,
     final Future<void> Function()? onDeleteAccount,
+    final Future<bool> Function(String subject, String body)? sendFeedback,
+    final Clock clock = const SystemClock(),
   }) : _store = store,
        _onDeleteAccount = onDeleteAccount,
+       _sendFeedback = sendFeedback,
+       _clock = clock,
        _flic = flicButton,
        _voiceEnrollment = voiceEnrollment,
        _safewordTrial = safewordTrial,
@@ -64,6 +69,18 @@ class ProfileCubit extends Cubit<ProfileState> {
   /// the cloud identity. `null` keeps the prototype's state-only flip
   /// (demo / widget tests).
   final Future<void> Function()? _onDeleteAccount;
+
+  /// Delivers feedback for real (mailto composer at the composition root);
+  /// `null` keeps the prototype's sent-flag flip (demo / widget tests).
+  final Future<bool> Function(String subject, String body)? _sendFeedback;
+
+  final Clock _clock;
+
+  /// When the last voice check PASSED on this phone (persisted) — drives the
+  /// real verified-N-days-ago status lines.
+  DateTime? _voiceCheckPassedAt;
+
+  static const String _keyVoiceCheckPassedAt = 'voiceCheck.lastPassedAt';
 
   /// The real Flic seam; `null` on the demo path (widget tests) where the
   /// bystander flow is fully simulated.
@@ -113,9 +130,13 @@ class ProfileCubit extends Cubit<ProfileState> {
     final ({String yellow, String red}) words = await SafewordWordsStore(
       store,
     ).load();
+    final String? checkedAt = await store.getString(_keyVoiceCheckPassedAt);
     if (isClosed) {
       return;
     }
+    _voiceCheckPassedAt = checkedAt == null
+        ? null
+        : DateTime.tryParse(checkedAt);
     emit(
       state.copyWith(
         changeWordsYellow: words.yellow,
@@ -172,11 +193,25 @@ class ProfileCubit extends Cubit<ProfileState> {
   bool get feedbackSendReady =>
       state.feedbackCategory.isNotEmpty && state.feedbackText.length > 2;
 
-  void feedbackSend() {
+  /// Sends the feedback for real when a sender is injected (mailto
+  /// composer on device); the demo keeps the sent-flag flip. The sent state
+  /// only flips when the composer actually opened.
+  Future<void> feedbackSend() async {
     if (!feedbackSendReady) {
       return;
     }
-    emit(state.copyWith(feedbackSent: true));
+    final Future<bool> Function(String, String)? send = _sendFeedback;
+    if (send == null) {
+      emit(state.copyWith(feedbackSent: true));
+      return;
+    }
+    final bool sent = await send(
+      'Safer Yes feedback — ${state.feedbackCategory}',
+      state.feedbackText,
+    );
+    if (!isClosed && sent) {
+      emit(state.copyWith(feedbackSent: true));
+    }
   }
 
   // ── Preference cycling (index + 1 mod options) ─────────────────────────
@@ -731,6 +766,16 @@ class ProfileCubit extends Cubit<ProfileState> {
       return;
     }
     final bool passed = outcome == SafewordTrialOutcome.passed;
+    if (passed) {
+      _voiceCheckPassedAt = _clock.now();
+      unawaited(
+        _store?.setString(
+              _keyVoiceCheckPassedAt,
+              _voiceCheckPassedAt!.toIso8601String(),
+            ) ??
+            Future<void>.value(),
+      );
+    }
     emit(
       state.copyWith(
         voiceCheckRunning: false,
@@ -762,11 +807,37 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
   }
 
-  String get voiceCheckStatusLine =>
-      state.voiceCheckFresh ? kVoiceCheckStatusFresh : kVoiceCheckStatusStale;
+  /// REAL verified-when line (replaces the prototype's fixed '3 days ago'):
+  /// derived from the persisted last-passed-check time.
+  String get voiceCheckStatusLine {
+    final String? ago = _voiceCheckAgo;
+    return ago == null
+        ? 'Not verified yet — run a check'
+        : 'Verified $ago · strong match';
+  }
 
-  String get voiceCheckRowSub =>
-      state.voiceCheckFresh ? kVoiceCheckRowFresh : kVoiceCheckRowStale;
+  String get voiceCheckRowSub {
+    final String? ago = _voiceCheckAgo;
+    return ago == null
+        ? 'Your voice — not verified yet'
+        : 'Your voice, verified $ago';
+  }
+
+  String? get _voiceCheckAgo {
+    final DateTime? at = _voiceCheckPassedAt;
+    if (at == null) {
+      // Demo (no store): a pass this session still reads as fresh.
+      return state.voiceCheckFresh ? 'just now' : null;
+    }
+    final Duration elapsed = _clock.now().difference(at);
+    if (elapsed < const Duration(hours: 1)) {
+      return 'just now';
+    }
+    if (elapsed < const Duration(hours: 48)) {
+      return '${elapsed.inHours} hours ago';
+    }
+    return '${elapsed.inDays} days ago';
+  }
 
   /// Why the last real check failed, for the result screen.
   String get voiceCheckFailText => switch (state.voiceCheckOutcome) {

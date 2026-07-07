@@ -205,6 +205,7 @@ class SessionCubit extends Cubit<SessionState> {
       wasRed: state.stopped,
       yellowOpen: state.cautionActive && !state.stopped,
       practice: state.practice,
+      pauseHonored: state.pauseHonored,
     );
     _stopListening();
     emit(_endReset());
@@ -293,6 +294,9 @@ class SessionCubit extends Cubit<SessionState> {
         cautionActive: false,
         cautionBy: null,
         blockedBy: null,
+        // The caller's green just lifted an active yellow: a pause was
+        // honored (bond verification evidence).
+        pauseHonored: state.pauseHonored || state.cautionActive,
         consentPulseStage: 0,
         flash: SyFlash.green,
         flashCount: state.flashCount + 1,

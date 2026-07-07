@@ -57,10 +57,36 @@ void main() {
     );
 
     blocTest<BondCubit, BondState>(
-      'a red on an uncertified bond just resets the streak',
+      'a red on an uncertified bond just resets the streak (and records the '
+      'red as came-back evidence for later)',
       build: BondCubit.new,
       act: (final c) => c.applySessionEnd(_red),
-      expect: () => <BondState>[BondState.initial(greens: 0)],
+      expect: () => <BondState>[
+        BondState.initial(greens: 0).copyWith(hadRed: true),
+      ],
+    );
+
+    blocTest<BondCubit, BondState>(
+      'verification evidence accrues from real sessions: a lifted yellow '
+      'proves the pause, a session after a red proves the comeback',
+      build: BondCubit.new,
+      act: (final c) => c
+        ..applySessionEnd(
+          const SessionEndOutcome(
+            wasRed: false,
+            yellowOpen: false,
+            practice: false,
+            pauseHonored: true,
+          ),
+        )
+        ..applySessionEnd(_red)
+        ..applySessionEnd(_clean),
+      verify: (final c) {
+        expect(c.state.pauseHonored, isTrue);
+        expect(c.state.hadRed, isTrue);
+        expect(c.state.cameBack, isTrue,
+            reason: 'a real session followed the red');
+      },
     );
 
     blocTest<BondCubit, BondState>(

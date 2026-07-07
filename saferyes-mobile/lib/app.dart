@@ -116,6 +116,7 @@ import 'package:saferyes/features/sti/health/platform_health_records_service.dar
 import 'package:saferyes/features/sti/screens/sti_disclosure_screen.dart';
 import 'package:saferyes/features/sti/screens/sti_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart' show launchUrl;
 import 'package:uuid/uuid.dart';
 
 /// Root widget of the Safer Yes app: the shared [Clock] provider, the cubit
@@ -461,6 +462,19 @@ class SaferYesApp extends StatelessWidget {
                 create: (final ctx) => ProfileCubit(
                   store: settingsStore,
                   flicButton: flicButton,
+                  clock: clock,
+                  // Real delivery: opens the OS mail composer prefilled to
+                  // the feedback inbox. Null (demo/tests) keeps the flag.
+                  sendFeedback: (final subject, final body) => launchUrl(
+                    Uri(
+                      scheme: 'mailto',
+                      path: 'feedback@saferyes.app',
+                      queryParameters: <String, String>{
+                        'subject': subject,
+                        'body': body,
+                      },
+                    ),
+                  ),
                   // Real re-record + the live speak-check for changed words
                   // and the voice check; null keeps the simulated flows.
                   voiceEnrollment: voiceEnrollment,

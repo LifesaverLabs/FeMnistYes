@@ -107,6 +107,10 @@ class BondState extends Equatable {
     required this.drill,
     required this.severed,
     required this.severCause,
+    this.wordsLearned = false,
+    this.pauseHonored = false,
+    this.hadRed = false,
+    this.cameBack = false,
   });
 
   /// Prototype-initial state; [greens] is injectable (demo starts at 4 so one
@@ -142,6 +146,16 @@ class BondState extends Equatable {
   /// Picks the severed message (`bondSeverCause`).
   final BondSeverCause severCause;
 
+  /// REAL verification evidence (previously hardcoded true in the demo):
+  /// the safewords passed the speak-check ([wordsLearned]); a yellow was
+  /// raised and lifted in a real session ([pauseHonored]); a red happened
+  /// ([hadRed], internal) and a later real session followed ([cameBack] —
+  /// "you came back on your terms").
+  final bool wordsLearned;
+  final bool pauseHonored;
+  final bool hadRed;
+  final bool cameBack;
+
   /// `bondSeveredMsg` (spec 07 §4.11) — the red cause gets its own message,
   /// everything else the generic one.
   String get severedMessage => severCause == BondSeverCause.red
@@ -155,6 +169,10 @@ class BondState extends Equatable {
     final bool? drill,
     final bool? severed,
     final BondSeverCause? severCause,
+    final bool? wordsLearned,
+    final bool? pauseHonored,
+    final bool? hadRed,
+    final bool? cameBack,
   }) => BondState(
     certified: certified ?? this.certified,
     journaled: journaled ?? this.journaled,
@@ -162,6 +180,10 @@ class BondState extends Equatable {
     drill: drill ?? this.drill,
     severed: severed ?? this.severed,
     severCause: severCause ?? this.severCause,
+    wordsLearned: wordsLearned ?? this.wordsLearned,
+    pauseHonored: pauseHonored ?? this.pauseHonored,
+    hadRed: hadRed ?? this.hadRed,
+    cameBack: cameBack ?? this.cameBack,
   );
 
   @override
@@ -172,5 +194,9 @@ class BondState extends Equatable {
     drill,
     severed,
     severCause,
+    wordsLearned,
+    pauseHonored,
+    hadRed,
+    cameBack,
   ];
 }

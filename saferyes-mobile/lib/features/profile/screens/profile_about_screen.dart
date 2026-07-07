@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
-
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/widgets/sy_card.dart';
 import 'package:saferyes/core/widgets/sy_rows.dart';
@@ -68,7 +68,7 @@ class ProfileAboutScreen extends StatelessWidget {
               onTap: () => showLicensePage(
                 context: context,
                 applicationName: 'Safer Yes',
-                applicationVersion: 'Version 2.0 (128)',
+                applicationVersion: 'Safer Yes',
                 applicationLegalese: '© 2026 Lifesaver Labs PBC',
               ),
             ),
@@ -126,12 +126,19 @@ class _IdentityBlock extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
-          'Version 2.0 (128) · © 2026 Lifesaver Labs PBC',
-          style: TextStyle(
-            fontFamily: 'Albert Sans',
-            fontSize: 12.5,
-            color: SyColors.muted,
+        // The REAL installed version (the prototype hardcoded '2.0 (128)').
+        FutureBuilder<PackageInfo>(
+          future: PackageInfo.fromPlatform(),
+          builder: (final ctx, final snap) => Text(
+            snap.hasData
+                ? 'Version ${snap.data!.version} (${snap.data!.buildNumber})'
+                      ' · © 2026 Lifesaver Labs PBC'
+                : '© 2026 Lifesaver Labs PBC',
+            style: const TextStyle(
+              fontFamily: 'Albert Sans',
+              fontSize: 12.5,
+              color: SyColors.muted,
+            ),
           ),
         ),
       ],

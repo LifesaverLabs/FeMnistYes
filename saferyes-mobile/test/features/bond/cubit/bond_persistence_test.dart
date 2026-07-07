@@ -30,6 +30,9 @@ void main() {
   tearDown(() => db.close());
 
   test('durable bond progress persists across cubit instances', () async {
+    // A previously persisted 4-night streak (fresh installs hydrate to ZERO
+    // — the 4-green demo seed never leaks onto a device).
+    await store.setInt('bond.greens', 4);
     final first = BondCubit(store: store);
     await _settle();
     first

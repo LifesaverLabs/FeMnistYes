@@ -1,5 +1,6 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:bloc/bloc.dart';
@@ -38,9 +39,20 @@ class BondCubit extends Cubit<BondState> {
   static const String _keyCertified = 'bond.certified';
   static const String _keyDrill = 'bond.drill';
   static const String _keyJournaled = 'bond.journaled';
+  static const String _keyPauseHonored = 'bond.pauseHonored';
+  static const String _keyHadRed = 'bond.hadRed';
+  static const String _keyCameBack = 'bond.cameBack';
+
+  /// Real verification evidence exists only with durable stores; the demo
+  /// (no store) keeps the prototype's pre-done verifications so the flow
+  /// stays walkable in widget tests and previews.
+  bool get _demo => _store == null;
 
   Future<void> _hydrate(final SettingsStore store) async {
-    final int greens = await store.getInt(_keyGreens, fallback: state.greens);
+    // Fresh installs start at ZERO greens on device — the 4-green demo seed
+    // is a prototype affordance and must never show a couple a fabricated
+    // streak.
+    final int greens = await store.getInt(_keyGreens);
     final bool certified = await store.getBool(
       _keyCertified,
       fallback: state.certified,
@@ -50,6 +62,12 @@ class BondCubit extends Cubit<BondState> {
       _keyJournaled,
       fallback: state.journaled,
     );
+    final bool pauseHonored = await store.getBool(_keyPauseHonored);
+    final bool hadRed = await store.getBool(_keyHadRed);
+    final bool cameBack = await store.getBool(_keyCameBack);
+    // Words are "learned" once the couple's safewords passed the live
+    // speak-check and were confirmed (SafewordWordsStore writes this key).
+    final bool wordsLearned = await store.getString('safewords.yellow') != null;
     if (isClosed) {
       return;
     }
@@ -59,6 +77,10 @@ class BondCubit extends Cubit<BondState> {
         certified: certified,
         drill: drill,
         journaled: journaled,
+        pauseHonored: pauseHonored,
+        hadRed: hadRed,
+        cameBack: cameBack,
+        wordsLearned: wordsLearned,
       ),
     );
   }
@@ -74,7 +96,21 @@ class BondCubit extends Cubit<BondState> {
       ..setInt(_keyGreens, state.greens)
       ..setBool(_keyCertified, value: state.certified)
       ..setBool(_keyDrill, value: state.drill)
-      ..setBool(_keyJournaled, value: state.journaled);
+      ..setBool(_keyJournaled, value: state.journaled)
+      ..setBool(_keyPauseHonored, value: state.pauseHonored)
+      ..setBool(_keyHadRed, value: state.hadRed)
+      ..setBool(_keyCameBack, value: state.cameBack);
+  }
+
+  Future<void> _refreshWordsLearned() async {
+    final SettingsStore? store = _store;
+    if (store == null || state.wordsLearned) {
+      return;
+    }
+    final bool learned = await store.getString('safewords.yellow') != null;
+    if (!isClosed && learned) {
+      emit(state.copyWith(wordsLearned: true));
+    }
   }
 
   /// THE BOND COUNTING RULE (spec 07 §4.2 `end3`):
@@ -86,8 +122,16 @@ class BondCubit extends Cubit<BondState> {
     if (outcome.practice) {
       return;
     }
+    // Verification evidence, gathered from REAL sessions: a lifted yellow
+    // proves an honored pause; any real session AFTER a red proves the
+    // couple came back on their terms. Folded into the counting-rule emit.
+    BondState next = state.copyWith(
+      pauseHonored: state.pauseHonored || outcome.pauseHonored,
+      cameBack: state.cameBack || state.hadRed,
+      hadRed: state.hadRed || outcome.wasRed,
+    );
     if (outcome.wasRed) {
-      BondState next = state.copyWith(greens: 0);
+      next = next.copyWith(greens: 0);
       if (state.certified) {
         next = next.copyWith(
           certified: false,
@@ -96,15 +140,17 @@ class BondCubit extends Cubit<BondState> {
           severCause: BondSeverCause.red,
         );
       }
-      emit(next);
     } else if (outcome.yellowOpen) {
-      emit(state.copyWith(greens: 0));
+      next = next.copyWith(greens: 0);
     } else {
-      emit(
-        state.copyWith(greens: math.min(BondState.greensCap, state.greens + 1)),
+      next = next.copyWith(
+        greens: math.min(BondState.greensCap, state.greens + 1),
       );
     }
+    emit(next);
     _persist();
+    // The speak-check may have confirmed the words since hydration.
+    unawaited(_refreshWordsLearned());
   }
 
   /// `sosFromStop` bond effects (spec 07 §4.2): the streak resets and a
@@ -197,9 +243,11 @@ class BondCubit extends Cubit<BondState> {
     final bool topicsMet = inputs.birthControlAutoOrDone && inputs.stiDone;
     final bool greensMet = state.greens >= 5;
     final List<bool> verifications = <bool>[
-      true, // You learned the words — pre-done in the demo.
-      true, // You honored a pause — pre-done in the demo.
-      true, // You came back on your terms — pre-done in the demo.
+      // Real evidence on device; the demo (no store) keeps the prototype's
+      // pre-done trio so the flow stays walkable.
+      _demo || state.wordsLearned, // You learned the words (speak-check).
+      _demo || state.pauseHonored, // You honored a pause (lifted yellow).
+      _demo || state.cameBack, // You came back on your terms (post-red).
       state.drill, // You rehearsed the exit.
       state.greens >= 1, // You found your rhythm.
     ];

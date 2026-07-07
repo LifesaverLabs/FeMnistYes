@@ -26,6 +26,7 @@ class SessionEndOutcome extends Equatable {
     required this.wasRed,
     required this.yellowOpen,
     required this.practice,
+    this.pauseHonored = false,
   });
 
   /// A red/stop was called during the session.
@@ -34,11 +35,15 @@ class SessionEndOutcome extends Equatable {
   /// A yellow was still unresolved at end and no red was called.
   final bool yellowOpen;
 
+  /// At least one yellow was raised AND lifted with the caller's green
+  /// during this session — a pause that was honored (bond verification).
+  final bool pauseHonored;
+
   /// Practice mode — a practice session never counts toward the bond streak.
   final bool practice;
 
   @override
-  List<Object?> get props => <Object?>[wasRed, yellowOpen, practice];
+  List<Object?> get props => <Object?>[wasRed, yellowOpen, practice, pauseHonored,];
 }
 
 /// Sentinel so `copyWith` can distinguish "not passed" from "set to null".
@@ -53,6 +58,7 @@ class SessionState extends Equatable {
     required this.practice,
     required this.gradeIndex,
     required this.cautionActive,
+    required this.pauseHonored,
     required this.cautionBy,
     required this.stopped,
     required this.stopBy,
@@ -80,6 +86,7 @@ class SessionState extends Equatable {
     practice: false,
     gradeIndex: 2,
     cautionActive: false,
+    pauseHonored: false,
     cautionBy: null,
     stopped: false,
     stopBy: null,
@@ -117,6 +124,11 @@ class SessionState extends Equatable {
 
   /// An unresolved yellow is active.
   final bool cautionActive;
+
+  /// A yellow was raised and then lifted this session (transient; feeds
+  /// [SessionEndOutcome.pauseHonored] — the bond's honored-a-pause
+  /// verification evidence).
+  final bool pauseHonored;
 
   /// Who called the active yellow.
   final Speaker? cautionBy;
@@ -183,6 +195,7 @@ class SessionState extends Equatable {
   Speaker get stopByDisplay => stopBy ?? Speaker.partner;
 
   SessionState copyWith({
+    final bool? pauseHonored,
     final bool? active,
     final String? sessionKind,
     final bool? practice,
@@ -212,6 +225,7 @@ class SessionState extends Equatable {
     practice: practice ?? this.practice,
     gradeIndex: gradeIndex ?? this.gradeIndex,
     cautionActive: cautionActive ?? this.cautionActive,
+    pauseHonored: pauseHonored ?? this.pauseHonored,
     cautionBy: identical(cautionBy, _unset)
         ? this.cautionBy
         : cautionBy as Speaker?,
@@ -250,6 +264,7 @@ class SessionState extends Equatable {
     practice,
     gradeIndex,
     cautionActive,
+    pauseHonored,
     cautionBy,
     stopped,
     stopBy,

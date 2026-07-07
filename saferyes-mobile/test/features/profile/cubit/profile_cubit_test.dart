@@ -422,8 +422,8 @@ void main() {
   group('voice check', () {
     test('menu → test → result marks fresh; strings verbatim', () async {
       final ProfileCubit c = ProfileCubit();
-      expect(c.voiceCheckStatusLine, 'Verified 3 days ago · strong match');
-      expect(c.voiceCheckRowSub, 'Your voice, verified 3 days ago');
+      expect(c.voiceCheckStatusLine, 'Not verified yet — run a check');
+      expect(c.voiceCheckRowSub, 'Your voice — not verified yet');
 
       c.voiceCheckOpen();
       expect(c.state.voiceCheckStep, VoiceCheckStep.menu);
