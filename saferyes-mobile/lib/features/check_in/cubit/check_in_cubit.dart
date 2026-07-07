@@ -1,9 +1,12 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:bloc/bloc.dart';
 
+import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
 
@@ -18,8 +21,9 @@ import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
 /// wizard/nav fields are never stored). With no store the cubit runs purely
 /// in-memory.
 class CheckInCubit extends Cubit<CheckInState> {
-  CheckInCubit({final SettingsStore? store})
+  CheckInCubit({final SettingsStore? store, final Clock clock = const SystemClock()})
     : _store = store,
+      _clock = clock,
       super(const CheckInState()) {
     if (store != null) {
       _hydrate(store);
@@ -27,6 +31,28 @@ class CheckInCubit extends Cubit<CheckInState> {
   }
 
   final SettingsStore? _store;
+  final Clock _clock;
+
+  static const String _keyAttestations = 'checkIn.attestations';
+
+  /// A check-in's sobriety/feeling attestations are consent-relevant facts —
+  /// they now leave a durable, timestamped, append-only record instead of
+  /// evaporating when the wizard closes.
+  Future<void> _recordAttestation(final Map<String, Object?> record) async {
+    final SettingsStore? store = _store;
+    if (store == null) {
+      return;
+    }
+    final String? raw = await store.getString(_keyAttestations);
+    final List<Object?> records = raw == null
+        ? <Object?>[]
+        : (jsonDecode(raw) as List<Object?>);
+    records.add(<String, Object?>{
+      'at': _clock.now().toIso8601String(),
+      ...record,
+    });
+    await store.setString(_keyAttestations, jsonEncode(records));
+  }
 
   static const String _keyPreppedConsentSaved = 'checkIn.preppedConsentSaved';
 
@@ -90,6 +116,13 @@ class CheckInCubit extends Cubit<CheckInState> {
 
   /// Resets the flow so a session can begin.
   void beginStandard() {
+    unawaited(
+      _recordAttestation(<String, Object?>{
+        'flow': 'standard',
+        'soberYou': state.soberYou,
+        'soberPartner': state.soberPartner,
+      }),
+    );
     emit(
       state.copyWith(
         standardOpen: false,
@@ -166,6 +199,14 @@ class CheckInCubit extends Cubit<CheckInState> {
 
   /// Resets the flow so a session can begin.
   void beginFull() {
+    unawaited(
+      _recordAttestation(<String, Object?>{
+        'flow': 'full',
+        'soberYou': state.fullSoberYou,
+        'soberPartner': state.fullSoberPartner,
+        'feeling': state.feeling.name,
+      }),
+    );
     emit(
       state.copyWith(
         fullOpen: false,

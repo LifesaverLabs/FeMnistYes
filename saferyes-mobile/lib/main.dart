@@ -25,6 +25,8 @@ import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/data/services/session/platform_session_foreground_service.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_state.dart'
+    show Scenario;
 import 'package:saferyes/features/sti/health/health_document_import_service.dart';
 import 'package:saferyes/features/sti/health/platform_health_records_service.dart';
 
@@ -103,6 +105,11 @@ Future<void> main() async {
 
   runApp(
     SaferYesApp(
+      // A REAL install starts as a new user — unpaired, no plan. The demo
+      // scenarios (subscriber/covered) are for widget tests and previews
+      // only; the subscriber default was leaking a fabricated paired state
+      // onto devices as the hydration fallback.
+      scenario: Scenario.newUser,
       authService: authService,
       // Real on-device safeword detection (needs `mise run models` + mic
       // permission) and real Face ID / fingerprint confirmation.

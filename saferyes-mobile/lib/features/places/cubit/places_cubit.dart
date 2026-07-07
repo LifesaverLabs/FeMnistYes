@@ -3,6 +3,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/services/dispatch/location_provider.dart';
 import 'package:saferyes/features/places/cubit/places_copy.dart';
 import 'package:saferyes/features/places/models/place.dart';
 import 'package:saferyes/features/places/models/place_logic.dart';
@@ -12,11 +13,19 @@ part 'places_state.dart';
 /// Safe places — dispatchable locations, tonight's active place and the
 /// place editor with on-site GPS capture (spec 07 §4.23 / spec 04 §2).
 class PlacesCubit extends Cubit<PlacesState> {
-  PlacesCubit({required final Clock clock, final List<Place>? places})
-    : _clock = clock,
-      super(PlacesState(places: places ?? defaultPlaces));
+  PlacesCubit({
+    required final Clock clock,
+    final List<Place>? places,
+    final LocationProvider? location,
+  }) : _clock = clock,
+       _location = location,
+       super(PlacesState(places: places ?? defaultPlaces));
 
   final Clock _clock;
+
+  /// Real device GPS for on-site capture; `null` keeps the prototype's
+  /// simulated accuracy schedule (demo / tests).
+  final LocationProvider? _location;
 
   /// `setActive` → `{activePlaceId: id}`.
   void setActive(final String id) => emit(state.copyWith(activePlaceId: id));
@@ -70,13 +79,38 @@ class PlacesCubit extends Cubit<PlacesState> {
     emit(state.copyWith(draft: change(d)));
   }
 
-  /// `captureHere` — on-site GPS capture: increments `gpsSamples`, applies
-  /// the accuracy schedule `11 / 7 / 5 / max(3, prev−1)`, turns
-  /// `floorFingerprintConfirmed` on once a floor is set and ≥1 sample exists;
-  /// if the place already exists in the list, the list copy is updated live.
-  void captureHere() {
+  /// `captureHere` — on-site GPS capture. With a real [LocationProvider]
+  /// this takes an ACTUAL device fix: coordinates land on the place (kept
+  /// only when the new fix is at least as accurate as the best so far) and
+  /// the accuracy shown is the platform's reported value — this is what 911
+  /// responders get. A failed fix changes nothing. Without a provider
+  /// (demo / tests) the prototype's simulated accuracy schedule applies.
+  Future<void> captureHere() async {
     final d = state.draft;
     if (d == null) {
+      return;
+    }
+    final LocationProvider? location = _location;
+    if (location != null) {
+      final GpsFix? fix = await location.currentFix();
+      if (isClosed || state.draft?.id != d.id) {
+        return;
+      }
+      if (fix == null) {
+        return; // No fix — never fabricate progress.
+      }
+      final int accuracy = (fix.accuracyMeters ?? 50).round();
+      final bool better =
+          d.gpsAccuracyMeters == null || accuracy <= d.gpsAccuracyMeters!;
+      final Place real = d.copyWith(
+        gpsSamples: d.gpsSamples + 1,
+        lat: better ? fix.latitude : d.lat,
+        lng: better ? fix.longitude : d.lng,
+        gpsAccuracyMeters: better ? accuracy : d.gpsAccuracyMeters,
+        floorFingerprintConfirmed:
+            d.floorFingerprintConfirmed || d.floor.isNotEmpty,
+      );
+      _applyDraftToList(real);
       return;
     }
     final sampleCount = d.gpsSamples + 1;
@@ -90,6 +124,10 @@ class PlacesCubit extends Cubit<PlacesState> {
       floorFingerprintConfirmed:
           d.floorFingerprintConfirmed || d.floor.isNotEmpty,
     );
+    _applyDraftToList(newDraft);
+  }
+
+  void _applyDraftToList(final Place newDraft) {
     final exists = state.places.any((final p) => p.id == newDraft.id);
     final list = exists
         ? [

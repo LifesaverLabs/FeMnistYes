@@ -82,6 +82,7 @@ import 'package:saferyes/features/partnership/screens/pairing_screen.dart';
 import 'package:saferyes/features/partnership/screens/partner_screen.dart';
 import 'package:saferyes/features/partnership/screens/plan_screen.dart';
 import 'package:saferyes/features/places/cubit/places_cubit.dart';
+import 'package:saferyes/features/places/models/place.dart' show Place;
 import 'package:saferyes/features/places/screens/places_screen.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/screens/profile_screen.dart';
@@ -389,7 +390,16 @@ class SaferYesApp extends StatelessWidget {
                 create: (_) => JournalCubit(clock: clock, store: settingsStore),
               ),
               BlocProvider(create: (_) => ClipCubit()),
-              BlocProvider(create: (_) => PlacesCubit(clock: clock)),
+              BlocProvider(
+                // Real GPS capture on device, and a device NEVER starts with
+                // the fabricated demo places (fake addresses + door codes) —
+                // those are for previews/tests only.
+                create: (_) => PlacesCubit(
+                  clock: clock,
+                  location: location,
+                  places: location == null ? null : const <Place>[],
+                ),
+              ),
               BlocProvider(create: (_) => CheckInCubit(store: settingsStore)),
               BlocProvider(create: (_) => ClosenessCubit(store: settingsStore)),
               BlocProvider(
@@ -401,7 +411,15 @@ class SaferYesApp extends StatelessWidget {
               BlocProvider(
                 create: (_) => BirthControlCubit(store: settingsStore),
               ),
-              BlocProvider(create: (_) => MorningAfterCubit()),
+              BlocProvider(
+                // Persisted feedback/sealed records + the REAL prefilled
+                // 911 SMS composer for the police-text request on device.
+                create: (_) => MorningAfterCubit(
+                  store: settingsStore,
+                  dispatch: dispatch,
+                  clock: clock,
+                ),
+              ),
               BlocProvider(
                 create: (_) => StiCubit(
                   store: store,
