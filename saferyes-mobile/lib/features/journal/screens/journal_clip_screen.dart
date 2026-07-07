@@ -418,6 +418,10 @@ class _DeleteSheet extends StatelessWidget {
   @override
   Widget build(final BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    // The same sheet serves both directions of the own-copy delete: this
+    // user asking (delSend), or the PARTNER's request arriving over the
+    // link — agreeing then deletes THIS phone's copy and reports back.
+    final bool fromPartner = cubit.state.partnerDeleteRequested;
     return _SheetScaffold(
       onScrimTap: cubit.delCancel,
       children: [
@@ -440,7 +444,9 @@ class _DeleteSheet extends StatelessWidget {
         ),
         const SizedBox(height: 13),
         Text(
-          l10n.clipDeleteTitle,
+          fromPartner
+              ? 'Your partner deleted their copy'
+              : l10n.clipDeleteTitle,
           textAlign: TextAlign.center,
           style: SyType.screenTitle.copyWith(fontSize: 22),
         ),
@@ -448,7 +454,10 @@ class _DeleteSheet extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Text(
-            l10n.clipDeleteBody,
+            fromPartner
+                ? 'They asked you to delete yours too. Your copy is yours '
+                      'alone — nothing happens unless you agree here.'
+                : l10n.clipDeleteBody,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: SyType.sans,
@@ -460,7 +469,7 @@ class _DeleteSheet extends StatelessWidget {
         ),
         const SizedBox(height: 17),
         GestureDetector(
-          onTap: cubit.delSend,
+          onTap: fromPartner ? cubit.agreeToPartnerDelete : cubit.delSend,
           behavior: HitTestBehavior.opaque,
           child: Container(
             width: double.infinity,
@@ -847,7 +856,7 @@ class _Player extends StatelessWidget {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      l10n.clipPlayerTitle,
+                      cubit.playerTitle,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontFamily: SyType.serif,
@@ -858,7 +867,7 @@ class _Player extends StatelessWidget {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      l10n.clipPlayerSub,
+                      cubit.playerSub,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontFamily: SyType.sans,

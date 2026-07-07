@@ -11,6 +11,7 @@ import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/couple_link_manager.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
+import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/recordings/capture/clip_cipher.dart';
 import 'package:saferyes/features/recordings/capture/rolling_audio_buffer.dart';
 import 'package:saferyes/features/recordings/capture/session_recording_binder.dart';
@@ -51,6 +52,7 @@ class CoupleLink {
     final FlicConfigRepository? flicConfig,
     final StiCubit? sti,
     final VoiceprintStore? voiceprints,
+    final ClipCubit? clips,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
@@ -74,6 +76,7 @@ class CoupleLink {
       flicConfig: flicConfig,
       sti: sti,
       voiceprints: voiceprints,
+      clips: clips,
       keys: keys,
       partnerSigningKeyBase64: partnerSigningKeyBase64,
       onConnected: _attachRecording,

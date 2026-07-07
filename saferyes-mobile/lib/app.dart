@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -87,10 +86,12 @@ import 'package:saferyes/features/places/screens/places_screen.dart';
 import 'package:saferyes/features/profile/cubit/profile_cubit.dart';
 import 'package:saferyes/features/profile/screens/profile_screen.dart';
 import 'package:saferyes/features/profile/screens/profile_sections.dart';
+import 'package:saferyes/features/recordings/capture/clip_cipher.dart';
 import 'package:saferyes/features/recordings/capture/mic_pcm_source.dart';
 import 'package:saferyes/features/recordings/consent/recording_authorization.dart';
 import 'package:saferyes/features/recordings/consent/recording_consent_repository.dart';
 import 'package:saferyes/features/recordings/couple_link_coordinator.dart';
+import 'package:saferyes/features/recordings/playback/clip_audio_player.dart';
 import 'package:saferyes/features/recordings/sync/drift_recording_store.dart';
 import 'package:saferyes/features/safety/cubit/safety_cubit.dart';
 import 'package:saferyes/features/safety/cubit/training_cubit.dart';
@@ -389,7 +390,23 @@ class SaferYesApp extends StatelessWidget {
               BlocProvider(
                 create: (_) => JournalCubit(clock: clock, store: settingsStore),
               ),
-              BlocProvider(create: (_) => ClipCubit()),
+              BlocProvider(
+                // Real sealed-clip playback + own-copy delete on device:
+                // newest sealed recording from the drift store, decrypted
+                // with the couple clip key, played via just_audio; replays
+                // and delete requests ride the couple link. Null seams keep
+                // the prototype's demo state machine.
+                create: (_) => (store == null || clipKey == null)
+                    ? ClipCubit()
+                    : ClipCubit(
+                        store: DriftRecordingStore(store.db),
+                        cipher: ClipCipher(clipKey!),
+                        player: JustAudioClipPlayer(),
+                        settings: store,
+                        ledger: ledger,
+                        clock: clock,
+                      ),
+              ),
               BlocProvider(
                 // Real GPS capture on device, and a device NEVER starts with
                 // the fabricated demo places (fake addresses + door codes) —
@@ -682,6 +699,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       session: context.read<SessionCubit>(),
       flicConfig: widget.flicConfig,
       voiceprints: widget.voiceprints,
+      clips: context.read<ClipCubit>(),
       sti: context.read<StiCubit>(),
       push: widget.push,
       recordingStore: DriftRecordingStore(store.db),

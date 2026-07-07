@@ -5,6 +5,8 @@ part of 'clip_cubit.dart';
 /// `clipState` — `idle | kept | delSent | gone` (spec 07 §4.14).
 enum ClipStage { idle, kept, delSent, gone }
 
+const Object _unset = Object();
+
 class ClipState extends Equatable {
   const ClipState({
     this.stage = ClipStage.idle,
@@ -14,6 +16,12 @@ class ClipState extends Equatable {
     this.covenantAgree = false,
     this.playerOn = false,
     this.playing = false,
+    this.hasClip = false,
+    this.clipId,
+    this.recordedAt,
+    this.durationMs = 0,
+    this.trigger,
+    this.partnerDeleteRequested = false,
   });
 
   final ClipStage stage;
@@ -36,6 +44,21 @@ class ClipState extends Equatable {
   /// `clipPlaying` — playing vs paused.
   final bool playing;
 
+  /// A REAL sealed recording is loaded (false on the demo path and while no
+  /// clip has been captured yet).
+  final bool hasClip;
+
+  /// The loaded sealed recording's id / capture time / length / trigger
+  /// (`red`/`yellow` safeword). Null/zero on the demo path.
+  final String? clipId;
+  final DateTime? recordedAt;
+  final int durationMs;
+  final String? trigger;
+
+  /// The PARTNER asked this phone to delete its copy — the delete sheet is
+  /// showing with that framing.
+  final bool partnerDeleteRequested;
+
   ClipState copyWith({
     final ClipStage? stage,
     final bool? delConfirmOpen,
@@ -44,6 +67,12 @@ class ClipState extends Equatable {
     final bool? covenantAgree,
     final bool? playerOn,
     final bool? playing,
+    final bool? hasClip,
+    final Object? clipId = _unset,
+    final Object? recordedAt = _unset,
+    final int? durationMs,
+    final Object? trigger = _unset,
+    final bool? partnerDeleteRequested,
   }) => ClipState(
     stage: stage ?? this.stage,
     delConfirmOpen: delConfirmOpen ?? this.delConfirmOpen,
@@ -52,6 +81,15 @@ class ClipState extends Equatable {
     covenantAgree: covenantAgree ?? this.covenantAgree,
     playerOn: playerOn ?? this.playerOn,
     playing: playing ?? this.playing,
+    hasClip: hasClip ?? this.hasClip,
+    clipId: identical(clipId, _unset) ? this.clipId : clipId as String?,
+    recordedAt: identical(recordedAt, _unset)
+        ? this.recordedAt
+        : recordedAt as DateTime?,
+    durationMs: durationMs ?? this.durationMs,
+    trigger: identical(trigger, _unset) ? this.trigger : trigger as String?,
+    partnerDeleteRequested:
+        partnerDeleteRequested ?? this.partnerDeleteRequested,
   );
 
   bool get isIdle => stage == ClipStage.idle;
@@ -93,6 +131,12 @@ class ClipState extends Equatable {
     covenantAgree,
     playerOn,
     playing,
+    hasClip,
+    clipId,
+    recordedAt,
+    durationMs,
+    trigger,
+    partnerDeleteRequested,
   ];
 }
 

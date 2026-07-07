@@ -12,6 +12,8 @@ import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/bond/sync/bond_sync_handler.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/ground_rules/sync/ground_rules_sync_handler.dart';
+import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
+import 'package:saferyes/features/journal/sync/clip_sync_handler.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/sync/session_sync_handler.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
@@ -37,6 +39,7 @@ class LiveCoupleSync {
     final FlicConfigRepository? flicConfig,
     final StiCubit? sti,
     final VoiceprintStore? voiceprints,
+    final ClipCubit? clips,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final void Function()? onPartnerFrame,
@@ -68,6 +71,8 @@ class LiveCoupleSync {
         // Mirror each phone's own voiceprint so BOTH voices are enrolled on
         // BOTH phones — required for confident speaker attribution.
         if (voiceprints != null) VoiceprintSyncHandler(voiceprints),
+        // Clip replays + own-copy delete requests/confirmations.
+        if (clips != null) ClipSyncHandler(clips),
       ],
     );
     return LiveCoupleSync._(service, coordinator);
