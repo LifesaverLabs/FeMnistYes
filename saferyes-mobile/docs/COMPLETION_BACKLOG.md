@@ -45,7 +45,10 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       fakes an accuracy schedule (11→7→5→…); no `LocationProvider` wired.
       Also: "Floor confirmed from nearby Wi-Fi" is copy over a non-empty
       text field — no Wi-Fi fingerprinting (`place.dart:52-53`).
-- [ ] **Sealed-clip playback/delete are simulated** — `clip_cubit.dart:35-66`:
+- [x] **Sealed-clip playback/delete are simulated** — done: covenant-gated
+      decrypt + real playback (transient WAV, plays ledgered + delivered to
+      the partner), own-copy durable delete with a partner request/agree
+      round trip over the link per the threat model. (Original:) — `clip_cubit.dart:35-66`:
       partner-confirm of a two-signature delete is a local flip, "playback"
       increments a counter over a `sin()` waveform. Must: decrypt + play the
       real clip (ClipCipher), partner co-signature over couple-sync,
