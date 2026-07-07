@@ -1,5 +1,6 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -24,6 +25,15 @@ class VoiceprintStore {
   static const String _fileName = 'voiceprints.json';
 
   final DirectoryProvider _directoryProvider;
+
+  // Lives as long as the app (stores are composition-root singletons).
+  // ignore: close_sinks
+  final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  /// Fires after every mutation ([save] / [remove] / [clear]) — the
+  /// voiceprint couple-sync handler listens here to mirror this device's
+  /// own print to the partner's phone.
+  Stream<void> get changes => _changes.stream;
 
   /// All enrolled voiceprints (at most one per [Speaker]). Missing or
   /// unreadable storage loads as empty rather than crashing the session.
@@ -57,6 +67,7 @@ class VoiceprintStore {
     await file.writeAsString(
       json.encode(updated.map((final v) => v.toJson()).toList()),
     );
+    _changes.add(null);
   }
 
   /// Removes the voiceprint for [speaker], if any.
@@ -67,6 +78,7 @@ class VoiceprintStore {
     await file.writeAsString(
       json.encode(updated.map((final v) => v.toJson()).toList()),
     );
+    _changes.add(null);
   }
 
   /// Deletes all enrolled voiceprints.
@@ -75,6 +87,7 @@ class VoiceprintStore {
     if (file.existsSync()) {
       await file.delete();
     }
+    _changes.add(null);
   }
 
   Future<File> _file() async {

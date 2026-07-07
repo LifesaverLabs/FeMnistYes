@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/couple_link_manager.dart';
@@ -49,6 +50,7 @@ class CoupleLink {
     required final Clock clock,
     final FlicConfigRepository? flicConfig,
     final StiCubit? sti,
+    final VoiceprintStore? voiceprints,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
@@ -71,6 +73,7 @@ class CoupleLink {
       session: session,
       flicConfig: flicConfig,
       sti: sti,
+      voiceprints: voiceprints,
       keys: keys,
       partnerSigningKeyBase64: partnerSigningKeyBase64,
       onConnected: _attachRecording,

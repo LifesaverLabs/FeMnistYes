@@ -2,10 +2,12 @@
 
 import 'package:saferyes/data/services/flic/flic_config.dart';
 import 'package:saferyes/data/services/flic/flic_sync_handler.dart';
+import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/pairing/message_framing.dart';
 import 'package:saferyes/data/services/sync/couple_sync_coordinator.dart';
+import 'package:saferyes/data/services/sync/voiceprint_sync_handler.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/bond/sync/bond_sync_handler.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
@@ -34,6 +36,7 @@ class LiveCoupleSync {
     required final SessionCubit session,
     final FlicConfigRepository? flicConfig,
     final StiCubit? sti,
+    final VoiceprintStore? voiceprints,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final void Function()? onPartnerFrame,
@@ -45,7 +48,11 @@ class LiveCoupleSync {
       partnerSigningKeyBase64: partnerSigningKeyBase64,
       // Safewords are never pushed cross-distance: sync them over BLE only, never
       // the cloud relay. (Local recognition/reaction is on-device, unaffected.)
-      directOnlyTypes: const <String>{SessionSyncHandler.kType},
+      // Voiceprints are biometric data — same rule, BLE only.
+      directOnlyTypes: const <String>{
+        SessionSyncHandler.kType,
+        VoiceprintSyncHandler.kType,
+      },
     );
     final coordinator = CoupleSyncCoordinator(
       service: service,
@@ -58,6 +65,9 @@ class LiveCoupleSync {
         if (flicConfig != null) FlicSyncHandler(flicConfig),
         // "Your partner booked an STI test" heads-up.
         if (sti != null) StiAppointmentSyncHandler(sti),
+        // Mirror each phone's own voiceprint so BOTH voices are enrolled on
+        // BOTH phones — required for confident speaker attribution.
+        if (voiceprints != null) VoiceprintSyncHandler(voiceprints),
       ],
     );
     return LiveCoupleSync._(service, coordinator);

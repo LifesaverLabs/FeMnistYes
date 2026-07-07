@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/live_couple_sync.dart';
@@ -29,6 +30,7 @@ class CoupleLinkManager {
     required final SessionCubit session,
     final FlicConfigRepository? flicConfig,
     final StiCubit? sti,
+    final VoiceprintStore? voiceprints,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final void Function(CoupleSyncService service)? onConnected,
@@ -41,6 +43,7 @@ class CoupleLinkManager {
        _session = session,
        _flicConfig = flicConfig,
        _sti = sti,
+       _voiceprints = voiceprints,
        _keys = keys,
        _partnerSigningKeyBase64 = partnerSigningKeyBase64,
        _onConnected = onConnected,
@@ -54,6 +57,7 @@ class CoupleLinkManager {
   final SessionCubit _session;
   final FlicConfigRepository? _flicConfig;
   final StiCubit? _sti;
+  final VoiceprintStore? _voiceprints;
   final EcdhKeyService? _keys;
   final String? _partnerSigningKeyBase64;
   final void Function(CoupleSyncService service)? _onConnected;
@@ -89,6 +93,7 @@ class CoupleLinkManager {
       session: _session,
       sti: _sti,
       flicConfig: _flicConfig,
+      voiceprints: _voiceprints,
       keys: _keys,
       partnerSigningKeyBase64: _partnerSigningKeyBase64,
       onPartnerFrame: _onPartnerFrame,

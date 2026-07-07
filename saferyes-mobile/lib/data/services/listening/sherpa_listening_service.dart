@@ -72,6 +72,7 @@ class SherpaListeningService implements ListeningService {
 
   final VoiceprintStore _voiceprintStore;
   final DirectoryProvider _supportDirectoryProvider;
+  StreamSubscription<void>? _voiceprintChanges;
 
   // Native components (created lazily in _ensureInitialized).
   sherpa_onnx.OnlineRecognizer? _recognizer;
@@ -227,6 +228,8 @@ class SherpaListeningService implements ListeningService {
   /// [start] again.
   Future<void> dispose() async {
     await stop();
+    await _voiceprintChanges?.cancel();
+    _voiceprintChanges = null;
     _recognizer?.free();
     _recognizer = null;
     _speakerExtractor?.free();
@@ -245,6 +248,11 @@ class SherpaListeningService implements ListeningService {
     await _ensureInitialized();
     _clearSessionBuffers();
     _voiceprints = await _voiceprintStore.load();
+    // Keep attribution current while listening: the partner's print can
+    // arrive over the couple link mid-session (e.g. first pairing sync).
+    _voiceprintChanges ??= _voiceprintStore.changes.listen((_) async {
+      _voiceprints = await _voiceprintStore.load();
+    });
 
     _asrStream = _recognizer?.createStream();
     if (_asrStream == null) {

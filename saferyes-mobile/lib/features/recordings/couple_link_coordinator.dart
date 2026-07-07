@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/ledger/audit_ledger.dart';
 import 'package:saferyes/data/services/flic/flic_config.dart';
+import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/push/push_notification_service.dart';
@@ -51,6 +52,7 @@ class CoupleLinkCoordinator {
     required final Clock clock,
     final FlicConfigRepository? flicConfig,
     final StiCubit? sti,
+    final VoiceprintStore? voiceprints,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
@@ -64,6 +66,7 @@ class CoupleLinkCoordinator {
        _bond = bond,
        _session = session,
        _flicConfig = flicConfig,
+       _voiceprints = voiceprints,
        _buildBuffer = buildBuffer,
        _recordingStore = recordingStore,
        _authorization = authorization,
@@ -92,6 +95,7 @@ class CoupleLinkCoordinator {
   final BondCubit _bond;
   final SessionCubit _session;
   final FlicConfigRepository? _flicConfig;
+  final VoiceprintStore? _voiceprints;
   final RollingAudioBuffer Function() _buildBuffer;
   final RecordingStore _recordingStore;
   final RecordingAuthorization _authorization;
@@ -145,6 +149,7 @@ class CoupleLinkCoordinator {
       bond: _bond,
       session: _session,
       flicConfig: _flicConfig,
+      voiceprints: _voiceprints,
       buildBuffer: _buildBuffer,
       recordingStore: _recordingStore,
       authorization: _authorization,
