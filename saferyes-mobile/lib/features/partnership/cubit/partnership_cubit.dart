@@ -1,7 +1,9 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:bloc/bloc.dart';
-
+import 'package:flutter/widgets.dart' show BuildContext;
+import 'package:provider/provider.dart'
+    show ProviderNotFoundException, ReadContext;
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/data/repositories/paired_partner_repository.dart';
@@ -108,6 +110,12 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     final BillCycle billCycle =
         BillCycle.values.asNameMap()[cycleName] ?? state.billCycle;
     final String? linkId = await store.getString(_keyLinkId);
+    // The durable partner identity (persisted at pair time) restores the
+    // partner's REAL name across restart — screens must never fall back to
+    // the demo stand-in for an actually-paired couple.
+    final DurablePairedPartner? partner = await PairedPartnerRepository(
+      store,
+    ).load();
     if (isClosed) {
       return;
     }
@@ -118,6 +126,7 @@ class PartnershipCubit extends Cubit<PartnershipState> {
         trialActive: trialActive,
         billCycle: billCycle,
         linkId: linkId,
+        scannedPartnerName: partner?.name,
       ),
     );
   }
@@ -197,6 +206,15 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     }
     PairedPartnerRepository(store).save(durablePartner);
   }
+
+  /// The partner's display name EVERY screen should use: the real name from
+  /// pairing (restored across restart), the generic demo partner otherwise.
+  String get partnerDisplayName => state.scannedPartnerName ?? People.partner.name;
+
+  /// The partner's initial for avatars, from the same source of truth.
+  String get partnerInitial => partnerDisplayName.isEmpty
+      ? '?'
+      : partnerDisplayName.substring(0, 1).toUpperCase();
 
   /// Display name for the match card — the scanned partner's own name from a
   /// real pairing, or the generic demo partner on a single device.
@@ -533,4 +551,24 @@ class PartnershipCubit extends Cubit<PartnershipState> {
     }
     emit(state.copyWith(bundleTried: true));
   }
+}
+
+/// The partner's display name for any widget: the REAL paired name when a
+/// [PartnershipCubit] is provided (restored across restart from the durable
+/// partner record). Unpaired — or in previews/tests with no provider — it
+/// falls back to the GENERIC 'Partner' label (deliberately not a fabricated
+/// person; see demo_partner.dart).
+String partnerDisplayNameOf(final BuildContext context) {
+  try {
+    return context.read<PartnershipCubit>().partnerDisplayName;
+  } on ProviderNotFoundException {
+    return People.partner.name; // The generic 'Partner' label.
+  }
+}
+
+/// The partner's avatar initial, same source of truth as
+/// [partnerDisplayNameOf].
+String partnerInitialOf(final BuildContext context) {
+  final String name = partnerDisplayNameOf(context);
+  return name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
 }

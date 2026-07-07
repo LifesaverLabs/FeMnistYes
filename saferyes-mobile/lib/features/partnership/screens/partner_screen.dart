@@ -3,10 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
-import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
@@ -40,7 +38,7 @@ class PartnerScreen extends StatelessWidget {
 
     final List<Widget> children = [
       Text(
-        paired ? 'You & ${People.partner.name}' : 'You',
+        paired ? 'You & ${partnerDisplayNameOf(context)}' : 'You',
         style: SyType.screenTitle.copyWith(fontSize: 28),
       ),
       const SizedBox(height: 16),
@@ -149,13 +147,13 @@ class _IdentityCard extends StatelessWidget {
     onTap: onTap,
     child: Row(
       children: [
-        _Avatar(initial: People.partner.initial, color: SyColors.gold),
+        _Avatar(initial: partnerInitialOf(context), color: SyColors.gold),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(People.partner.name, style: _title(16)),
+              Text(partnerDisplayNameOf(context), style: _title(16)),
               const Text('Linked · phone paired', style: SyType.caption),
             ],
           ),
@@ -826,7 +824,7 @@ class _BondCertifiedCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'You & ${People.partner.name} · July 2, 2026',
+                  'You & ${partnerDisplayNameOf(context)}',
                   style: const TextStyle(
                     fontFamily: SyType.sans,
                     fontSize: 12,

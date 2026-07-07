@@ -3,12 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/domain/logic/grades.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
@@ -325,7 +325,9 @@ class _CautionNote extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final String who = by == Speaker.you ? 'You' : People.partner.name;
+    final String who = by == Speaker.you
+        ? 'You'
+        : partnerDisplayNameOf(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -368,7 +370,9 @@ class _DemoControls extends StatelessWidget {
               SizedBox(
                 width: 64,
                 child: Text(
-                  speaker == Speaker.you ? 'You' : People.partner.name,
+                  speaker == Speaker.you
+                      ? 'You'
+                      : partnerDisplayNameOf(context),
                   style: const TextStyle(
                     fontFamily: SyType.sans,
                     fontSize: 12.5,

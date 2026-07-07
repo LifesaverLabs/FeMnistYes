@@ -3,13 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
-import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/birth_control/cubit/birth_control_cubit.dart';
 import 'package:saferyes/features/bond/cubit/bond_copy.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/sti/cubit/setup_progress.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 
@@ -296,7 +295,7 @@ class _Certificate extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'You & ${People.partner.name} · July 2, 2026',
+          'You & ${partnerDisplayNameOf(context)}',
           style: const TextStyle(
             fontFamily: SyType.sans,
             fontSize: 13,

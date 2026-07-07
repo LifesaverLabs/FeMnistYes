@@ -68,6 +68,6 @@ void main() {
     expect(h.bond.state.certified, isTrue);
     expect(h.bond.state.journaled, isTrue);
     expect(find.text('Certified'), findsOneWidget);
-    expect(find.text('You & Partner · July 2, 2026'), findsOneWidget);
+    expect(find.text('You & Partner'), findsOneWidget);
   });
 }

@@ -3,12 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
-import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_cubit.dart';
 import 'package:saferyes/features/check_in/cubit/check_in_state.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
 import 'package:saferyes/features/session/screens/session_screen.dart';
 import 'package:saferyes/l10n/app_localizations.dart';
@@ -273,7 +272,7 @@ class _SobrietyStep extends StatelessWidget {
       _NameToggle(label: 'You', on: youSober, onTap: onYou),
       const SizedBox(height: 10),
       _NameToggle(
-        label: People.partner.name,
+        label: partnerDisplayNameOf(context),
         on: partnerSober,
         onTap: onPartner,
       ),

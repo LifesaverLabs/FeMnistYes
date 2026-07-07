@@ -4,10 +4,9 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
-
 import 'package:saferyes/core/theme/sy_colors.dart';
 import 'package:saferyes/core/theme/sy_typography.dart';
-import 'package:saferyes/domain/common.dart';
+import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_cubit.dart';
 import 'package:saferyes/features/sti/cubit/sti_models.dart';
 import 'package:saferyes/features/sti/cubit/sti_state.dart';
@@ -958,7 +957,7 @@ class _Satisfy extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        _Label(People.partner.name),
+        _Label(partnerDisplayNameOf(context)),
         const SizedBox(height: 8),
         _ChipWrap(
           children: [

@@ -100,7 +100,7 @@ void main() {
     await tester.pumpWidget(h.build());
 
     expect(find.text('Certified'), findsOneWidget);
-    expect(find.text('You & Partner · July 2, 2026'), findsOneWidget);
+    expect(find.text('You & Partner'), findsNWidgets(2)); // header + certificate line
     expect(find.text('BEDROOM BOND · IN PROGRESS'), findsNothing);
   });
 }
