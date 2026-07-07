@@ -13,6 +13,7 @@ import 'package:saferyes/data/services/listening/voice_enrollment_script.dart';
 import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/listening_service.dart'
     show SafewordKind;
+import 'package:saferyes/data/services/pairing/invite_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/security/biometric_authenticator.dart';
 import 'package:saferyes/domain/common.dart';
@@ -55,12 +56,14 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final BiometricAuthenticator? biometric,
     final VoiceEnrollmentService? voiceEnrollment,
     final SafewordTrialService? safewordTrial,
+    final InviteService? invite,
     this.onTermsAccepted,
   }) : _identity = identity,
        _permissions = permissions,
        _biometric = biometric,
        _voiceEnrollment = voiceEnrollment,
        _safewordTrial = safewordTrial,
+       _invite = invite,
        _authService = authService ?? LocalAuthService(),
        _planSnapshot =
            planSnapshot ??
@@ -148,6 +151,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     checkYellowPassed: j['checkYellowPassed'] as bool? ?? false,
     checkRedPassed: j['checkRedPassed'] as bool? ?? false,
     pairSubStep: _byName(PairSubStep.values, j['pairSubStep'], PairSubStep.ask),
+    pendingInviteCode: j['pendingInviteCode'] as String?,
   );
 
   static T _byName<T extends Enum>(
@@ -199,6 +203,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   /// tests). The check step refuses to confirm the chosen safewords until a
   /// trial for EACH word reports [SafewordTrialOutcome.passed].
   final SafewordTrialService? _safewordTrial;
+
+  /// The real partner-invite system; `null` keeps the prototype's placeholder
+  /// link + copied-toast affordance (demo / tests).
+  final InviteService? _invite;
   final PlanSnapshotProvider _planSnapshot;
   final TimerFactory _timerFactory;
   final String _storeName;
@@ -727,8 +735,49 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
   void pairHasPartner() => emit(state.copyWith(pairSubStep: PairSubStep.has));
 
-  void pairNeedsPartner() =>
-      emit(state.copyWith(pairSubStep: PairSubStep.needs));
+  void pairNeedsPartner() {
+    emit(state.copyWith(pairSubStep: PairSubStep.needs));
+    final InviteService? invite = _invite;
+    if (invite != null && state.inviteUrl == null) {
+      unawaited(
+        invite.inviteUrl(firstName: _firstName).then((final url) {
+          if (!isClosed) {
+            emit(state.copyWith(inviteUrl: url));
+          }
+        }),
+      );
+    }
+  }
+
+  /// First name for the personalized invite (null before the account step).
+  String? get _firstName =>
+      state.accountName?.trim().split(RegExp(r'\s+')).first;
+
+  /// Sends the real invite through the OS share sheet; with no service the
+  /// demo keeps the prototype's copied-link toast (its state effect is the
+  /// contract).
+  Future<void> shareInvite() async {
+    final InviteService? invite = _invite;
+    if (invite == null) {
+      showInviteCopiedToast();
+      return;
+    }
+    await invite.shareInvite(firstName: _firstName);
+  }
+
+  /// A partner's invite code arrived via deep link (`/j/<CODE>` opened on
+  /// a phone that already has the app) — remember it so the pair step can
+  /// acknowledge the invite. Survives a background kill via the progress
+  /// snapshot.
+  void receiveInviteCode(final String code) =>
+      emit(state.copyWith(pendingInviteCode: code));
+
+  /// The invite link as shown in the UI (scheme stripped) — the real
+  /// personalized one when loaded, the prototype placeholder otherwise.
+  String get inviteLinkDisplay {
+    final String? url = state.inviteUrl;
+    return url == null ? kInviteLink : url.replaceFirst(RegExp('https?://'), '');
+  }
 
   void pairBack() => emit(state.copyWith(pairSubStep: PairSubStep.ask));
 

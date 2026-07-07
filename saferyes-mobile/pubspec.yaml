@@ -13,6 +13,7 @@ platforms:
   ios:
 
 dependencies:
+  app_links: ^7.1.2
   biometric_signature: ^12.0.1
   bloc: ^9.0.0
   bluetooth_low_energy: ^6.2.1

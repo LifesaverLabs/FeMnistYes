@@ -19,6 +19,7 @@ import 'package:saferyes/data/services/listening/sherpa_listening_service.dart';
 import 'package:saferyes/data/services/listening/voice_enrollment_service.dart';
 import 'package:saferyes/data/services/listening/voiceprint_store.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/pairing/invite_link_receiver.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
 import 'package:saferyes/data/services/push/push_notification_service.dart';
@@ -115,6 +116,9 @@ Future<void> main() async {
       // pipeline the session runs) that safewords must pass to be confirmed.
       safewordTrial: ListeningSafewordTrialService(listening: listening),
       voiceprints: voiceprints,
+      // Receive side of partner invites: /j/<CODE> links open the app when
+      // installed (App Links / Universal Links) and land in the pair step.
+      inviteLinks: AppLinksInviteLinkSource(),
       // Real cross-distance push: subscribed to the couple's wake topic while
       // linked (FirebaseMessaging), so a relayed event reaches the partner even
       // when they're apart and BLE can't connect.

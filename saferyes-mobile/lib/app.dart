@@ -39,6 +39,8 @@ import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/pairing/ble_transport_opener.dart';
 import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
+import 'package:saferyes/data/services/pairing/invite_link_receiver.dart';
+import 'package:saferyes/data/services/pairing/invite_service.dart';
 import 'package:saferyes/data/services/pairing/pairing_role.dart';
 import 'package:saferyes/data/services/pairing/qr_pairing_service.dart';
 import 'package:saferyes/data/services/permissions/permission_service.dart';
@@ -133,6 +135,7 @@ class SaferYesApp extends StatelessWidget {
     this.voiceEnrollment,
     this.safewordTrial,
     this.voiceprints,
+    this.inviteLinks,
     this.qrPairingService,
     this.settingsStore,
     this.secureStore,
@@ -187,6 +190,10 @@ class SaferYesApp extends StatelessWidget {
   /// and the couple link so each phone can mirror its own print to the
   /// partner. Null in demo/tests (no live link, simulated listening).
   final VoiceprintStore? voiceprints;
+
+  /// Inbound `/j/<CODE>` invite deep links (verified App Links / Universal
+  /// Links). Null in demo/tests — no platform link stream.
+  final InviteLinkSource? inviteLinks;
 
   /// Real QR pairing crypto (ECDH + signed payload). Null switches the
   /// pairing UI to its simulated affordance (demo / tests); `main` injects
@@ -348,6 +355,11 @@ class SaferYesApp extends StatelessWidget {
                   // The mandatory live speak-check: safewords are only
                   // confirmed once they are heard AND attributed on-device.
                   safewordTrial: safewordTrial,
+                  // Real personalized invite link + OS share sheet on device;
+                  // null keeps the prototype's placeholder + toast.
+                  invite: store == null
+                      ? null
+                      : ShareInviteService(store: store),
                 ),
               ),
               BlocProvider(
@@ -452,8 +464,10 @@ class SaferYesApp extends StatelessWidget {
                   Stack(children: [?child, const BiometricGateOverlay()]),
               // First-run onboarding gates the app shell; once complete, the shell
               // (with its recording/BLE link host) shows.
-              home: OnboardingGate(
-                child: FlicButtonHost(
+              home: InviteLinkHost(
+                source: inviteLinks,
+                child: OnboardingGate(
+                  child: FlicButtonHost(
                   service: flicButton,
                   child: CoupleLinkHost(
                     store: store,
@@ -468,6 +482,7 @@ class SaferYesApp extends StatelessWidget {
                     push: push,
                     child: const RootShellHost(),
                   ),
+                ),
                 ),
               ),
             ),
@@ -739,6 +754,49 @@ class FlicButtonHost extends StatefulWidget {
 
   @override
   State<FlicButtonHost> createState() => _FlicButtonHostState();
+}
+
+/// Composition-root host for the invite deep-link receive side: forwards
+/// every inbound `/j/<CODE>` link (including the app-launching one) to the
+/// ambient [OnboardingCubit] so the pair step can acknowledge the invite.
+/// A transparent pass-through when no [source] is injected (demo / tests).
+class InviteLinkHost extends StatefulWidget {
+  const InviteLinkHost({required this.child, super.key, this.source});
+
+  final Widget child;
+  final InviteLinkSource? source;
+
+  @override
+  State<InviteLinkHost> createState() => _InviteLinkHostState();
+}
+
+class _InviteLinkHostState extends State<InviteLinkHost> {
+  StreamSubscription<Uri>? _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    final InviteLinkSource? source = widget.source;
+    if (source == null) {
+      return;
+    }
+    final OnboardingCubit onboarding = context.read<OnboardingCubit>();
+    _sub = source.uris.listen((final uri) {
+      final String? code = InviteLinks.codeFromUri(uri);
+      if (code != null && !onboarding.isClosed) {
+        onboarding.receiveInviteCode(code);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_sub?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(final BuildContext context) => widget.child;
 }
 
 class _FlicButtonHostState extends State<FlicButtonHost> {

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.saferyes.mobile",
+      "sha256_cert_fingerprints": [
+        "CF:23:AB:D3:E1:D2:82:C5:3E:6C:59:A7:82:FB:2B:79:DA:A9:D5:F3:0E:1B:13:26:6F:F9:35:41:A8:65:C5:90"
+      ]
+    }
+  }
+]

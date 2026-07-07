@@ -483,6 +483,44 @@ the app runs without persistence rather than blocking launch. This path is
 device-only (needs the platform Keychain + SQLite), so it is exercised through
 `MANUAL_TESTING_REQUIRED.md`, not `flutter test`.
 
+## 6b. Partner invite links (Firebase Hosting)
+
+The onboarding pair step shares a REAL personalized invite link
+(`https://saferyes-mobile.web.app/j/<CODE>`, e.g. `JESS-7K2P` — minted once
+per install, persisted in the encrypted settings store). The link lands on a
+hosted redirect page that sends Android to Google Play and iPhone to the
+App Store. One-time setup:
+
+1. **Deploy hosting** (the page + well-known files live in `hosting/`):
+   ```zsh
+   firebase deploy --only hosting
+   ```
+2. **Fill the App Store link**: `hosting/invite.html` has
+   `https://apps.apple.com/app/idAPPSTORE_ID_TODO` — replace with the real
+   App Store id once the app is listed. The Play link
+   (`...details?id=com.saferyes.mobile`) works as soon as the Play listing
+   exists.
+3. **Release fingerprints**: `hosting/.well-known/assetlinks.json` currently
+   carries the DEBUG keystore's SHA-256. Add the release keystore's SHA-256
+   (and the Play App Signing key's, from Play Console → App integrity)
+   before shipping, or Android App Links won't verify for store installs.
+   The `apple-app-site-association` uses team `K2YT7KXN9N` +
+   `com.saferyes.mobile`.
+4. **Custom domain (optional)**: connect `get.saferyes.app` in Firebase
+   console → Hosting, then change `kInviteLinkBase`
+   (lib/data/services/pairing/invite_service.dart) — the only place the base
+   URL lives.
+
+**Receive side (implemented):** with the app installed, opening or scanning
+a `/j/<CODE>` link opens Safer Yes directly (verified App Link on Android,
+Universal Link on iOS — `app_links` + the manifest intent filter + the
+associated-domains entitlement) and the code lands on the onboarding pair
+step ("Invite <CODE> landed — get face to face and pair"). Verification
+depends on the deployed `.well-known` files (step 1) and, on Android, on the
+fingerprints in step 3; pairing itself stays face-to-face (QR/bump) by
+design. iOS note: add the **Associated Domains** capability to the Runner
+target in Xcode (the entitlement is committed).
+
 ## 7. Signing & release
 
 - Android: replace the debug signing config in

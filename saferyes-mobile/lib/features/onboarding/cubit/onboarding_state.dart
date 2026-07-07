@@ -73,6 +73,8 @@ class OnboardingState extends Equatable {
     this.checkListening = false,
     this.checkOutcome,
     this.pairSubStep = PairSubStep.ask,
+    this.inviteUrl,
+    this.pendingInviteCode,
     this.inviteCopied = false,
     this.resumeAfterPairing = false,
     this.pendingTrialChoice,
@@ -162,6 +164,17 @@ class OnboardingState extends Equatable {
   /// Pair-step sub-state.
   final PairSubStep pairSubStep;
 
+  /// This user's real personalized invite URL, loaded from the injected
+  /// `InviteService` when the "needs the app" sub-step opens; null until
+  /// then (and always null in demo / tests, which show the prototype's
+  /// placeholder link).
+  final String? inviteUrl;
+
+  /// An invite code RECEIVED via a deep link (`/j/<CODE>` opened with the
+  /// app installed) — this user is the invited partner. The pair step shows
+  /// it so they know the invite landed; pairing itself stays face-to-face.
+  final String? pendingInviteCode;
+
   /// "Copied" toast for the invite link (1800 ms).
   final bool inviteCopied;
 
@@ -214,6 +227,8 @@ class OnboardingState extends Equatable {
     final bool? checkListening,
     final Object? checkOutcome = _unsetOutcome,
     final PairSubStep? pairSubStep,
+    final String? inviteUrl,
+    final String? pendingInviteCode,
     final bool? inviteCopied,
     final bool? resumeAfterPairing,
     final TrialChoice? pendingTrialChoice,
@@ -250,6 +265,8 @@ class OnboardingState extends Equatable {
         ? this.checkOutcome
         : checkOutcome as SafewordTrialOutcome?,
     pairSubStep: pairSubStep ?? this.pairSubStep,
+    inviteUrl: inviteUrl ?? this.inviteUrl,
+    pendingInviteCode: pendingInviteCode ?? this.pendingInviteCode,
     inviteCopied: inviteCopied ?? this.inviteCopied,
     resumeAfterPairing: resumeAfterPairing ?? this.resumeAfterPairing,
     pendingTrialChoice: pendingTrialChoice ?? this.pendingTrialChoice,
@@ -284,6 +301,7 @@ class OnboardingState extends Equatable {
     'checkYellowPassed': checkYellowPassed,
     'checkRedPassed': checkRedPassed,
     'pairSubStep': pairSubStep.name,
+    'pendingInviteCode': pendingInviteCode,
   };
 
   @override
@@ -315,6 +333,8 @@ class OnboardingState extends Equatable {
     checkListening,
     checkOutcome,
     pairSubStep,
+    inviteUrl,
+    pendingInviteCode,
     inviteCopied,
     resumeAfterPairing,
     pendingTrialChoice,

@@ -44,6 +44,34 @@ class PairStep extends StatelessWidget {
       'Safer Yes only works once both phones are paired and listening together. '
       'Is your partner set up?',
     ),
+    if (cubit.state.pendingInviteCode != null) ...[
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          color: SyColors.sageTint,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            const Icon(Symbols.mark_email_read, size: 19, color: SyColors.sage),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                'Invite ${cubit.state.pendingInviteCode} landed — your '
+                'partner is waiting. Get face to face and pair.',
+                style: const TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 12.5,
+                  color: SyColors.ink2,
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
     const SizedBox(height: 14),
     _PairCard(
       tileColor: SyColors.sageTint,
@@ -147,7 +175,12 @@ class PairStep extends StatelessWidget {
           // the intrinsic walk before it reaches the LayoutBuilder.
           SizedBox.square(
             dimension: 188,
-            child: QrImageView(data: kInviteUrl, size: 188),
+            child: QrImageView(
+              // The real personalized invite once loaded; the prototype's
+              // placeholder on the demo path (no InviteService).
+              data: cubit.state.inviteUrl ?? kInviteUrl,
+              size: 188,
+            ),
           ),
           const SizedBox(height: 12),
           const Row(
@@ -189,7 +222,7 @@ class PairStep extends StatelessWidget {
     ),
     const SizedBox(height: 16),
     GestureDetector(
-      onTap: cubit.showInviteCopiedToast,
+      onTap: cubit.shareInvite,
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.all(13),
@@ -228,7 +261,7 @@ class PairStep extends StatelessWidget {
         children: [
           const TextSpan(text: 'Sends your personalized link — '),
           TextSpan(
-            text: l10n.kInviteLink,
+            text: cubit.inviteLinkDisplay,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           const TextSpan(

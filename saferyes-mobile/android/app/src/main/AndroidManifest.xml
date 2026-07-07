@@ -56,6 +56,17 @@
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/>
             </intent-filter>
+            <!-- Partner invite links: with the app installed, /j/<CODE> opens
+                 here (verified App Link against hosting/.well-known/assetlinks.json)
+                 instead of the store-redirect page. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"
+                      android:host="saferyes-mobile.web.app"
+                      android:pathPrefix="/j/"/>
+            </intent-filter>
         </activity>
         <!-- Health Connect permissions-rationale entry point (Android 13 and below). -->
         <activity-alias
