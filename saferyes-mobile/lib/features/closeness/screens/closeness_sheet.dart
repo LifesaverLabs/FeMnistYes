@@ -79,6 +79,10 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
               ),
             ),
             const SizedBox(height: 16),
+            if (state.hasPartnerSignal) ...[
+              _PartnerSignalCard(state: state, cueLabels: cues),
+              const SizedBox(height: 16),
+            ],
             Text(
               l10n.closenessSheetTitle,
               style: SyType.screenTitle.copyWith(fontSize: 22),
@@ -180,6 +184,79 @@ class _ClosenessSheetState extends State<_ClosenessSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A small warm card showing the PARTNER's shared closeness signal — their
+/// want and any cues (plus green days) — delivered over couple-sync. A signal,
+/// never a demand; it's simply here, warmly, when one has arrived.
+class _PartnerSignalCard extends StatelessWidget {
+  const _PartnerSignalCard({required this.state, required this.cueLabels});
+
+  final ClosenessState state;
+
+  /// The localized 1–3 cue vocabulary (shared with the pick list below).
+  final List<String> cueLabels;
+
+  @override
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String title = switch (state.partnerWant) {
+      ClosenessWant.more => l10n.closenessPartnerTitleMore,
+      ClosenessWant.less => l10n.closenessPartnerTitleLess,
+      _ => l10n.closenessPartnerTitleSame,
+    };
+    final List<String> partnerCues = [
+      for (final index in state.partnerCues ?? const <int>[])
+        if (index >= 1 && index <= cueLabels.length) cueLabels[index - 1],
+    ];
+    final List<String> partnerDays = state.orderedPartnerDays;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: SyColors.sageTint,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: SyColors.sage, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.closenessPartnerCardLabel, style: SyType.overline()),
+          const SizedBox(height: 6),
+          Text(
+            title,
+            style: SyType.body.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              height: 1.35,
+            ),
+          ),
+          for (final cue in partnerCues) ...[
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.favorite, size: 14, color: SyColors.sage),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    cue,
+                    style: SyType.body.copyWith(fontSize: 12.5, height: 1.35),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (partnerDays.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.closenessPartnerDays(partnerDays.join(' · ')),
+              style: SyType.caption.copyWith(fontSize: 11.5, height: 1.4),
+            ),
+          ],
+        ],
       ),
     );
   }

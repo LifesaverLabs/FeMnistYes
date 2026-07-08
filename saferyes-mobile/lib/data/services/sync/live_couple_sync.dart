@@ -10,6 +10,8 @@ import 'package:saferyes/data/services/sync/couple_sync_coordinator.dart';
 import 'package:saferyes/data/services/sync/voiceprint_sync_handler.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/bond/sync/bond_sync_handler.dart';
+import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
+import 'package:saferyes/features/closeness/sync/closeness_sync_handler.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/ground_rules/sync/ground_rules_sync_handler.dart';
 import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
@@ -40,6 +42,7 @@ class LiveCoupleSync {
     final StiCubit? sti,
     final VoiceprintStore? voiceprints,
     final ClipCubit? clips,
+    final ClosenessCubit? closeness,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final void Function()? onPartnerFrame,
@@ -73,6 +76,9 @@ class LiveCoupleSync {
         if (voiceprints != null) VoiceprintSyncHandler(voiceprints),
         // Clip replays + own-copy delete requests/confirmations.
         if (clips != null) ClipSyncHandler(clips),
+        // The closeness-dial signal — want/cues/green days — delivered to the
+        // partner. Rides the default transports (BLE near, sealed relay apart).
+        if (closeness != null) ClosenessSyncHandler(closeness),
       ],
     );
     return LiveCoupleSync._(service, coordinator);

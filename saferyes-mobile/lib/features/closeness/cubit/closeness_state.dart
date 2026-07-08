@@ -17,6 +17,11 @@ class ClosenessState extends Equatable {
     this.cues = const [],
     this.zones = const [],
     this.done = false,
+    this.sentAt,
+    this.partnerWant,
+    this.partnerCues,
+    this.partnerDays,
+    this.partnerSharedAt,
   });
 
   final bool isOpen;
@@ -32,7 +37,32 @@ class ClosenessState extends Equatable {
 
   final bool done;
 
+  /// When the own signal was sent (null until [done]); rides the sync payload
+  /// as `sharedAt` so the partner knows how fresh the signal is.
+  final DateTime? sentAt;
+
+  /// The PARTNER's shared signal, delivered over couple-sync — never set by
+  /// any local edit, only by `ClosenessCubit.applyRemoteSignal`.
+  final ClosenessWant? partnerWant;
+
+  /// The partner's shared cue indices (same 1–3 cue vocabulary).
+  final List<int>? partnerCues;
+
+  /// The partner's shared green days (`Mon`…`Sun`).
+  final List<String>? partnerDays;
+
+  /// When the partner sent their signal (their clock), if they included it.
+  final DateTime? partnerSharedAt;
+
   bool get sendEnabled => want != ClosenessWant.none;
+
+  /// Whether a partner signal has arrived and can be shown.
+  bool get hasPartnerSignal =>
+      partnerWant != null && partnerWant != ClosenessWant.none;
+
+  /// The partner's shared days sorted into week order for display.
+  List<String> get orderedPartnerDays =>
+      closenessDayKeys.where((partnerDays ?? const []).contains).toList();
 
   /// Zones sorted into week order for display.
   List<String> get orderedZones =>
@@ -49,6 +79,11 @@ class ClosenessState extends Equatable {
     final List<int>? cues,
     final List<String>? zones,
     final bool? done,
+    final DateTime? sentAt,
+    final ClosenessWant? partnerWant,
+    final List<int>? partnerCues,
+    final List<String>? partnerDays,
+    final DateTime? partnerSharedAt,
   }) => ClosenessState(
     isOpen: isOpen ?? this.isOpen,
     want: want ?? this.want,
@@ -57,8 +92,26 @@ class ClosenessState extends Equatable {
     cues: cues ?? this.cues,
     zones: zones ?? this.zones,
     done: done ?? this.done,
+    sentAt: sentAt ?? this.sentAt,
+    partnerWant: partnerWant ?? this.partnerWant,
+    partnerCues: partnerCues ?? this.partnerCues,
+    partnerDays: partnerDays ?? this.partnerDays,
+    partnerSharedAt: partnerSharedAt ?? this.partnerSharedAt,
   );
 
   @override
-  List<Object?> get props => [isOpen, want, note, talk, cues, zones, done];
+  List<Object?> get props => [
+    isOpen,
+    want,
+    note,
+    talk,
+    cues,
+    zones,
+    done,
+    sentAt,
+    partnerWant,
+    partnerCues,
+    partnerDays,
+    partnerSharedAt,
+  ];
 }

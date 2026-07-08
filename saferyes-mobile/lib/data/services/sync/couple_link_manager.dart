@@ -8,6 +8,7 @@ import 'package:saferyes/data/services/pairing/couple_sync_service.dart';
 import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/sync/live_couple_sync.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
@@ -33,6 +34,7 @@ class CoupleLinkManager {
     final StiCubit? sti,
     final VoiceprintStore? voiceprints,
     final ClipCubit? clips,
+    final ClosenessCubit? closeness,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
     final void Function(CoupleSyncService service)? onConnected,
@@ -47,6 +49,7 @@ class CoupleLinkManager {
        _sti = sti,
        _voiceprints = voiceprints,
        _clips = clips,
+       _closeness = closeness,
        _keys = keys,
        _partnerSigningKeyBase64 = partnerSigningKeyBase64,
        _onConnected = onConnected,
@@ -62,6 +65,7 @@ class CoupleLinkManager {
   final StiCubit? _sti;
   final VoiceprintStore? _voiceprints;
   final ClipCubit? _clips;
+  final ClosenessCubit? _closeness;
   final EcdhKeyService? _keys;
   final String? _partnerSigningKeyBase64;
   final void Function(CoupleSyncService service)? _onConnected;
@@ -116,6 +120,7 @@ class CoupleLinkManager {
       flicConfig: _flicConfig,
       voiceprints: _voiceprints,
       clips: _clips,
+      closeness: _closeness,
       keys: _keys,
       partnerSigningKeyBase64: _partnerSigningKeyBase64,
       onPartnerFrame: _onPartnerFrame,

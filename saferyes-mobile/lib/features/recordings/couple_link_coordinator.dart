@@ -11,6 +11,7 @@ import 'package:saferyes/data/services/pairing/ecdh_key_service.dart';
 import 'package:saferyes/data/services/push/push_notification_service.dart';
 import 'package:saferyes/data/services/sync/couple_link.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/closeness/cubit/closeness_cubit.dart';
 import 'package:saferyes/features/ground_rules/cubit/ground_rules_cubit.dart';
 import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
@@ -55,6 +56,7 @@ class CoupleLinkCoordinator {
     final StiCubit? sti,
     final VoiceprintStore? voiceprints,
     final ClipCubit? clips,
+    final ClosenessCubit? closeness,
     final AuditLedger? ledger,
     final EcdhKeyService? keys,
     final String? partnerSigningKeyBase64,
@@ -70,6 +72,7 @@ class CoupleLinkCoordinator {
        _flicConfig = flicConfig,
        _voiceprints = voiceprints,
        _clips = clips,
+       _closeness = closeness,
        _buildBuffer = buildBuffer,
        _recordingStore = recordingStore,
        _authorization = authorization,
@@ -100,6 +103,7 @@ class CoupleLinkCoordinator {
   final FlicConfigRepository? _flicConfig;
   final VoiceprintStore? _voiceprints;
   final ClipCubit? _clips;
+  final ClosenessCubit? _closeness;
   final RollingAudioBuffer Function() _buildBuffer;
   final RecordingStore _recordingStore;
   final RecordingAuthorization _authorization;
@@ -155,6 +159,7 @@ class CoupleLinkCoordinator {
       flicConfig: _flicConfig,
       voiceprints: _voiceprints,
       clips: _clips,
+      closeness: _closeness,
       buildBuffer: _buildBuffer,
       recordingStore: _recordingStore,
       authorization: _authorization,

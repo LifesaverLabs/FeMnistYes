@@ -700,6 +700,7 @@ class _CoupleLinkHostState extends State<CoupleLinkHost> {
       flicConfig: widget.flicConfig,
       voiceprints: widget.voiceprints,
       clips: context.read<ClipCubit>(),
+      closeness: context.read<ClosenessCubit>(),
       sti: context.read<StiCubit>(),
       push: widget.push,
       recordingStore: DriftRecordingStore(store.db),

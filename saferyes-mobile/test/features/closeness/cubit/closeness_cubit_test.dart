@@ -69,6 +69,61 @@ void main() {
     );
   });
 
+  group('partner signal (couple-sync delivery)', () {
+    final sharedAt = DateTime(2026, 7, 7, 21, 30);
+
+    blocTest<ClosenessCubit, ClosenessState>(
+      'applyRemoteSignal records the partner fields and leaves own untouched',
+      build: ClosenessCubit.new,
+      act: (final cubit) => cubit.applyRemoteSignal(
+        want: ClosenessWant.more,
+        cues: const [1, 3],
+        days: const ['Fri', 'Mon'],
+        sharedAt: sharedAt,
+      ),
+      verify: (final cubit) {
+        expect(cubit.state.partnerWant, ClosenessWant.more);
+        expect(cubit.state.partnerCues, [1, 3]);
+        expect(cubit.state.partnerDays, ['Fri', 'Mon']);
+        expect(cubit.state.partnerSharedAt, sharedAt);
+        expect(cubit.state.hasPartnerSignal, isTrue);
+        // Own signal is untouched — you each own your own dial.
+        expect(cubit.state.want, ClosenessWant.none);
+        expect(cubit.state.cues, isEmpty);
+        expect(cubit.state.zones, isEmpty);
+        expect(cubit.state.done, isFalse);
+        expect(cubit.state.sentAt, isNull);
+      },
+    );
+
+    blocTest<ClosenessCubit, ClosenessState>(
+      'applyRemoteSignal does not disturb an own signal already drafted',
+      build: ClosenessCubit.new,
+      act: (final cubit) => cubit
+        ..wantTap(ClosenessWant.less)
+        ..toggleCue(2)
+        ..applyRemoteSignal(
+          want: ClosenessWant.same,
+          cues: const [],
+          days: const [],
+        ),
+      verify: (final cubit) {
+        expect(cubit.state.want, ClosenessWant.less);
+        expect(cubit.state.cues, [2]);
+        expect(cubit.state.partnerWant, ClosenessWant.same);
+        expect(cubit.state.partnerSharedAt, isNull);
+      },
+    );
+
+    test('partner days come back week-ordered for display', () {
+      const state = ClosenessState(
+        partnerWant: ClosenessWant.more,
+        partnerDays: ['Sun', 'Tue', 'Fri'],
+      );
+      expect(state.orderedPartnerDays, ['Tue', 'Fri', 'Sun']);
+    });
+  });
+
   group('card strings (spec 07 §4.16, verbatim)', () {
     late AppLocalizations l10n;
     setUpAll(() async {
