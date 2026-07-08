@@ -35,3 +35,11 @@ run = "./scripts/sync_models.sh"
 [tasks.speaker-eval]
 description = "Run the offline speaker-ID + safeword-ASR eval harness (generates the TTS corpus on first run)"
 run = "./tool/speaker_eval.zsh"
+
+[tasks.speaker-validate]
+description = "Validate a speaker corpus (format/layout/coverage) before evaluation — pass `-- --corpus <dir>`"
+run = "dart run tool/corpus_validate.dart"
+
+[tasks.speaker-smoke]
+description = "Smoke-test the real-corpus path end-to-end on TTS stand-in audio (validate → evaluate → per-condition → acceptance)"
+run = "./tool/speaker_smoke.zsh"

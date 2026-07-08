@@ -57,3 +57,7 @@ assets/models/sherpa_onnx/
 # secret), but kept out of git by convention. Each developer supplies their own.
 ios/Runner/GoogleService-Info.plist
 android/app/google-services.json
+
+# Real-couple speaker-calibration recordings (docs/recording_protocol.md):
+# real human voice audio must never land in git.
+/corpus/

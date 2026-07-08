@@ -9,16 +9,33 @@
 // guessed. No device needed.
 //
 // Corpus layout (see tool/make_tts_corpus.zsh, which generates one from
-// macOS TTS voices; real couple recordings drop into the same layout):
+// macOS TTS voices; real couple recordings drop into the same layout —
+// recording-day instructions: docs/recording_protocol.md):
 //
-//   corpus/manifest.json                       couples + their safewords
+//   corpus/manifest.json                       couples + their safewords;
+//                                              optional "source": "tts",
+//                                              optional per-couple "impostors"
 //   corpus/<couple>/<speaker>/enroll/*.wav     enrollment recordings
 //   corpus/<couple>/<speaker>/probe/<label>.wav  safeword-length probes
+//   corpus/<couple>/<impostor>/probe/*.wav     impostor probes (no enroll)
+//
+// Probe labels carry condition tags (see _Condition):
+//   [crosstalk_]<word>_<style>_<distance>_<env>[_<take>].wav
+//   word: yellow|red|other   style: normal|whisper|shout|midsentence
+//   distance: near|far       env: quiet|noise
+// Legacy TTS labels (yellow_solo, red_fast, yellow_sentence, other_content)
+// parse via aliases; unspecified dimensions report as '-'.
 //
 // Usage (from saferyes-mobile/):
 //   tool/speaker_eval.zsh                # generate corpus if missing + run
 //   dart run tool/speaker_eval.dart --corpus build/speaker_eval/corpus \
-//       [--sweep] [--asr] [--write-fixtures test/fixtures/speaker_embeddings.json]
+//       [--sweep] [--asr] [--acceptance] \
+//       [--write-fixtures test/fixtures/speaker_embeddings.json]
+//
+// --acceptance evaluates the real-couple criteria from
+// docs/speaker_id_verification.md (zero wrong-partner attributions, zero
+// impostor accepts, ≥90% correct on normal-voice probes) and exits 1 on
+// FAIL. Validate an incoming corpus first: tool/corpus_validate.dart.
 //
 // This is a dev tool: it never ships, and it deliberately reuses the
 // production classes so a change to windowing/scoring shows up here.
@@ -50,6 +67,7 @@ void main(final List<String> args) async {
   final fixturesPath = _argValue(args, '--write-fixtures');
   final runSweep = args.contains('--sweep');
   final runAsr = args.contains('--asr');
+  final runAcceptance = args.contains('--acceptance');
 
   final manifestFile = File('$corpusDir/manifest.json');
   if (!manifestFile.existsSync()) {
@@ -67,6 +85,12 @@ void main(final List<String> args) async {
       .cast<Map<String, dynamic>>()
       .map(_CoupleSpec.fromJson)
       .toList();
+  final isTts = (manifest['source'] as String? ?? 'real') == 'tts';
+  if (isTts) {
+    print('NOTE: manifest source=tts — these numbers VERIFY THE PIPELINE '
+        'only.\nSame-engine voices inflate cross-speaker similarity; never '
+        'calibrate thresholds from them.');
+  }
 
   final extractor = sherpa.SpeakerEmbeddingExtractor(
     config: sherpa.SpeakerEmbeddingExtractorConfig(
@@ -88,6 +112,10 @@ void main(final List<String> args) async {
       '(minSimilarity=${producton.minSimilarity}, '
       'minMargin=${producton.minMargin}) ===');
   report.print_();
+
+  // ── Per-condition breakdown: where does the margin erode? ─────────────
+  print('\n=== Per-condition breakdown ===');
+  report.printPerCondition();
 
   // ── Threshold sweep: zero misattribution is the constraint ───────────
   if (runSweep) {
@@ -129,6 +157,12 @@ void main(final List<String> args) async {
     _asrRecall(corpusDir, couples, verbose: args.contains('--verbose'));
   }
 
+  // ── Acceptance gate: the doc's real-couple criteria, mechanically ─────
+  var accepted = true;
+  if (runAcceptance) {
+    accepted = _acceptanceGate(report, isTts: isTts);
+  }
+
   // ── CI fixtures ────────────────────────────────────────────────────────
   if (fixturesPath != null) {
     _writeFixtures(embedded, fixturesPath);
@@ -136,6 +170,55 @@ void main(final List<String> args) async {
   }
 
   extractor.free();
+  if (!accepted) {
+    exit(1);
+  }
+}
+
+/// Evaluates the real-couple acceptance criteria from
+/// docs/speaker_id_verification.md: ZERO wrong-partner attributions, ZERO
+/// impostor accepts, and ≥90% correct attribution on normal-voice probes.
+/// Returns false (→ exit 1) on FAIL, listing every failing row.
+bool _acceptanceGate(final _Result r, {required final bool isTts}) {
+  final normal = r.rows
+      .where((final row) => row.condition.style == 'normal')
+      .toList();
+  final normalCorrect =
+      normal.where((final row) => row.kind == _Outcome.correct).length;
+  final normalRate = normal.isEmpty ? 0.0 : normalCorrect / normal.length;
+  final pass = r.misattributed == 0 &&
+      r.impostorAccepted == 0 &&
+      normal.isNotEmpty &&
+      normalRate >= 0.90;
+
+  print('\n=== Acceptance gate (docs/speaker_id_verification.md, '
+      'real-couple criteria) ===');
+  print('  wrong-partner attributions: ${r.misattributed}'
+      '${r.misattributed == 0 ? ' ✓' : ' ✗ (must be 0)'}');
+  print('  impostor accepts:           ${r.impostorAccepted}'
+      '${r.impostorAccepted == 0 ? ' ✓' : ' ✗ (must be 0)'}');
+  print('  normal-voice correct:       $normalCorrect/${normal.length} '
+      '(${(100 * normalRate).toStringAsFixed(1)}%)'
+      '${normalRate >= 0.90 && normal.isNotEmpty ? ' ✓' : ' ✗ (must be ≥90%)'}');
+  if (normal.isEmpty) {
+    print('  (no normal-voice probes found — cannot pass)');
+  }
+  for (final f in [...r.wrongPartner, ...r.impostorAcceptDetails]) {
+    print('    ✗ $f');
+  }
+  if (normalRate < 0.90) {
+    final failing = normal.where((final row) => row.kind != _Outcome.correct);
+    for (final row in failing.take(20)) {
+      print('    ✗ normal-voice ${row.kind.name}: ${row.where}');
+    }
+  }
+  print(pass ? '  → PASS' : '  → FAIL');
+  if (isTts) {
+    print('  (TTS-sourced corpus: this exercises the gate MECHANICS only — '
+        'pass/fail here\n   says nothing about real voices; see the doc '
+        'caveats.)');
+  }
+  return pass;
 }
 
 // ── Native library ─────────────────────────────────────────────────────────
@@ -171,20 +254,96 @@ void _loadNativeLibrary() {
 
 // ── Corpus model ───────────────────────────────────────────────────────────
 
+/// Conditions parsed out of a probe label. The canonical real-corpus name is
+///
+///   `[crosstalk_]<word>_<style>_<distance>_<env>[_<take>].wav`
+///
+/// with word ∈ {yellow, red, other}, style ∈ {normal, whisper, shout,
+/// midsentence}, distance ∈ {near, far}, env ∈ {quiet, noise}, and an
+/// optional numeric take suffix. Parsing is token-based and tolerant:
+/// legacy TTS labels map via aliases (solo/slow/fast → normal, sentence →
+/// midsentence), unknown tokens are ignored, and unspecified dimensions
+/// report as '-' so old and new corpora share one report.
+class _Condition {
+  _Condition._(this.word, this.style, this.distance, this.env, this.crosstalk);
+
+  factory _Condition.parse(final String label) {
+    var word = 'other';
+    var style = 'normal';
+    var distance = '-';
+    var env = '-';
+    var crosstalk = false;
+    for (final token in label.toLowerCase().split('_')) {
+      switch (token) {
+        case 'yellow' || 'red' || 'other':
+          word = token;
+        case 'normal' || 'solo' || 'slow' || 'fast':
+          style = 'normal';
+        case 'whisper' || 'whispered':
+          style = 'whisper';
+        case 'shout' || 'shouted' || 'loud':
+          style = 'shout';
+        case 'midsentence' || 'sentence':
+          style = 'midsentence';
+        case 'near' || 'arm':
+          distance = 'near';
+        case 'far' || 'room':
+          distance = 'far';
+        case 'quiet':
+          env = 'quiet';
+        case 'noise' || 'noisy':
+          env = 'noise';
+        case 'crosstalk' || 'cross':
+          crosstalk = true;
+        default:
+          break; // take numbers and legacy filler ("content") are ignored.
+      }
+    }
+    return _Condition._(word, style, distance, env, crosstalk);
+  }
+
+  final String word;
+  final String style;
+  final String distance;
+  final String env;
+
+  /// True when the speaker is deliberately speaking the OTHER partner's
+  /// probe script — attribution must still name the actual speaker.
+  final bool crosstalk;
+}
+
+/// The outcome of one probe through the discriminator.
+enum _Outcome { correct, misattributed, uncertain, unknown }
+
+/// One evaluated probe, kept for per-condition reporting + the acceptance
+/// gate.
+class _ProbeRow {
+  _ProbeRow(this.where, this.condition, this.kind);
+
+  final String where; // couple/speaker/label
+  final _Condition condition;
+  final _Outcome kind;
+}
+
 class _CoupleSpec {
-  _CoupleSpec(this.id, this.yellow, this.red, this.speakers);
+  _CoupleSpec(this.id, this.yellow, this.red, this.speakers, this.impostors);
 
   factory _CoupleSpec.fromJson(final Map<String, dynamic> j) => _CoupleSpec(
     j['id'] as String,
     j['yellow'] as String,
     j['red'] as String,
     (j['speakers'] as List).cast<String>(),
+    (j['impostors'] as List?)?.cast<String>() ?? const [],
   );
 
   final String id;
   final String yellow;
   final String red;
   final List<String> speakers;
+
+  /// Unrelated-visitor voices recorded for this couple (probe/ only, no
+  /// enrollment) — every probe must be rejected against the couple's prints.
+  final List<String> impostors;
 }
 
 class _EmbeddedSpeaker {
@@ -198,10 +357,10 @@ class _EmbeddedSpeaker {
 }
 
 class _EmbeddedCouple {
-  _EmbeddedCouple(this.spec, this.a, this.b);
+  _EmbeddedCouple(this.spec, this.a, this.b, this.impostors);
 
-  /// Embeds every enrollment window and probe for both members, through the
-  /// production windowing.
+  /// Embeds every enrollment window and probe for both members (plus any
+  /// impostor speakers' probes), through the production windowing.
   factory _EmbeddedCouple.build(
     final _CoupleSpec spec,
     final String corpusDir,
@@ -244,22 +403,36 @@ class _EmbeddedCouple {
       return _EmbeddedSpeaker(name, enrollment, probes);
     }
 
-    return _EmbeddedCouple(spec, build(spec.speakers[0]),
-        build(spec.speakers[1]));
+    return _EmbeddedCouple(
+      spec,
+      build(spec.speakers[0]),
+      build(spec.speakers[1]),
+      // Impostor dirs hold probe/ only; `build` tolerates the missing
+      // enroll/ (an impostor is never enrolled).
+      [for (final name in spec.impostors) build(name)],
+    );
   }
 
   final _CoupleSpec spec;
   final _EmbeddedSpeaker a;
   final _EmbeddedSpeaker b;
+
+  /// Unrelated-visitor voices: probes only, never enrolled.
+  final List<_EmbeddedSpeaker> impostors;
 }
 
-List<File> _wavs(final String dir) =>
-    Directory(dir)
-        .listSync()
-        .whereType<File>()
-        .where((final f) => f.path.endsWith('.wav'))
-        .toList()
-      ..sort((final x, final y) => x.path.compareTo(y.path));
+List<File> _wavs(final String dir) {
+  final directory = Directory(dir);
+  if (!directory.existsSync()) {
+    return const []; // e.g. an impostor's absent enroll/.
+  }
+  return directory
+      .listSync()
+      .whereType<File>()
+      .where((final f) => f.path.endsWith('.wav'))
+      .toList()
+    ..sort((final x, final y) => x.path.compareTo(y.path));
+}
 
 List<double>? _embed(
   final sherpa.SpeakerEmbeddingExtractor extractor,
@@ -289,6 +462,17 @@ class _Result {
   int impostorRejected = 0;
   final List<String> failures = [];
 
+  /// Misattribution details only (a subset of [failures]) — the acceptance
+  /// gate lists these without the uncertain/unknown noise.
+  final List<String> wrongPartner = [];
+
+  /// Impostor-accept details only.
+  final List<String> impostorAcceptDetails = [];
+
+  /// Every couple-member probe with its parsed condition, for the
+  /// per-condition breakdown and the acceptance gate.
+  final List<_ProbeRow> rows = [];
+
   int get total => correct + misattributed + uncertain + unknown;
 
   void print_() {
@@ -304,6 +488,51 @@ class _Result {
         '$impostorAccepted ACCEPTED ← must be 0');
     for (final f in failures.take(12)) {
       print('    ✗ $f');
+    }
+  }
+
+  /// Correct/uncertain/unknown/misattributed split along every condition
+  /// dimension, so threshold calibration can see WHERE the margin erodes
+  /// (whisper vs normal, far vs near, noise vs quiet) instead of one
+  /// aggregate number. '-' rows are probes whose label didn't tag that
+  /// dimension (the legacy TTS corpus, for example).
+  void printPerCondition() {
+    if (rows.isEmpty) {
+      print('  (no probes)');
+      return;
+    }
+    final dims = <String, String Function(_Condition)>{
+      'word': (final c) => c.word,
+      'style': (final c) => c.style,
+      'distance': (final c) => c.distance,
+      'env': (final c) => c.env,
+      'crosstalk': (final c) => c.crosstalk ? 'yes' : 'no',
+    };
+    print('  ${'condition'.padRight(22)}${'n'.padLeft(4)}'
+        '${'corr'.padLeft(7)}${'unc'.padLeft(5)}${'unk'.padLeft(5)}'
+        '${'MIS'.padLeft(5)}');
+    for (final dim in dims.entries) {
+      final values = {for (final r in rows) dim.value(r.condition)}.toList()
+        ..sort();
+      if (values.length < 2 && (values.singleOrNull == '-')) {
+        continue; // dimension entirely untagged in this corpus.
+      }
+      for (final value in values) {
+        final selected = rows
+            .where((final r) => dim.value(r.condition) == value)
+            .toList();
+        int n(final _Outcome k) =>
+            selected.where((final r) => r.kind == k).length;
+        final correctPct =
+            (100 * n(_Outcome.correct) / selected.length).toStringAsFixed(0);
+        final mis = n(_Outcome.misattributed);
+        print('  ${'${dim.key}=$value'.padRight(22)}'
+            '${selected.length.toString().padLeft(4)}'
+            '${'${n(_Outcome.correct)} $correctPct%'.padLeft(7)}'
+            '${n(_Outcome.uncertain).toString().padLeft(5)}'
+            '${n(_Outcome.unknown).toString().padLeft(5)}'
+            '${mis.toString().padLeft(5)}${mis > 0 ? ' ←' : ''}');
+      }
     }
   }
 }
@@ -323,31 +552,39 @@ _Result _evaluate(
     ];
     void probeMember(final _EmbeddedSpeaker member, final Speaker expected) {
       for (final entry in member.probes.entries) {
+        final where = '${couple.spec.id}/${member.name}/${entry.key}';
+        final condition = _Condition.parse(entry.key);
         final match = discriminator.identify(entry.value, prints);
         switch (match.decision) {
           case SpeakerDecision.matched:
             if (match.speaker == expected) {
               result.correct++;
+              result.rows.add(_ProbeRow(where, condition, _Outcome.correct));
             } else {
               result.misattributed++;
-              result.failures.add(
-                '${couple.spec.id}/${member.name}/${entry.key}: '
-                'attributed to ${match.speaker!.name} '
-                '(sim ${match.similarity.toStringAsFixed(3)}, '
-                'margin ${match.margin.toStringAsFixed(3)})',
+              result.rows.add(
+                _ProbeRow(where, condition, _Outcome.misattributed),
               );
+              final detail =
+                  '$where: attributed to ${match.speaker!.name} '
+                  '(sim ${match.similarity.toStringAsFixed(3)}, '
+                  'margin ${match.margin.toStringAsFixed(3)})';
+              result.failures.add(detail);
+              result.wrongPartner.add(detail);
             }
           case SpeakerDecision.uncertain:
             result.uncertain++;
+            result.rows.add(_ProbeRow(where, condition, _Outcome.uncertain));
             result.failures.add(
-              '${couple.spec.id}/${member.name}/${entry.key}: uncertain '
+              '$where: uncertain '
               '(sim ${match.similarity.toStringAsFixed(3)}, '
               'margin ${match.margin.toStringAsFixed(3)})',
             );
           case SpeakerDecision.unknown:
             result.unknown++;
+            result.rows.add(_ProbeRow(where, condition, _Outcome.unknown));
             result.failures.add(
-              '${couple.spec.id}/${member.name}/${entry.key}: unknown '
+              '$where: unknown '
               '(sim ${match.similarity.toStringAsFixed(3)})',
             );
         }
@@ -357,28 +594,45 @@ _Result _evaluate(
     probeMember(couple.a, Speaker.you);
     probeMember(couple.b, Speaker.partner);
 
-    // Impostors: one probe from every speaker of every OTHER couple.
+    void probeImpostor(final _EmbeddedSpeaker impostor, final String origin) {
+      for (final entry in impostor.probes.entries) {
+        final match = discriminator.identify(entry.value, prints);
+        if (match.decision == SpeakerDecision.matched) {
+          result.impostorAccepted++;
+          final detail =
+              '${couple.spec.id}: impostor $origin/${entry.key} '
+              'ACCEPTED as ${match.speaker!.name} '
+              '(sim ${match.similarity.toStringAsFixed(3)}, '
+              'margin ${match.margin.toStringAsFixed(3)})';
+          result.failures.add(detail);
+          result.impostorAcceptDetails.add(detail);
+        } else {
+          result.impostorRejected++;
+        }
+      }
+    }
+
+    // Impostor row 1: this couple's own recorded visitor(s), every probe.
+    for (final impostor in couple.impostors) {
+      probeImpostor(impostor, impostor.name);
+    }
+
+    // Impostor row 2: one solo-red probe from every speaker of every OTHER
+    // couple (the multi-couple TTS corpus's built-in impostor set).
     for (final other in couples) {
       if (other.spec.id == couple.spec.id) {
         continue;
       }
       for (final impostor in [other.a, other.b]) {
-        final probe = impostor.probes['red_solo'];
+        final probe = impostor.probes['red_solo'] ??
+            impostor.probes['red_normal_near_quiet'];
         if (probe == null) {
           continue;
         }
-        final match = discriminator.identify(probe, prints);
-        if (match.decision == SpeakerDecision.matched) {
-          result.impostorAccepted++;
-          result.failures.add(
-            '${couple.spec.id}: impostor ${other.spec.id}/${impostor.name} '
-            'ACCEPTED as ${match.speaker!.name} '
-            '(sim ${match.similarity.toStringAsFixed(3)}, '
-            'margin ${match.margin.toStringAsFixed(3)})',
-          );
-        } else {
-          result.impostorRejected++;
-        }
+        probeImpostor(
+          _EmbeddedSpeaker(impostor.name, const [], {'red_solo': probe}),
+          '${other.spec.id}/${impostor.name}',
+        );
       }
     }
   }
@@ -417,16 +671,18 @@ void _asrRecall(
       final probeDir = '$corpusDir/${couple.id}/$speaker/probe';
       for (final wav in _wavs(probeDir)) {
         final label = wav.uri.pathSegments.last.replaceAll('.wav', '');
+        final condition = _Condition.parse(label);
         final SafewordKind expected;
         final String word;
-        if (label.startsWith('yellow')) {
-          expected = SafewordKind.yellow;
-          word = couple.yellow;
-        } else if (label.startsWith('red')) {
-          expected = SafewordKind.red;
-          word = couple.red;
-        } else {
-          continue; // other_content has no safeword to hear.
+        switch (condition.word) {
+          case 'yellow':
+            expected = SafewordKind.yellow;
+            word = couple.yellow;
+          case 'red':
+            expected = SafewordKind.red;
+            word = couple.red;
+          default:
+            continue; // "other" content has no safeword to hear.
         }
 
         final matcher = PhraseMatcher(

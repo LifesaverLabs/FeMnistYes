@@ -21,6 +21,10 @@ itself once in the owner's voice.
 mise run speaker-eval        # corpus is generated on first run (macOS `say`)
 # or directly, with fixture regeneration:
 tool/speaker_eval.zsh --write-fixtures test/fixtures/speaker_embeddings.json
+
+mise run speaker-validate -- --corpus <dir>   # intake-check a corpus first
+tool/speaker_eval.zsh --corpus <dir> --acceptance   # evaluate a real corpus
+mise run speaker-smoke       # full real-corpus flow on TTS stand-in audio
 ```
 
 - `tool/make_tts_corpus.zsh` synthesizes four "couples" from macOS TTS
@@ -28,11 +32,38 @@ tool/speaker_eval.zsh --write-fixtures test/fixtures/speaker_embeddings.json
   enrollment set mirroring the app's three prompts and safeword-length
   probes (solo word, rate variants, in-sentence, unenrolled content). Their
   safewords span the surface: the defaults, common words, a two-word
-  phrase, and an invented word.
+  phrase, and an invented word. With `--real-layout` it instead emits one
+  couple + impostor in the full real-corpus layout (every condition tag,
+  cross-talk rows, `"source": "tts"`) for smoke-testing the real path.
 - `tool/speaker_eval.dart` enrolls and probes through the **production
   classes** (`AudioWindowing`, `SpeakerDiscriminator`, `PhraseMatcher`) and
-  reports attribution quality, a threshold sweep, and per-word ASR recall.
-  `--verbose` prints every missed word with what the ASR actually heard.
+  reports attribution quality (aggregate AND per condition — style,
+  distance, noise, cross-talk), a threshold sweep, and per-word ASR recall.
+  `--verbose` prints every missed word with what the ASR actually heard;
+  `--acceptance` applies the real-couple acceptance criteria mechanically
+  and exits 1 on FAIL.
+- `tool/corpus_validate.dart` intake-checks a corpus before evaluation:
+  16 kHz/mono/PCM16 per file (with sox/ffmpeg hints), enrollment prompts
+  present, probe coverage against the condition taxonomy (gaps warn, they
+  don't block), manifest well-formed.
+
+### Probe condition taxonomy
+
+Probe file names carry their recording conditions:
+
+```
+[crosstalk_]<word>_<style>_<distance>_<env>[_<take>].wav
+word: yellow|red|other   style: normal|whisper|shout|midsentence
+distance: near|far       env: quiet|noise
+```
+
+The harness parses these tags for the per-condition breakdown (legacy TTS
+labels like `red_solo`/`yellow_sentence` map via aliases; untagged
+dimensions report as `-`). `crosstalk_` marks a partner speaking the
+OTHER's probe scripts; impostor speakers are listed in the manifest's
+per-couple `"impostors"` and hold `probe/` only. A manifest
+`"source": "tts"` makes every report state that the numbers are
+pipeline-verification only.
 
 ### Interpreting TTS results — the caveats
 
@@ -98,18 +129,31 @@ tool/speaker_eval.zsh --write-fixtures test/fixtures/speaker_embeddings.json
 
 The decisive step for thresholds. Record on the actual device fleet
 (MediaTek Android + iPhone 13), 16 kHz mono WAV, into the same corpus
-layout, then run the same harness:
+layout — **the recording-day script is `docs/recording_protocol.md`**, and
+it produces exactly what the tooling expects:
 
 - per partner: the three enrollment prompts as the app captures them;
 - probes: each safeword normal / whispered / shouted / mid-sentence, at
-  arm's length and across the room, quiet and with background noise;
+  arm's length and across the room, quiet and with background noise
+  (the condition taxonomy above, 32 combinations per partner);
 - plus each partner speaking the *other's* probes (cross-talk), and at
   least one unrelated visitor's voice (impostor row).
 
-Acceptance: **zero wrong-partner attributions** (uncertain/unknown are the
-designed safe fallbacks), correct attribution ≥ 90% on normal-voice probes,
-and the sweep's recommended thresholds recorded here before any
-`SpeakerDiscriminator` default changes.
+When the recordings arrive (keep them in the gitignored `corpus/` — real
+voices never land in git):
+
+```zsh
+mise run speaker-validate -- --corpus corpus/real   # fix errors first
+tool/speaker_eval.zsh --corpus corpus/real --acceptance
+```
+
+Acceptance (what `--acceptance` gates on): **zero wrong-partner
+attributions** (uncertain/unknown are the designed safe fallbacks), zero
+impostor accepts, correct attribution ≥ 90% on normal-voice probes — and
+the sweep's recommended thresholds recorded here before any
+`SpeakerDiscriminator` default changes. The whole path (validate →
+evaluate → per-condition report → gate) is smoke-tested on TTS stand-in
+audio by `mise run speaker-smoke`.
 
 ## Model verdict (so far)
 
