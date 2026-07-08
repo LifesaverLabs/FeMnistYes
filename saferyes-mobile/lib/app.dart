@@ -70,6 +70,7 @@ import 'package:saferyes/features/home/screens/home_screen.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
+import 'package:saferyes/features/journal/data/journal_entry_store.dart';
 import 'package:saferyes/features/journal/models/journal_entry.dart';
 import 'package:saferyes/features/journal/models/journal_note.dart';
 import 'package:saferyes/features/journal/screens/journal_screen.dart';
@@ -392,7 +393,9 @@ class SaferYesApp extends StatelessWidget {
               BlocProvider(
                 // A real phone must never boot with the fabricated demo
                 // journal (fake sessions, notes, score trend) — devices start
-                // empty; the seeds are preview/widget-test affordances.
+                // empty and fill with REAL entries recorded at session end,
+                // persisted in the encrypted drift DB; the seeds are
+                // preview/widget-test affordances.
                 create: (_) => store == null
                     ? JournalCubit(clock: clock)
                     : JournalCubit(
@@ -400,6 +403,9 @@ class SaferYesApp extends StatelessWidget {
                         store: settingsStore,
                         entries: const <JournalEntry>[],
                         notes: const <String, JournalNote>{},
+                        entryStore: DriftJournalEntryStore(store.db),
+                        partnerName: () async =>
+                            (await PairedPartnerRepository(store).load())?.name,
                       ),
               ),
               BlocProvider(
@@ -500,8 +506,7 @@ class SaferYesApp extends StatelessWidget {
                   // stored PIN); the DURESS PIN opens the gate normally on
                   // screen while silently raising the quiet SOS.
                   pinVerifier: pins?.verify,
-                  onDuress: () =>
-                      unawaited(ctx.read<SafetyCubit>().sosQuiet()),
+                  onDuress: () => unawaited(ctx.read<SafetyCubit>().sosQuiet()),
                 ),
               ),
               BlocProvider(
@@ -566,21 +571,21 @@ class SaferYesApp extends StatelessWidget {
                 source: inviteLinks,
                 child: OnboardingGate(
                   child: FlicButtonHost(
-                  service: flicButton,
-                  child: CoupleLinkHost(
-                    store: store,
-                    secureStore: secureStore,
-                    voiceprints: voiceprints,
-                    keys: ecdhKeys,
-                    deviceId: myDeviceId,
-                    clipKey: clipKey,
-                    ledger: ledger,
-                    clock: clock,
-                    flicConfig: flicConfig,
-                    push: push,
-                    child: const RootShellHost(),
+                    service: flicButton,
+                    child: CoupleLinkHost(
+                      store: store,
+                      secureStore: secureStore,
+                      voiceprints: voiceprints,
+                      keys: ecdhKeys,
+                      deviceId: myDeviceId,
+                      clipKey: clipKey,
+                      ledger: ledger,
+                      clock: clock,
+                      flicConfig: flicConfig,
+                      push: push,
+                      child: const RootShellHost(),
+                    ),
                   ),
-                ),
                 ),
               ),
             ),
@@ -911,10 +916,15 @@ class _FlicButtonHostState extends State<FlicButtonHost> {
     }
     final SessionCubit session = context.read<SessionCubit>();
     final BondCubit bond = context.read<BondCubit>();
+    final JournalCubit journal = context.read<JournalCubit>();
     _coordinator = FlicButtonCoordinator(
       service: service,
       onStartSession: session.startQuick,
-      onEndSession: () => bond.applySessionEnd(session.endSession()),
+      onEndSession: () {
+        final SessionEndOutcome outcome = session.endSession();
+        bond.applySessionEnd(outcome);
+        unawaited(journal.recordSessionEnd(outcome));
+      },
       onSos: () {
         if (mounted) {
           showSos(context);

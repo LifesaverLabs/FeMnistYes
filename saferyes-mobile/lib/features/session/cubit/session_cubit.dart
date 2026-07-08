@@ -210,24 +210,31 @@ class SessionCubit extends Cubit<SessionState> {
   /// from the pre-reset state (THE BOND COUNTING RULE, spec 07 §4.2). The UI
   /// forwards the outcome to `BondCubit.applySessionEnd`.
   SessionEndOutcome endSession() {
-    final SessionEndOutcome outcome = SessionEndOutcome(
-      wasRed: state.stopped,
-      yellowOpen: state.cautionActive && !state.stopped,
-      practice: state.practice,
-      pauseHonored: state.pauseHonored,
-    );
+    final SessionEndOutcome outcome = _computeOutcome();
     _stopListening();
     emit(_endReset());
     return outcome;
   }
 
   /// `sosFromStop` — from the red-stop screen straight into SOS. Applies the
-  /// same session reset as [endSession]; the UI opens the SOS flow and calls
-  /// `BondCubit.applySosFromStop` (spec 07 §4.2).
-  void sosFromStop() {
+  /// same session reset as [endSession] and returns the same pre-reset
+  /// outcome (so the journal can record the stopped session); the UI opens
+  /// the SOS flow and calls `BondCubit.applySosFromStop` (spec 07 §4.2).
+  SessionEndOutcome sosFromStop() {
+    final SessionEndOutcome outcome = _computeOutcome();
     _stopListening();
     emit(_endReset());
+    return outcome;
   }
+
+  /// The bond-counting/journal outcome from the current pre-reset state.
+  SessionEndOutcome _computeOutcome() => SessionEndOutcome(
+    wasRed: state.stopped,
+    yellowOpen: state.cautionActive && !state.stopped,
+    practice: state.practice,
+    pauseHonored: state.pauseHonored,
+    gradeIndex: state.gradeIndex,
+  );
 
   void _start(final String kind) {
     emit(_armSafetyTimer(state.copyWith(active: true, sessionKind: kind)));

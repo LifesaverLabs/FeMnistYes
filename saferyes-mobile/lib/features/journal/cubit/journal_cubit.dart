@@ -1,14 +1,18 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:convert';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:saferyes/core/util/clock.dart';
 import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/journal/cubit/journal_copy.dart';
+import 'package:saferyes/features/journal/data/journal_entry_store.dart';
 import 'package:saferyes/features/journal/models/journal_entry.dart';
 import 'package:saferyes/features/journal/models/journal_note.dart';
 import 'package:saferyes/features/journal/models/score_trend.dart';
+import 'package:saferyes/features/session/cubit/session_state.dart';
 
 part 'journal_state.dart';
 
@@ -19,10 +23,12 @@ part 'journal_state.dart';
 /// for the journal to re-lock after 2 minutes away — implemented via
 /// [onAppBackgrounded]/[onAppResumed] with an injectable [autoRelockAfter].
 ///
-/// When a [SettingsStore] is supplied, the durable [JournalState.practice] flag
-/// is hydrated on construction and persisted on change; all other fields (lock,
-/// notes, manage/toast state) are transient and never stored. With no store the
-/// cubit runs purely in-memory.
+/// When a [SettingsStore] is supplied, the durable [JournalState.practice]
+/// flag and the private notes are hydrated on construction and persisted on
+/// change; with an [JournalEntryStore] the real entries are too (and real
+/// session ends recorded via [recordSessionEnd] survive restarts). Lock and
+/// manage/toast state stay transient. With no stores the cubit runs purely
+/// in-memory (demo / widget tests).
 class JournalCubit extends Cubit<JournalState> {
   JournalCubit({
     required final Clock clock,
@@ -30,16 +36,20 @@ class JournalCubit extends Cubit<JournalState> {
     final List<JournalEntry>? entries,
     final Map<String, JournalNote>? notes,
     final SettingsStore? store,
+    final JournalEntryStore? entryStore,
+    final Future<String?> Function()? partnerName,
   }) : _clock = clock,
        _store = store,
+       _entryStore = entryStore,
+       _partnerName = partnerName,
        super(
          JournalState(
            entries: entries ?? defaultJournalEntries,
            notes: notes ?? defaultNoteSeed(),
          ),
        ) {
-    if (store != null) {
-      _hydrate(store);
+    if (store != null || entryStore != null || partnerName != null) {
+      _hydrate();
     }
   }
 
@@ -47,17 +57,90 @@ class JournalCubit extends Cubit<JournalState> {
 
   final SettingsStore? _store;
 
-  static const String _keyPractice = 'journal.practice';
+  final JournalEntryStore? _entryStore;
 
-  Future<void> _hydrate(final SettingsStore store) async {
-    final bool practice = await store.getBool(
-      _keyPractice,
-      fallback: state.practice,
-    );
+  /// Resolves the REAL paired partner's display name (null when unpaired).
+  /// Injected by the composition root from `PairedPartnerRepository`; the
+  /// demo path leaves it null and keeps the generic demo partner.
+  final Future<String?> Function()? _partnerName;
+
+  static const String _keyPractice = 'journal.practice';
+  static const String _keyNotes = 'journal.notes';
+
+  Future<void> _hydrate() async {
+    final SettingsStore? store = _store;
+    final bool practice = store == null
+        ? state.practice
+        : await store.getBool(_keyPractice, fallback: state.practice);
+    final Map<String, JournalNote>? notes = store == null
+        ? null
+        : _decodeNotes(await store.getString(_keyNotes));
+    final List<JournalEntry>? entries = await _entryStore?.list();
+    final String? partner = await _partnerName?.call();
     if (isClosed) {
       return;
     }
-    emit(state.copyWith(practice: practice));
+    emit(
+      state.copyWith(
+        practice: practice,
+        notes: notes,
+        entries: entries,
+        currentPartnerName: partner,
+      ),
+    );
+  }
+
+  static Map<String, JournalNote>? _decodeNotes(final String? raw) {
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    final Object? decoded = jsonDecode(raw);
+    if (decoded is! Map<String, Object?>) {
+      return null;
+    }
+    return {
+      for (final e in decoded.entries)
+        e.key: JournalNote.fromJson(e.value! as Map<String, Object?>),
+    };
+  }
+
+  void _persistNotes(final Map<String, JournalNote> notes) {
+    _store?.setString(
+      _keyNotes,
+      jsonEncode({for (final e in notes.entries) e.key: e.value.toJson()}),
+    );
+  }
+
+  // ── Real entries (a session that actually happened) ────────────────────
+
+  /// Records the end of a REAL session as a sealed journal entry: minted from
+  /// the same pre-reset [SessionEndOutcome] the bond counts from, stamped with
+  /// the real clock and the real paired partner's name, prepended newest-first
+  /// and persisted when an entry store is present.
+  Future<void> recordSessionEnd(final SessionEndOutcome outcome) async {
+    final DateTime now = _clock.now();
+    final String partner =
+        (await _partnerName?.call()) ?? state.currentPartnerName;
+    if (isClosed) {
+      return;
+    }
+    final JournalEntry entry = JournalEntry.fromSessionEnd(
+      id: 'session-${now.microsecondsSinceEpoch}',
+      partner: partner,
+      endedAt: now,
+      practice: outcome.practice,
+      wasRed: outcome.wasRed,
+      yellowOpen: outcome.yellowOpen,
+      pauseHonored: outcome.pauseHonored,
+      grade: outcome.gradeLabel,
+    );
+    emit(
+      state.copyWith(
+        entries: [entry, ...state.entries],
+        currentPartnerName: partner,
+      ),
+    );
+    await _entryStore?.upsert(entry);
   }
 
   /// How long the app may stay backgrounded before the journal re-locks.
@@ -128,8 +211,10 @@ class JournalCubit extends Cubit<JournalState> {
       emit(state.copyWith(deleteAcknowledged: !state.deleteAcknowledged));
 
   /// Guarded by the acknowledgement; appends the partner to
-  /// [JournalState.deletedPartners] and shows the toast. (Reached only through
-  /// the biometric gate in the real app — spec 07 §4.24.)
+  /// [JournalState.deletedPartners], shows the toast and — when an entry
+  /// store is present — durably removes that partner's entries so they stay
+  /// gone across restarts. (Reached only through the biometric gate in the
+  /// real app — spec 07 §4.24.)
   void doDelete() {
     if (!state.deleteAcknowledged || state.confirmPartner.isEmpty) {
       return;
@@ -143,6 +228,7 @@ class JournalCubit extends Cubit<JournalState> {
         toast: journalManageToastFor(name),
       ),
     );
+    _entryStore?.deleteAllForPartner(name);
   }
 
   // ── Private notes (spec 03 §5.1, verbatim semantics) ───────────────────
@@ -187,6 +273,7 @@ class JournalCubit extends Cubit<JournalState> {
       );
     }
     emit(state.copyWith(notes: notes, noteKind: '', noteDraft: null));
+    _persistNotes(notes);
   }
 
   /// Keeps the record: the current text is pushed to the
@@ -210,5 +297,6 @@ class JournalCubit extends Cubit<JournalState> {
       );
     }
     emit(state.copyWith(notes: notes, noteKind: '', noteDraft: null));
+    _persistNotes(notes);
   }
 }

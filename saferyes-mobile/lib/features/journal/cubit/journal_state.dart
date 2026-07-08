@@ -227,14 +227,35 @@ class JournalState extends Equatable {
 
   // ── Score trend (spec 07 §4.13) ────────────────────────────────────────
 
-  /// Empty when the journal is empty (a device with no real history yet must
-  /// not chart the fabricated demo trend) or when the current partner was
-  /// bulk-deleted; else the demo's fixed series. Real trend derivation from
-  /// real entries lands with journal persistence.
-  List<TrendSample> get trendSeries =>
-      entries.isEmpty || deletedPartners.contains(currentPartnerName)
-      ? const []
-      : demoScoreTrend;
+  /// The chartable score series, oldest-first.
+  ///
+  /// Real entries (minted from real session ends, carrying `endedAt`/`grade`)
+  /// chart their own series for the current partner. A journal holding only
+  /// the demo seeds keeps the demo's fixed series; an empty journal (a device
+  /// with no real history yet) or a bulk-deleted current partner charts
+  /// nothing. Real and demo data never mix: one real entry anywhere switches
+  /// the chart to real-only.
+  List<TrendSample> get trendSeries {
+    if (deletedPartners.contains(currentPartnerName)) {
+      return const [];
+    }
+    final bool anyReal = entries.any((final e) => e.endedAt != null);
+    if (!anyReal) {
+      return entries.isEmpty ? const [] : demoScoreTrend;
+    }
+    // Entries are held newest-first; the chart runs oldest → newest.
+    return [
+      for (final e in entries.reversed)
+        if (e.endedAt != null &&
+            e.grade != null &&
+            e.partner == currentPartnerName)
+          TrendSample(
+            date: trendDateLabel(e.endedAt!),
+            grade: e.grade!,
+            value: trendValueForGrade(e.grade!),
+          ),
+    ];
+  }
 
   bool get hasTrend => trendSeries.length >= 2;
   String get trendLast => trendSeries.isEmpty ? '' : trendSeries.last.grade;

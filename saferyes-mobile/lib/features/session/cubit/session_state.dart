@@ -28,6 +28,7 @@ class SessionEndOutcome extends Equatable {
     required this.yellowOpen,
     required this.practice,
     this.pauseHonored = false,
+    this.gradeIndex = 2,
   });
 
   /// A red/stop was called during the session.
@@ -43,8 +44,21 @@ class SessionEndOutcome extends Equatable {
   /// Practice mode — a practice session never counts toward the bond streak.
   final bool practice;
 
+  /// The live grade index (0–4 into [SessionState.grades]) at the moment the
+  /// session ended, before the reset — feeds the journal's real score trend.
+  final int gradeIndex;
+
+  /// The grade letter for [gradeIndex] (e.g. `'A−'`).
+  String get gradeLabel => SessionState.grades[gradeIndex];
+
   @override
-  List<Object?> get props => <Object?>[wasRed, yellowOpen, practice, pauseHonored,];
+  List<Object?> get props => <Object?>[
+    wasRed,
+    yellowOpen,
+    practice,
+    pauseHonored,
+    gradeIndex,
+  ];
 }
 
 /// Sentinel so `copyWith` can distinguish "not passed" from "set to null".

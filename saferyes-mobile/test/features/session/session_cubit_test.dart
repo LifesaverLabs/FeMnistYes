@@ -370,6 +370,7 @@ void main() {
             wasRed: false,
             yellowOpen: false,
             practice: false,
+            gradeIndex: 3, // the green raised 2 → 3, carried pre-reset
           ),
         );
       },
@@ -398,6 +399,7 @@ void main() {
             wasRed: false,
             yellowOpen: true,
             practice: false,
+            gradeIndex: 0, // the yellow cost 2 steps from the default 2
           ),
         );
       },
@@ -421,6 +423,7 @@ void main() {
             wasRed: true,
             yellowOpen: false,
             practice: false,
+            gradeIndex: 0, // red leaves the yellow-lowered grade untouched
           ),
         );
       },
@@ -468,6 +471,36 @@ void main() {
         );
       },
     );
+
+    blocTest<SessionCubit, SessionState>(
+      'sosFromStop returns the same pre-reset outcome as endSession would',
+      build: build,
+      act: (final c) {
+        c
+          ..startQuick()
+          ..speakRed(Speaker.partner);
+        expect(
+          c.sosFromStop(),
+          const SessionEndOutcome(
+            wasRed: true,
+            yellowOpen: false,
+            practice: false,
+          ),
+        );
+      },
+    );
+
+    test('the outcome grade label reads off the live-scoring ladder', () {
+      expect(
+        const SessionEndOutcome(
+          wasRed: false,
+          yellowOpen: false,
+          practice: false,
+          gradeIndex: 3,
+        ).gradeLabel,
+        'A+',
+      );
+    });
 
     blocTest<SessionCubit, SessionState>(
       'sosFromStop applies the same session reset as endSession',

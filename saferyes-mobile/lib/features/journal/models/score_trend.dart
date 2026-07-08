@@ -38,6 +38,38 @@ const List<TrendSample> demoScoreTrend = [
   TrendSample(date: 'Jun 28', grade: 'A+', value: 97),
 ];
 
+/// Chart value (the 75–100 scale above) for a real session's end grade, on
+/// the live-scoring ladder `['B', 'A−', 'A', 'A+', 'A++']`. Anchored to the
+/// demo series' own grade↔value pairs (A−=90, A=93, A+=97); unknown grades
+/// chart at the ladder floor.
+int trendValueForGrade(final String grade) => switch (grade) {
+  'B' => 80,
+  'A−' => 90,
+  'A' => 93,
+  'A+' => 97,
+  'A++' => 100,
+  _ => 80,
+};
+
+const List<String> _trendMonths = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// `'Jun 28'` — the sample date-label form used by the demo series.
+String trendDateLabel(final DateTime d) =>
+    '${_trendMonths[d.month - 1]} ${d.day}';
+
 enum TrendDirection { up, down, flat }
 
 TrendDirection trendDirection(final List<TrendSample> series) {

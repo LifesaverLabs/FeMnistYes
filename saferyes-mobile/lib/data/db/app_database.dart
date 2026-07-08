@@ -39,15 +39,31 @@ class RecordingBlobs extends Table {
   Set<Column<Object>> get primaryKey => {cipherRef};
 }
 
+/// One real journal entry (a session that actually happened on this device).
+/// The full `JournalEntry` is stored as JSON in [entryJson]; [partner] is
+/// lifted out for the partner-scoped bulk delete and [endedAtMillis] for
+/// newest-first ordering.
+class JournalEntryRows extends Table {
+  TextColumn get id => text()();
+  TextColumn get partner => text()();
+  IntColumn get endedAtMillis => integer()();
+  TextColumn get entryJson => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// The on-device drift database. The [QueryExecutor] is injected so tests use
 /// an in-memory database and the app uses the SQLCipher-encrypted one (see
 /// `connection.dart` / MANDATORY_INTEGRATION_SETUP.md).
-@DriftDatabase(tables: [Settings, RecordingMetas, RecordingBlobs])
+@DriftDatabase(
+  tables: [Settings, RecordingMetas, RecordingBlobs, JournalEntryRows],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,6 +72,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.createTable(recordingMetas);
         await m.createTable(recordingBlobs);
+      }
+      if (from < 3) {
+        await m.createTable(journalEntryRows);
       }
     },
   );

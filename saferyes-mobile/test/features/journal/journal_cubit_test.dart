@@ -7,6 +7,7 @@ import 'package:saferyes/data/demo/demo_partner.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/journal/models/journal_note.dart';
 import 'package:saferyes/features/journal/models/score_trend.dart';
+import 'package:saferyes/features/session/cubit/session_state.dart';
 
 void main() {
   late FixedClock clock;
@@ -472,6 +473,143 @@ void main() {
       cubit.closeNote();
       expect(cubit.state.noteDraft, isNull);
       expect(cubit.state.noteEditorOpen, isFalse);
+    });
+  });
+
+  group('real entries (recordSessionEnd)', () {
+    const clean = SessionEndOutcome(
+      wasRed: false,
+      yellowOpen: false,
+      practice: false,
+      gradeIndex: 3,
+    );
+
+    JournalCubit device({final Future<String?> Function()? partnerName}) =>
+        JournalCubit(
+          clock: clock,
+          entries: const [],
+          notes: const {},
+          partnerName: partnerName,
+        );
+
+    test('a clean end mints an all-clear entry, real date labels', () async {
+      final cubit = device();
+      await cubit.recordSessionEnd(clean);
+      final e = cubit.state.entries.single;
+      expect(e.statusText, 'All clear');
+      expect(e.statusNote, '· nothing recorded');
+      expect(e.detailKind, 'clear');
+      expect(e.kind, 'Standard');
+      expect(e.dots, [0xFF55875D, 0xFF55875D, 0xFF55875D]);
+      expect(e.month, 'July 2026');
+      expect(e.date, 'Fri, Jul 3'); // 2026-07-03 is a Friday
+      expect(e.endedAt, clock.now());
+      expect(e.grade, 'A+'); // gradeIndex 3 on the live ladder
+      expect(e.partner, kDemoPartnerName, reason: 'no pairing → generic label');
+    });
+
+    test('an honored pause reads One yellow, arc green-yellow-green', () async {
+      final cubit = device();
+      await cubit.recordSessionEnd(
+        const SessionEndOutcome(
+          wasRed: false,
+          yellowOpen: false,
+          practice: false,
+          pauseHonored: true,
+        ),
+      );
+      final e = cubit.state.entries.single;
+      expect(e.statusText, 'One yellow');
+      expect(e.detailKind, 'yellow');
+      expect(e.dots, [0xFF55875D, 0xFFC1902F, 0xFF55875D]);
+      expect(e.statusNote, '', reason: 'no clip claim without clip linkage');
+    });
+
+    test('a yellow still open at end keeps the arc on yellow', () async {
+      final cubit = device();
+      await cubit.recordSessionEnd(
+        const SessionEndOutcome(
+          wasRed: false,
+          yellowOpen: true,
+          practice: false,
+        ),
+      );
+      expect(cubit.state.entries.single.dots, [
+        0xFF55875D,
+        0xFFC1902F,
+        0xFFC1902F,
+      ]);
+    });
+
+    test('a red stop reads Stopped at red, yellow detail layout', () async {
+      final cubit = device();
+      await cubit.recordSessionEnd(
+        const SessionEndOutcome(
+          wasRed: true,
+          yellowOpen: false,
+          practice: false,
+        ),
+      );
+      final e = cubit.state.entries.single;
+      expect(e.statusText, 'Stopped at red');
+      expect(e.statusColor, 0xFFBE5747);
+      expect(e.detailKind, 'yellow');
+      expect(e.dots, [0xFF55875D, 0xFF55875D, 0xFFBE5747]);
+    });
+
+    test('a practice session is tagged Practice', () async {
+      final cubit = device();
+      await cubit.recordSessionEnd(
+        const SessionEndOutcome(
+          wasRed: false,
+          yellowOpen: false,
+          practice: true,
+        ),
+      );
+      expect(cubit.state.entries.single.kind, 'Practice');
+    });
+
+    test('entries prepend newest-first and use the REAL paired name', () async {
+      final cubit = device(partnerName: () async => 'Alex');
+      await cubit.recordSessionEnd(clean);
+      clock.advance(const Duration(days: 1));
+      await cubit.recordSessionEnd(clean);
+      expect(cubit.state.entries, hasLength(2));
+      expect(cubit.state.entries.first.date, 'Sat, Jul 4');
+      expect(cubit.state.entries.last.date, 'Fri, Jul 3');
+      expect(cubit.state.entries.first.partner, 'Alex');
+      expect(cubit.state.currentPartnerName, 'Alex');
+    });
+
+    test('real entries chart a REAL trend, never the demo series', () async {
+      final cubit = device();
+      await cubit.recordSessionEnd(
+        const SessionEndOutcome(
+          wasRed: false,
+          yellowOpen: true,
+          practice: false,
+          gradeIndex: 0,
+        ),
+      );
+      clock.advance(const Duration(days: 7));
+      await cubit.recordSessionEnd(clean);
+      final series = cubit.state.trendSeries;
+      expect(series, hasLength(2));
+      expect(series.first.date, 'Jul 3'); // oldest first
+      expect(series.first.grade, 'B');
+      expect(series.first.value, 80);
+      expect(series.last.date, 'Jul 10');
+      expect(series.last.grade, 'A+');
+      expect(series.last.value, 97);
+      expect(cubit.state.hasTrend, isTrue);
+      expect(cubit.state.trendSummaryText, '2 sessions · trending up from B');
+    });
+
+    test('one real entry is not yet a trend', () async {
+      final cubit = device(partnerName: () async => 'Alex');
+      await cubit.recordSessionEnd(clean);
+      expect(cubit.state.trendSeries, hasLength(1));
+      expect(cubit.state.hasTrend, isFalse);
     });
   });
 }

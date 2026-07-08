@@ -139,9 +139,15 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       devices boot with EMPTY entries + notes (`app.dart` JournalCubit
       wiring keys off the settings store) and an empty journal never charts
       `demoScoreTrend` (`journal_state.dart` trendSeries). The seeds remain
-      demo/widget-test affordances. NOTE: real entries can't be created yet
-      (no addEntry path) — durable journal persistence + real trend
-      derivation stay open under the partner-scoped-delete item below.
+      demo/widget-test affordances. Real entries now EXIST: every real
+      session end mints a journal entry (`JournalCubit.recordSessionEnd`,
+      fed the same pre-reset `SessionEndOutcome` the bond counts from, at
+      all three end paths — session-screen end, red-stop SOS, Flic button),
+      persisted in the encrypted drift DB (`DriftJournalEntryStore`,
+      `journal_entry_rows`, schema v3) with the REAL paired partner's name,
+      and the score trend derives from real entries' grades/dates
+      (`trendValueForGrade`; real and demo data never mix). Private notes
+      persist too (`journal.notes` settings JSON).
 - [ ] **Hardcoded identities/dates/numbers**: 'Jess Chen' account default +
       'jess@example.com' (`profile_copy.dart:49`, `profile_screen.dart:41`);
       'Verified 3 days ago' voice-check staleness (should be a real
@@ -150,9 +156,18 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       'keys exchanged May 3'; trial 'Jul 9'; clip 'auto-deletes Jul 22';
       journal 'Last reconciled just now'; About 'Version 2.0 (128)' (use
       package_info); security 'enclave 4F2A…9C1D · created May 1'.
-- [ ] **Journal partner-scoped delete** deletes only from an in-memory list
-      (`journal_cubit.dart:133-146`) — must remove durable entries + clips
-      (`deleteAllForLink`) once journal persistence is real.
+- [ ] **Journal partner-scoped delete** — PARTIAL: the bulk delete now
+      durably removes that partner's entries (`doDelete` →
+      `DriftJournalEntryStore.deleteAllForPartner`, survives restarts).
+      Still open: cascade to that link's sealed clips
+      (`RecordingStore.deleteAllForLink` — needs the partner-name → linkId
+      mapping in the journal flow), and entries' `statusNote` doesn't yet
+      link a sealed clip ("30-sec clip saved, deletes …") to the yellow/red
+      session that produced it — a real yellow/red entry claims nothing
+      about clips rather than guessing. Notes also stay keyed by
+      `detailKind` ('clear'/'yellow', the prototype contract), so two real
+      entries of the same kind share one note — per-entry keying is a
+      product decision for later.
 
 ## 4. P2 — Real services with unfinished edges
 

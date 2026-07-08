@@ -1,5 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +12,7 @@ import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/domain/logic/grades.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
 import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_copy.dart';
+import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
@@ -19,9 +22,10 @@ import 'package:saferyes/features/shell/widgets/flash_overlay.dart';
 
 /// Live-session listening screen (spec 02 §1) and the red-stop screen (§2).
 ///
-/// End routes the bond-counting outcome to [BondCubit] and pops. The demo
-/// safeword controls stand in for on-device listening — their state effects
-/// are the contract (spec 02 §1 "demo controls"); real listening replaces them.
+/// End routes the bond-counting outcome to [BondCubit] and records the
+/// session in the journal, then pops. The demo safeword controls stand in for
+/// on-device listening — their state effects are the contract (spec 02 §1
+/// "demo controls"); real listening replaces them.
 class SessionScreen extends StatelessWidget {
   const SessionScreen({super.key});
 
@@ -31,13 +35,15 @@ class SessionScreen extends StatelessWidget {
     armBiometricGate(context, BiometricAction.end, () {
       final outcome = context.read<SessionCubit>().endSession();
       context.read<BondCubit>().applySessionEnd(outcome);
+      unawaited(context.read<JournalCubit>().recordSessionEnd(outcome));
       Navigator.of(context).pop();
     });
   }
 
   void _sos(final BuildContext context) {
-    context.read<SessionCubit>().sosFromStop();
+    final outcome = context.read<SessionCubit>().sosFromStop();
     context.read<BondCubit>().applySosFromStop();
+    unawaited(context.read<JournalCubit>().recordSessionEnd(outcome));
     Navigator.of(context).pop();
   }
 
@@ -128,7 +134,10 @@ class _Live extends StatelessWidget {
           const SizedBox(height: 13),
           // Remind the couple of their words IN FULL — the whole phrase, so
           // "Red light" never shows as just "Red".
-          _SafewordReminder(yellowWord: state.yellowWord, redWord: state.redWord),
+          _SafewordReminder(
+            yellowWord: state.yellowWord,
+            redWord: state.redWord,
+          ),
           const SizedBox(height: 13),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

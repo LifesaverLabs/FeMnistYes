@@ -6,8 +6,16 @@ import 'package:equatable/equatable.dart';
 class NoteRevision extends Equatable {
   const NoteRevision({required this.text, required this.at});
 
+  factory NoteRevision.fromJson(final Map<String, Object?> json) =>
+      NoteRevision(
+        text: json['text']! as String,
+        at: DateTime.parse(json['at']! as String),
+      );
+
   final String text;
   final DateTime at;
+
+  Map<String, Object?> toJson() => {'text': text, 'at': at.toIso8601String()};
 
   @override
   List<Object?> get props => [text, at];
@@ -24,11 +32,30 @@ class JournalNote extends Equatable {
     this.deleted = false,
   });
 
+  factory JournalNote.fromJson(final Map<String, Object?> json) => JournalNote(
+    text: json['text']! as String,
+    createdAt: DateTime.parse(json['createdAt']! as String),
+    updatedAt: DateTime.parse(json['updatedAt']! as String),
+    revisions: [
+      for (final r in (json['revisions'] ?? const <Object?>[]) as List<Object?>)
+        NoteRevision.fromJson(r! as Map<String, Object?>),
+    ],
+    deleted: (json['deleted'] ?? false) as bool,
+  );
+
   final String text;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<NoteRevision> revisions;
   final bool deleted;
+
+  Map<String, Object?> toJson() => {
+    'text': text,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+    'revisions': [for (final r in revisions) r.toJson()],
+    'deleted': deleted,
+  };
 
   @override
   List<Object?> get props => [text, createdAt, updatedAt, revisions, deleted];
