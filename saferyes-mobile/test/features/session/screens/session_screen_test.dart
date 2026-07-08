@@ -29,7 +29,10 @@ class _Harness {
   );
 
   Future<void> tapEvent(final WidgetTester tester, final String label) async {
-    final Finder button = find.text(label).first;
+    // The full safeword phrase is now also echoed in the reminder pills
+    // above the demo controls, so a bare text finder can match the wrong
+    // widget. Scope to the tappable demo-control button.
+    final Finder button = find.widgetWithText(GestureDetector, label).first;
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pump();
@@ -56,7 +59,7 @@ void main() {
 
     await h.tapEvent(tester, 'Yellow'); // You (first row)
     expect(
-      find.text('Yellow heard — slowing down, checking in'),
+      find.text('You said “Yellow” — slowing down. Only You can lift it.'),
       findsOneWidget,
     );
     expect(h.session.state.cautionActive, isTrue);
@@ -64,14 +67,17 @@ void main() {
 
     await h.tapEvent(tester, 'Yes, yes'); // You lifts own yellow
     expect(h.session.state.cautionActive, isFalse);
-    expect(find.text('Yellow heard — slowing down, checking in'), findsNothing);
+    expect(
+      find.text('You said “Yellow” — slowing down. Only You can lift it.'),
+      findsNothing,
+    );
   });
 
   testWidgets('a red switches to the stop screen', (final tester) async {
     final h = _Harness();
     await tester.pumpWidget(h.build());
 
-    await h.tapEvent(tester, 'Red');
+    await h.tapEvent(tester, 'Red light');
     expect(find.text('Everything stopped'), findsOneWidget);
     expect(find.text('Get help now — SOS'), findsOneWidget);
     expect(find.text('Listening for your safewords'), findsNothing);

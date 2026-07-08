@@ -52,6 +52,7 @@ class SessionScreen extends StatelessWidget {
             SafeArea(
               child: state.stopped
                   ? _RedStop(
+                      redWord: state.redWord,
                       onEnd: () => _end(context),
                       onSos: () => _sos(context),
                     )
@@ -109,6 +110,10 @@ class _Live extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 13),
+          // Remind the couple of their words IN FULL — the whole phrase, so
+          // "Red light" never shows as just "Red".
+          _SafewordReminder(yellowWord: state.yellowWord, redWord: state.redWord),
+          const SizedBox(height: 13),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -128,7 +133,7 @@ class _Live extends StatelessWidget {
           _ScoreCard(state: state),
           if (state.cautionActive) ...[
             const SizedBox(height: 13),
-            _CautionNote(by: state.cautionBy),
+            _CautionNote(by: state.cautionBy, word: state.yellowWord),
           ],
           if (state.blockedBy != null) ...[
             const SizedBox(height: 10),
@@ -144,7 +149,7 @@ class _Live extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 20),
-          _DemoControls(cubit: cubit),
+          _DemoControls(cubit: cubit, state: state),
           const SizedBox(height: 20),
           TextButton(
             onPressed: onEnd,
@@ -318,10 +323,78 @@ class _ScoreCard extends StatelessWidget {
   }
 }
 
+/// The couple's two safewords, shown in full so the whole phrase is always
+/// visible on the listening screen (e.g. "Red light", never "Red").
+class _SafewordReminder extends StatelessWidget {
+  const _SafewordReminder({required this.yellowWord, required this.redWord});
+
+  final String yellowWord;
+  final String redWord;
+
+  @override
+  Widget build(final BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      _WordPill(
+        word: yellowWord,
+        color: const Color(0xFFF0DDB0),
+        border: const Color(0x55D9A648),
+        fill: const Color(0x24D9A648),
+      ),
+      const SizedBox(width: 8),
+      _WordPill(
+        word: redWord,
+        color: const Color(0xFFF3C4BC),
+        border: const Color(0x55C4453A),
+        fill: const Color(0x24C4453A),
+      ),
+    ],
+  );
+}
+
+class _WordPill extends StatelessWidget {
+  const _WordPill({
+    required this.word,
+    required this.color,
+    required this.border,
+    required this.fill,
+  });
+
+  final String word;
+  final Color color;
+  final Color border;
+  final Color fill;
+
+  @override
+  Widget build(final BuildContext context) => Flexible(
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border),
+      ),
+      child: Text(
+        // The FULL phrase — never truncated to a single word.
+        word,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: SyType.sans,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    ),
+  );
+}
+
 class _CautionNote extends StatelessWidget {
-  const _CautionNote({required this.by});
+  const _CautionNote({required this.by, required this.word});
 
   final Speaker? by;
+  final String word;
 
   @override
   Widget build(final BuildContext context) {
@@ -337,7 +410,7 @@ class _CautionNote extends StatelessWidget {
         border: Border.all(color: const Color(0x55D9A648)),
       ),
       child: Text(
-        '$who called a yellow — slowing down. Only $who can lift it.',
+        '$who said “$word” — slowing down. Only $who can lift it.',
         style: const TextStyle(
           fontFamily: SyType.sans,
           fontSize: 12.5,
@@ -350,9 +423,10 @@ class _CautionNote extends StatelessWidget {
 }
 
 class _DemoControls extends StatelessWidget {
-  const _DemoControls({required this.cubit});
+  const _DemoControls({required this.cubit, required this.state});
 
   final SessionCubit cubit;
+  final SessionState state;
 
   @override
   Widget build(final BuildContext context) => Column(
@@ -390,7 +464,7 @@ class _DemoControls extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: _EventButton(
-                  label: 'Yellow',
+                  label: state.yellowWord,
                   color: const Color(0xFFC1902F),
                   onTap: () => cubit.speakYellow(speaker),
                 ),
@@ -398,7 +472,7 @@ class _DemoControls extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: _EventButton(
-                  label: 'Red',
+                  label: state.redWord,
                   color: SyColors.red,
                   onTap: () => cubit.speakRed(speaker),
                 ),
@@ -448,10 +522,15 @@ class _EventButton extends StatelessWidget {
 // ── Red stop screen (spec 02 §2) ───────────────────────────────────────────
 
 class _RedStop extends StatelessWidget {
-  const _RedStop({required this.onEnd, required this.onSos});
+  const _RedStop({
+    required this.onEnd,
+    required this.onSos,
+    required this.redWord,
+  });
 
   final VoidCallback onEnd;
   final VoidCallback onSos;
+  final String redWord;
 
   @override
   Widget build(final BuildContext context) => Padding(
@@ -484,11 +563,11 @@ class _RedStop extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        const Text(
-          'Both phones heard the red. Listening has ended. Take the time you '
-          "need — you can get help or close this when you're ready.",
+        Text(
+          'Both phones heard “$redWord”. Listening has ended. Take the time '
+          "you need — you can get help or close this when you're ready.",
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontFamily: SyType.sans,
             fontSize: 13.5,
             color: Color(0xFFC99B93),

@@ -222,10 +222,27 @@ class SessionCubit extends Cubit<SessionState> {
 
   void _start(final String kind) {
     emit(_armSafetyTimer(state.copyWith(active: true, sessionKind: kind)));
+    // Load the couple's CONFIRMED safewords into state so the listening
+    // screen can remind the user of them IN FULL (e.g. "Red light"), even
+    // on the demo path with no listening service.
+    unawaited(_loadWords());
     // Bring up the foreground service / audio session BEFORE the mic so
     // background capture is authorised from the first frame.
     _foreground?.start();
     _startListening();
+  }
+
+  /// Reads the confirmed safewords (or the prototype defaults) and folds them
+  /// into state. Re-read at every start so a change-words flow completed
+  /// mid-app is reflected on the very next session.
+  Future<void> _loadWords() async {
+    final SettingsStore? store = _store;
+    final ({String yellow, String red}) words = store == null
+        ? (yellow: kDefaultYellowSafeword, red: kDefaultRedSafeword)
+        : await SafewordWordsStore(store).load();
+    if (!isClosed) {
+      emit(state.copyWith(yellowWord: words.yellow, redWord: words.red));
+    }
   }
 
   /// `_armAt` (spec 07 §2.3) — arm the safety timer when starting a session

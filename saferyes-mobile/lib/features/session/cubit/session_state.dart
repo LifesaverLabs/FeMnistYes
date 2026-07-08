@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:equatable/equatable.dart';
+import 'package:saferyes/data/repositories/safeword_words.dart';
 import 'package:saferyes/domain/common.dart';
 
 /// Full-screen flash overlay color (spec 07 §4.9).
@@ -55,6 +56,8 @@ class SessionState extends Equatable {
   const SessionState({
     required this.active,
     required this.sessionKind,
+    required this.yellowWord,
+    required this.redWord,
     required this.practice,
     required this.gradeIndex,
     required this.cautionActive,
@@ -83,6 +86,8 @@ class SessionState extends Equatable {
   factory SessionState.initial(final DateTime now) => SessionState(
     active: false,
     sessionKind: '',
+    yellowWord: kDefaultYellowSafeword,
+    redWord: kDefaultRedSafeword,
     practice: false,
     gradeIndex: 2,
     cautionActive: false,
@@ -115,6 +120,13 @@ class SessionState extends Equatable {
 
   /// How the session started — one of the `SessionCopy.kind*` strings.
   final String sessionKind;
+
+  /// The couple's CONFIRMED safeword phrases, loaded at session start so
+  /// the listening screen can remind the user of them IN FULL (e.g.
+  /// 'Red light', not 'Red'). Default to the prototype words until the
+  /// speak-check confirms custom ones.
+  final String yellowWord;
+  final String redWord;
 
   /// Practice mode toggle.
   final bool practice;
@@ -195,6 +207,8 @@ class SessionState extends Equatable {
   Speaker get stopByDisplay => stopBy ?? Speaker.partner;
 
   SessionState copyWith({
+    final String? yellowWord,
+    final String? redWord,
     final bool? pauseHonored,
     final bool? active,
     final String? sessionKind,
@@ -222,6 +236,8 @@ class SessionState extends Equatable {
   }) => SessionState(
     active: active ?? this.active,
     sessionKind: sessionKind ?? this.sessionKind,
+    yellowWord: yellowWord ?? this.yellowWord,
+    redWord: redWord ?? this.redWord,
     practice: practice ?? this.practice,
     gradeIndex: gradeIndex ?? this.gradeIndex,
     cautionActive: cautionActive ?? this.cautionActive,
@@ -261,6 +277,8 @@ class SessionState extends Equatable {
   List<Object?> get props => <Object?>[
     active,
     sessionKind,
+    yellowWord,
+    redWord,
     practice,
     gradeIndex,
     cautionActive,
