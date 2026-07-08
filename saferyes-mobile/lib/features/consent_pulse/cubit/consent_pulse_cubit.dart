@@ -25,8 +25,14 @@ class ConsentPulseCubit extends Cubit<ConsentPulseState> {
 
   final SettingsStore? _store;
 
-  static const String _keyOn = 'consentPulse.on';
-  static const String _keyInterval = 'consentPulse.intervalMin';
+  /// Persisted settings keys — public so the live SessionCubit reads the
+  /// same on/off + interval the user configured here to drive the in-session
+  /// nudge schedule.
+  static const String keyOn = 'consentPulse.on';
+  static const String keyInterval = 'consentPulse.intervalMin';
+
+  static const String _keyOn = keyOn;
+  static const String _keyInterval = keyInterval;
 
   Future<void> _hydrate(final SettingsStore store) async {
     final bool on = await store.getBool(_keyOn, fallback: state.on);

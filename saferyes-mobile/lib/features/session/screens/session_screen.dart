@@ -1,6 +1,7 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:saferyes/core/theme/sy_colors.dart';
@@ -8,6 +9,7 @@ import 'package:saferyes/core/theme/sy_typography.dart';
 import 'package:saferyes/domain/common.dart';
 import 'package:saferyes/domain/logic/grades.dart';
 import 'package:saferyes/features/bond/cubit/bond_cubit.dart';
+import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_copy.dart';
 import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
@@ -131,6 +133,10 @@ class _Live extends StatelessWidget {
           ),
           const SizedBox(height: 13),
           _ScoreCard(state: state),
+          if (state.consentPulseStage == 1) ...[
+            const SizedBox(height: 13),
+            const _ConsentPulseNudge(),
+          ],
           if (state.cautionActive) ...[
             const SizedBox(height: 13),
             _CautionNote(by: state.cautionBy, word: state.yellowWord),
@@ -386,6 +392,74 @@ class _WordPill extends StatelessWidget {
           color: color,
         ),
       ),
+    ),
+  );
+}
+
+/// The in-session consent-pulse nudge (spec 07 §4.9): a gentle reminder that
+/// fires once the configured interval passes with no "Yes, yes". Buzzes once
+/// on appearance — "one soft buzz on your phone" — and clears when a green is
+/// heard.
+class _ConsentPulseNudge extends StatefulWidget {
+  const _ConsentPulseNudge();
+
+  @override
+  State<_ConsentPulseNudge> createState() => _ConsentPulseNudgeState();
+}
+
+class _ConsentPulseNudgeState extends State<_ConsentPulseNudge> {
+  @override
+  void initState() {
+    super.initState();
+    // The single soft buzz the copy promises. Fire-and-forget; harmless where
+    // the platform has no haptics.
+    HapticFeedback.mediumImpact();
+  }
+
+  @override
+  Widget build(final BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: const Color(0x1FFFFFFF),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0x33FFFFFF)),
+    ),
+    child: const Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: 1),
+          child: Icon(Symbols.favorite, size: 18, color: Color(0xFFCBD4C9)),
+        ),
+        SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                ConsentPulseCopy.nudgedTitle,
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              SizedBox(height: 3),
+              Text(
+                ConsentPulseCopy.nudgedSub,
+                style: TextStyle(
+                  fontFamily: SyType.sans,
+                  fontSize: 12,
+                  color: Color(0xFFB6C0B4),
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     ),
   );
 }

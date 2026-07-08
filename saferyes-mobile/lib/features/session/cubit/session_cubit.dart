@@ -10,6 +10,7 @@ import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/data/services/listening_service.dart';
 import 'package:saferyes/data/services/session/session_foreground_service.dart';
 import 'package:saferyes/domain/common.dart';
+import 'package:saferyes/features/consent_pulse/cubit/consent_pulse_cubit.dart';
 import 'package:saferyes/features/session/cubit/session_copy.dart';
 import 'package:saferyes/features/session/cubit/session_state.dart';
 
@@ -60,6 +61,14 @@ class SessionCubit extends Cubit<SessionState> {
   final SessionForegroundService? _foreground;
   final SettingsStore? _store;
   Timer? _ticker;
+
+  // Consent-pulse (spec 07 §4.9) schedule, loaded from the user's settings at
+  // session start and driven off the same 1 s [tick]. `_pulseAnchor` is the
+  // last moment a green ("Yes, yes") was heard (session start until then); a
+  // nudge fires once `_pulseIntervalMin` elapses with no green.
+  bool _pulseOn = true;
+  int _pulseIntervalMin = 5;
+  DateTime? _pulseAnchor;
 
   static const String _keyPractice = 'session.practice';
   static const String _keySafetyTimerEnabled = 'session.safetyTimerEnabled';
@@ -226,6 +235,9 @@ class SessionCubit extends Cubit<SessionState> {
     // screen can remind the user of them IN FULL (e.g. "Red light"), even
     // on the demo path with no listening service.
     unawaited(_loadWords());
+    // Start the consent-pulse clock from the session's start (spec 07 §4.9).
+    _pulseAnchor = _clock.now();
+    unawaited(_loadPulseSettings());
     // Bring up the foreground service / audio session BEFORE the mic so
     // background capture is authorised from the first frame.
     _foreground?.start();
@@ -243,6 +255,21 @@ class SessionCubit extends Cubit<SessionState> {
     if (!isClosed) {
       emit(state.copyWith(yellowWord: words.yellow, redWord: words.red));
     }
+  }
+
+  /// Loads the user's consent-pulse settings (on/off + interval) so the
+  /// in-session nudge schedule matches what they configured. Defaults to the
+  /// prototype's on / 5 min with no store (demo / tests).
+  Future<void> _loadPulseSettings() async {
+    final SettingsStore? store = _store;
+    if (store == null) {
+      return;
+    }
+    _pulseOn = await store.getBool(ConsentPulseCubit.keyOn, fallback: true);
+    _pulseIntervalMin = await store.getInt(
+      ConsentPulseCubit.keyInterval,
+      fallback: _pulseIntervalMin,
+    );
   }
 
   /// `_armAt` (spec 07 §2.3) — arm the safety timer when starting a session
@@ -305,6 +332,9 @@ class SessionCubit extends Cubit<SessionState> {
       );
       return;
     }
+    // A real (non-blocked) green restarts the consent-pulse clock and clears
+    // any pending nudge (spec 07 §4.9).
+    _pulseAnchor = _clock.now();
     emit(
       state.copyWith(
         gradeIndex: math.min(4, state.gradeIndex + 1),
@@ -410,14 +440,18 @@ class SessionCubit extends Cubit<SessionState> {
   /// The 1 s safety-timer tick (spec 07 §2.1). Public so tests can drive it
   /// directly; the periodic [Timer] calls it in production.
   void tick() {
+    if (!state.active) {
+      return;
+    }
+    final DateTime now = _clock.now();
+    // Consent pulse runs whether or not the safety timer is armed.
+    _maybePulse(now);
     final SafetyTimerPhase? phase = state.safetyTimerPhase;
-    if (!state.active ||
-        phase == null ||
+    if (phase == null ||
         phase == SafetyTimerPhase.safe ||
         phase == SafetyTimerPhase.alerted) {
       return;
     }
-    final DateTime now = _clock.now();
     final DateTime? endAt = state.safetyTimerEndAt;
     final DateTime? graceAt = state.safetyTimerGraceAt;
     if (phase == SafetyTimerPhase.run &&
@@ -438,6 +472,20 @@ class SessionCubit extends Cubit<SessionState> {
       );
     } else {
       emit(state.copyWith(now: now));
+    }
+  }
+
+  /// Fires the consent-pulse nudge once the configured interval has elapsed
+  /// since the last green with none heard since (spec 07 §4.9). A no-op when
+  /// the pulse is off, already nudging, or the interval hasn't passed. The
+  /// nudge persists (stage 1) until a green resets it — see [speakGo].
+  void _maybePulse(final DateTime now) {
+    final DateTime? anchor = _pulseAnchor;
+    if (!_pulseOn || anchor == null || state.consentPulseStage != 0) {
+      return;
+    }
+    if (!now.isBefore(anchor.add(Duration(minutes: _pulseIntervalMin)))) {
+      emit(state.copyWith(consentPulseStage: 1));
     }
   }
 
