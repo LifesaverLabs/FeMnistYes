@@ -57,10 +57,19 @@ enrolled device, acting in bad faith. We assume they:
 - can lie in the UI (tap any button, at any time);
 - may be technically capable (rooted/jailbroken device, can read app files).
 
-We do **not** primarily defend against a remote network attacker (recordings
-never touch a network — sync is phone-to-phone BLE), nor against both partners
-colluding (if both agree to destroy a recording, that is the two-party delete
-working as designed).
+We do **not** primarily defend against a remote network attacker. NOTE
+(2026-07-08, supersedes this section's original "recordings never touch a
+network — sync is phone-to-phone BLE" claim): as shipped, clip replication
+rides the composite transport — BLE when the partners are near, the Firestore
+cloud relay when apart. Every frame is AES-256-GCM ciphertext sealed with the
+pairing key *before* it reaches any transport, so a network/server attacker
+sees only ciphertext plus pairing metadata (linkId, author device id,
+timestamp), never audio. Whether clips should instead be pinned BLE-only
+(`directOnlyTypes`) is an OPEN product decision — tracked in
+COMPLETION_BACKLOG §8; until it is made, this document describes the
+relay-permitted behavior the code actually has. We also do not defend against
+both partners colluding (if both agree to destroy a recording, that is the
+two-party delete working as designed).
 
 ### Threats and required mitigations
 
@@ -116,8 +125,12 @@ for capture:
   (§5), reaching `mirrored` then.
 - **BLE for replication** is still two-app, live-connection work: a fully-closed
   partner app advertises nothing, and iOS background BLE is too degraded for
-  large-clip transfer — so the mirrored copy may lag until both apps are next
-  connected. That lag is acceptable; blocking capture on it is not.
+  large-clip transfer — so over BLE alone the mirrored copy may lag until both
+  apps are next connected. As shipped, the sealed cloud relay (see the §2 NOTE)
+  narrows that lag when the partners are apart — the content-free FCM wake
+  prompts the partner's app to drain pending frames — but delivery still
+  requires the partner's app to run, so the lag is reduced, not eliminated.
+  That lag is acceptable; blocking capture on it is not.
 
 Residual asymmetry (accepted trade-off): a clip captured while offline lives on
 one phone until it syncs, so "equal ownership" is *eventually* consistent, not

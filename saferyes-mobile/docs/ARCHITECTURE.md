@@ -48,7 +48,12 @@ lib/
    (spec 07 §4.24). The gate takes a callback and arms it after local_auth success
    (PIN fallback).
 5. **Privacy**: no data leaves the device except Firebase auth (identity only) and
-   couple sync over BLE (E2E encrypted with the pairing ECDH keys). No analytics.
+   couple sync — over BLE when the partners are near, falling back when apart to
+   the Firestore cloud relay, which carries ONLY AES-256-GCM ciphertext sealed
+   with the pairing ECDH key (the same seal as BLE; frames are deleted on read
+   and the FCM wake is content-free, so the server sees pairing metadata —
+   linkId, author device id, timestamp — never payload content). Safewords and
+   voiceprints are `directOnlyTypes`: BLE only, NEVER the relay. No analytics.
    Fonts/models bundled. Anything cloud-shaped must be listed in
    MANDATORY_INTEGRATION_SETUP.md.
 6. **Verifiable records**: every important step (consent signatures, session start/end,

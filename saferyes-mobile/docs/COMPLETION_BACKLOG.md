@@ -106,6 +106,31 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
 - [x] Check-in sobriety/feeling attestations are never recorded
       (`check_in_cubit.dart`) — a consent-relevant record that should land
       in the drift store (and arguably the ledger).
+- [ ] **Durable sync outbox** (2026-07-08 transport review): undelivered
+      couple-sync frames live in an in-memory `Queue<SyncEnvelope>`
+      (`couple_sync_service.dart:190`) — an app kill silently drops them,
+      so "sent" can still mean "lost". Persist the outbox in the SQLCipher
+      drift DB (same pattern as `journal_entry_rows`), drain on
+      connect/FCM-wake/launch, delete on ack. The recording replicator's
+      in-flight `_outbound` map has the same gap (chunk resume survives a
+      dropped link, not an app kill; the persisted
+      `SealedRecording.replication` state is the recovery seed).
+- [ ] **State handlers never replay after restart**: every
+      `StateSyncHandler` seeds its echo-guard with CURRENT state on bind
+      (`state_sync_handler.dart:43`), so a change made while the link was
+      down is never re-broadcast after an app restart. Fix alongside the
+      outbox with a link-up reconciliation pass: exchange compact per-type
+      state digests (+ ledger heads for clips) and re-send on mismatch.
+- [ ] **Delivery acks + honest sync recency**: add a `sync_ack` envelope
+      so each side tracks real per-type `lastDeliveredAt`; surface it in
+      the journal's sync chip — the current 'Last reconciled just now'
+      (`journal_copy.dart:146`) is a hardcoded string (also listed in §3
+      hardcoded items) and must become this real timestamp.
+- [ ] **Relay frame TTL**: Firestore relay frames are deleted on read, but
+      a partner who never opens the app leaves ciphertext parked
+      server-side indefinitely. Enforce the "transient" claim: TTL/scheduled
+      cleanup on `pairings/<linkId>/relay` (functions/), window aligned
+      with the legal retention decision (§5/§8).
 - [x] Consent pulse — done: real in-session scheduler. `SessionCubit` loads
       the user's on/off + interval at session start
       (`_loadPulseSettings`, `session_cubit.dart:263`), anchors `_pulseAnchor`
@@ -267,6 +292,18 @@ dropped the `sign_in_with_apple` pod while it's still in pubspec — next
       user's configured interval (no background local notification). See the
       ticked consent-pulse item in §2.
 - [ ] Retention: clip auto-delete window (ties to legal §9.5).
+- [ ] **Sealed clips over the cloud relay — decide and pin** (2026-07-08):
+      `sealed_recording_sync.md` originally claimed "recordings never touch
+      a network" but the replicator's types are NOT in `directOnlyTypes`
+      (`live_couple_sync.dart:58-61`), so clip chunks ride the E2E-sealed
+      Firestore relay when BLE is down. The doc now describes the shipped
+      relay-permitted behavior. Decide: keep relay-permitted (server sees
+      only AES-256-GCM ciphertext + pairing metadata; consistent with the
+      threat model's "abuser leaves to suppress sync" reasoning — the
+      recommendation) or pin BLE-only by adding the recording types to
+      `directOnlyTypes` (clips then mirror only in proximity). Whichever
+      way: enforce in code, assert in a test, and finalize the threat-model
+      §2 NOTE.
 
 ## 9. i18n sweep
 
