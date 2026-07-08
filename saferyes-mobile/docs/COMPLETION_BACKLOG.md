@@ -133,11 +133,15 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       (`bond_screen.dart:299`, `partner_screen.dart:43/152/158/829`,
       `session_screen.dart:328/371`, …). Each should render the REAL
       paired partner (from `PairedPartnerRepository`) or a generic label.
-- [ ] **Seed data ships as user data**: journal `defaultJournalEntries` +
-      note seed + `demoScoreTrend` (`journal_entry.dart:86-143`,
-      `score_trend.dart:31-38`); places `defaultPlaces` with fabricated
-      addresses/door codes (`place.dart:107-159`, marked "delete for
-      pairing-only"); bond `initialGreens = 4`.
+- [x] **Seed data ships as user data** — done. Places and bond were already
+      fixed in the second pass (device boots empty places; bond hydrates
+      greens from the store, zero on fresh install). Now the journal too:
+      devices boot with EMPTY entries + notes (`app.dart` JournalCubit
+      wiring keys off the settings store) and an empty journal never charts
+      `demoScoreTrend` (`journal_state.dart` trendSeries). The seeds remain
+      demo/widget-test affordances. NOTE: real entries can't be created yet
+      (no addEntry path) — durable journal persistence + real trend
+      derivation stay open under the partner-scoped-delete item below.
 - [ ] **Hardcoded identities/dates/numbers**: 'Jess Chen' account default +
       'jess@example.com' (`profile_copy.dart:49`, `profile_screen.dart:41`);
       'Verified 3 days ago' voice-check staleness (should be a real

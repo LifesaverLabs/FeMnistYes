@@ -70,6 +70,8 @@ import 'package:saferyes/features/home/screens/home_screen.dart';
 import 'package:saferyes/features/identity/cubit/identity_cubit.dart';
 import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/journal/cubit/journal_cubit.dart';
+import 'package:saferyes/features/journal/models/journal_entry.dart';
+import 'package:saferyes/features/journal/models/journal_note.dart';
 import 'package:saferyes/features/journal/screens/journal_screen.dart';
 import 'package:saferyes/features/morning_after/cubit/morning_after_cubit.dart';
 import 'package:saferyes/features/morning_after/screens/morning_after_screen.dart';
@@ -388,7 +390,17 @@ class SaferYesApp extends StatelessWidget {
                 ),
               ),
               BlocProvider(
-                create: (_) => JournalCubit(clock: clock, store: settingsStore),
+                // A real phone must never boot with the fabricated demo
+                // journal (fake sessions, notes, score trend) — devices start
+                // empty; the seeds are preview/widget-test affordances.
+                create: (_) => store == null
+                    ? JournalCubit(clock: clock)
+                    : JournalCubit(
+                        clock: clock,
+                        store: settingsStore,
+                        entries: const <JournalEntry>[],
+                        notes: const <String, JournalNote>{},
+                      ),
               ),
               BlocProvider(
                 // Real sealed-clip playback + own-copy delete on device:

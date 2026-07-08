@@ -276,6 +276,12 @@ void main() {
       expect(pts.last.y, 17.7); // 74 − 64·(22/25) = 17.68 → 17.7
     });
 
+    test('an EMPTY journal (device boot) never charts the demo trend', () {
+      final s = JournalCubit(clock: clock, entries: const []).state;
+      expect(s.trendSeries, isEmpty);
+      expect(s.hasTrend, isFalse);
+    });
+
     blocTest<JournalCubit, JournalState>(
       'trend goes empty when the current partner is deleted',
       build: build,

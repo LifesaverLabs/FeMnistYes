@@ -227,9 +227,14 @@ class JournalState extends Equatable {
 
   // ── Score trend (spec 07 §4.13) ────────────────────────────────────────
 
-  /// Empty if the current partner was bulk-deleted; else the fixed series.
+  /// Empty when the journal is empty (a device with no real history yet must
+  /// not chart the fabricated demo trend) or when the current partner was
+  /// bulk-deleted; else the demo's fixed series. Real trend derivation from
+  /// real entries lands with journal persistence.
   List<TrendSample> get trendSeries =>
-      deletedPartners.contains(currentPartnerName) ? const [] : demoScoreTrend;
+      entries.isEmpty || deletedPartners.contains(currentPartnerName)
+      ? const []
+      : demoScoreTrend;
 
   bool get hasTrend => trendSeries.length >= 2;
   String get trendLast => trendSeries.isEmpty ? '' : trendSeries.last.grade;
