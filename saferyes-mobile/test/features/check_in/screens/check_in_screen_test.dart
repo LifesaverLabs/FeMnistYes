@@ -70,7 +70,11 @@ void main() {
     expect(find.text("You're both green"), findsOneWidget);
 
     await tester.tap(find.text('Begin listening now'));
-    await tester.pumpAndSettle();
+    // Pump discrete frames (not pumpAndSettle): the live screen's ambient
+    // consent-glow breathes forever, so it never "settles".
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.text('Listening for your safewords'), findsOneWidget);
     expect(find.text('Standard · check-in done in 1m 40s'), findsOneWidget);
   });

@@ -63,7 +63,11 @@ void main() {
     await tester.tap(find.text('Start Safer Yes'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quick start'));
-    await tester.pumpAndSettle();
+    // Pump discrete frames (not pumpAndSettle): the live screen's ambient
+    // consent-glow breathes forever, so it never "settles".
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
     await tester.ensureVisible(find.text('End session'));
     await tester.tap(find.text('End session'));

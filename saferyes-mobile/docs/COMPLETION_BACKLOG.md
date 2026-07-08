@@ -45,6 +45,15 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
       fakes an accuracy schedule (11→7→5→…); no `LocationProvider` wired.
       Also: "Floor confirmed from nearby Wi-Fi" is copy over a non-empty
       text field — no Wi-Fi fingerprinting (`place.dart:52-53`).
+- [x] **Safe-place fix stuck at ~2km** — done: the coarse fix was Android's
+      Approximate-location permission cap, not a stub. `GeolocatorLocationProvider`
+      now detects reduced accuracy (`getLocationAccuracy`), asks for a one-time
+      `requestTemporaryFullAccuracy`, and flags the fix `GpsFix.reduced` when
+      still coarse (`geolocator_location_provider.dart:58-84`); `PlacesCubit`
+      surfaces a "turn on Precise location" hint rather than silently pinning a
+      falsely-sharpened point (`places_cubit.dart:103`,
+      `places_state.dart:27`). NOTE: Places still seeds demo `defaultPlaces` on
+      the non-device path (unchanged; tracked in §3 seed-data).
 - [x] **Sealed-clip playback/delete are simulated** — done: covenant-gated
       decrypt + real playback (transient WAV, plays ledgered + delivered to
       the partner), own-copy durable delete with a partner request/agree
@@ -59,13 +68,24 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
 
 ## 2. P1 — Says "sent," sends nothing (cross-partner deliveries)
 
-- [ ] Ground rules — CORRECTION: the outbound IS real (the state-watching
-      `GroundRulesSyncHandler` broadcasts on every rules/stamp change).
-      What remains fake: `partnerConfirm()` plays the counterparty locally
-      and stamps the literal `'today'` — needs a real partner-side confirm
-      ceremony over the link (`ground_rules_cubit.dart:136-148`).
-- [ ] Closeness `send()` persists locally, never reaches the partner
-      (`closeness_cubit.dart:113-119`).
+- [x] Ground rules — CORRECTION (superseded): the outbound was already real
+      (state-watching `GroundRulesSyncHandler`); now the inbound confirm
+      CEREMONY is real too. A partner's sent rules arrive as a surfaced
+      `incomingProposal` (`applyRemoteProposal`, `ground_rules_cubit.dart:209`)
+      that the user adopts via `confirmIncomingProposal` (`:221`, stamps the
+      real `_stampNow` date) or dismisses via `declineIncomingProposal`
+      (`:242`); the screen renders a `_ProposalCard`
+      (`ground_rules_screen.dart:163`). `partnerConfirm()` (`:166`) is now
+      an explicit demo-only affordance kept for existing widget tests.
+- [x] Closeness `send()` — done: `ClosenessSyncHandler`
+      (`lib/features/closeness/sync/closeness_sync_handler.dart`, wired at
+      `live_couple_sync.dart:81`, cubit passed from `app.dart:703`) shares
+      the phone's OWN sent signal (want/cues/green-days/sentAt) and records
+      the inbound one as `partner*` fields via `applyRemoteSignal`
+      (`closeness_cubit.dart:145`); the snapshot is echo-safe (own fields
+      out, partner fields in) and stays null until actually sent. The sheet
+      shows the partner's signal (`_PartnerSignalCard`,
+      `closeness_sheet.dart:82`).
 - [x] STI `appointmentTellPartner()` — CORRECTION: already real. The
       state-watching `StiAppointmentSyncHandler` broadcasts once `told`
       flips (booked + told gates the snapshot); nothing to wire.
@@ -80,9 +100,16 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
 - [x] Check-in sobriety/feeling attestations are never recorded
       (`check_in_cubit.dart`) — a consent-relevant record that should land
       in the drift store (and arguably the ledger).
-- [ ] Consent pulse is a simulated nudge — no scheduler/haptics ever fires
-      at `intervalMin` (`consent_pulse_cubit.dart:9,62`;
-      duplicate in `session_cubit.dart:369`).
+- [x] Consent pulse — done: real in-session scheduler. `SessionCubit` loads
+      the user's on/off + interval at session start
+      (`_loadPulseSettings`, `session_cubit.dart:263`), anchors `_pulseAnchor`
+      at start and at every real green (`:239`, `:337`), and `_maybePulse`
+      fires `consentPulseStage:1` from `tick()` once the interval elapses with
+      no green (`:482`, called at `:448`); a non-blocked green resets both the
+      anchor and the stage (`speakGo`, `:337`/`:347`). The session screen shows
+      the `_ConsentPulseNudge` card with a single `HapticFeedback.mediumImpact`
+      buzz (`session_screen.dart:136`,`:416`). Tests:
+      `test/features/session/cubit/consent_pulse_schedule_test.dart`.
 
 ## 3. P1 — Demo residue leaking into the DEVICE build
 
@@ -210,8 +237,10 @@ dropped the `sign_in_with_apple` pod while it's still in pubspec — next
 
 - [ ] Journal auto-relock: MANUAL §2 asserts a 2-minute relock; spec 07
       §1.1 says the prototype has none. Decide the contract.
-- [ ] Consent-pulse nudge: define the real mechanism (local notification?
-      haptic? only in-session?).
+- [x] Consent-pulse nudge: mechanism decided and shipped — in-session only,
+      one soft haptic buzz + a nudge card, driven off the session tick at the
+      user's configured interval (no background local notification). See the
+      ticked consent-pulse item in §2.
 - [ ] Retention: clip auto-delete window (ties to legal §9.5).
 
 ## 9. i18n sweep
@@ -231,6 +260,33 @@ dropped the `sign_in_with_apple` pod while it's still in pubspec — next
 - [ ] Five stale "Not yet wired" docstrings on recording files that ARE
       wired (`rolling_audio_buffer.dart:14`, `recording_store.dart:11`,
       `recording_replicator.dart:14`, `sealed_recording.dart:6`).
+
+## Closed in the third pass (2026-07-08)
+
+Five cross-partner / scheduler gaps closed, plus one spec-fidelity build
+(tree green, 1201 tests):
+consent-pulse is a REAL in-session scheduler (loads on/interval at start,
+tracks `_pulseAnchor`, fires `consentPulseStage:1` from `tick()` when the
+interval elapses with no green, resets on a real green; nudge card + one
+haptic buzz — `consent_pulse_schedule_test.dart`); closeness `send()` now
+DELIVERS via `ClosenessSyncHandler` (own signal out, partner fields in,
+echo-safe; sheet renders the partner's signal); ground-rules partner-confirm
+CEREMONY is real (`applyRemoteProposal`/`confirmIncomingProposal`/
+`declineIncomingProposal` + a proposal card — the outbound was already real,
+the CORRECTION now supersedes to fully-done); safe-place location precision
+detects Android's Approximate-permission cap and requests temporary full
+accuracy, surfacing a precise-location hint instead of a false pin (Places
+still seeds demo places off-device, unchanged); the listening screen now
+shows the couple's real `yellowWord`/`redWord` IN FULL (loaded at session
+start into `SessionState`). Also built: the live screen's ambient breathing
+consent glow (spec 02 §1.14) — `AmbientGlow`
+(`lib/features/shell/widgets/ambient_glow.dart`), full-bleed custom-painted
+edge ring keyed stopped→none / caution→yellow / else→green at the spec's
+colors and periods, layered under the safeword flash
+(`session_screen.dart:66`). Product decision resolved: the consent-pulse
+mechanism is in-session haptic + card, not a background notification.
+Session screen's battery ('82%/14%/6%') and connectivity cyclers remain
+demo affordances — already tracked in §4, not re-opened.
 
 ## Closed in the second pass (2026-07-07 PM)
 

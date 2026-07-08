@@ -64,7 +64,11 @@ void main() {
     expect(find.text('How much check-in tonight?'), findsOneWidget);
 
     await tester.tap(find.text('Quick start'));
-    await tester.pumpAndSettle();
+    // Pump discrete frames (not pumpAndSettle): the live screen's ambient
+    // consent-glow breathes forever, so it never "settles".
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.text('Listening for your safewords'), findsOneWidget);
     expect(find.text('Quick start'), findsOneWidget); // session kind subtitle
   });

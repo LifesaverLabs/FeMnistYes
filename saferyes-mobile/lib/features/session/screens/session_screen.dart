@@ -14,6 +14,7 @@ import 'package:saferyes/features/partnership/cubit/partnership_cubit.dart';
 import 'package:saferyes/features/security/cubit/biometric_gate_state.dart';
 import 'package:saferyes/features/security/screens/biometric_gate_overlay.dart';
 import 'package:saferyes/features/session/cubit/session_cubit.dart';
+import 'package:saferyes/features/shell/widgets/ambient_glow.dart';
 import 'package:saferyes/features/shell/widgets/flash_overlay.dart';
 
 /// Live-session listening screen (spec 02 §1) and the red-stop screen (§2).
@@ -60,6 +61,9 @@ class SessionScreen extends StatelessWidget {
                     )
                   : _Live(state: state, onEnd: () => _end(context)),
             ),
+            // The persistent consent-color ring (spec 02 §1.14) — sits above
+            // the content edges, below the safeword flash.
+            Positioned.fill(child: AmbientGlow(color: _ambientColor(state))),
             Positioned.fill(
               child: FlashOverlay(
                 color: _flashColor(state.flash),
@@ -79,6 +83,16 @@ FlashColor? _flashColor(final SyFlash? flash) => switch (flash) {
   SyFlash.red => FlashColor.red,
   null => null,
 };
+
+/// The persistent ambient-ring color (spec 02 §1.14): the red-stop screen has
+/// no ring, an active caution breathes yellow, and calm/recovering listening
+/// breathes green.
+AmbientColor? _ambientColor(final SessionState state) {
+  if (state.stopped) {
+    return null;
+  }
+  return state.cautionActive ? AmbientColor.yellow : AmbientColor.green;
+}
 
 class _Live extends StatelessWidget {
   const _Live({required this.state, required this.onEnd});
