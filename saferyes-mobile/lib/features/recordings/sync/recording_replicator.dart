@@ -4,14 +4,14 @@ import 'dart:typed_data';
 
 import 'package:saferyes/features/recordings/models/sealed_recording.dart';
 
-/// Design stub — see `docs/sealed_recording_sync.md`. The chunked, resumable
-/// transfer seam that carries a sealed recording to the partner phone so both
-/// hold an equal copy.
+/// See `docs/sealed_recording_sync.md`. The chunked, resumable transfer seam
+/// that carries a sealed recording to the partner phone so both hold an equal
+/// copy.
 ///
-/// A real implementation frames the recording as a signed `recording_manifest`
-/// plus ordered, individually AES-256-GCM-sealed `recording_chunk`s over the
-/// pairing channel, with `recording_ack` / `recording_resume` for backpressure
-/// and reconnect. Not yet wired.
+/// The real implementation (`CoupleSyncRecordingReplicator`) frames the
+/// recording as a signed `recording_manifest` plus ordered, individually
+/// AES-256-GCM-sealed `recording_chunk`s over the pairing channel, with
+/// `recording_ack` / `recording_resume` for backpressure and reconnect.
 abstract interface class RecordingReplicator {
   /// Sends [recording] and its already-encrypted [encryptedBytes] to the
   /// partner. Completes when the partner has acknowledged a verified copy

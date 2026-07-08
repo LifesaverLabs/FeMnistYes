@@ -2,8 +2,8 @@
 
 import 'dart:typed_data';
 
-/// Design stub — see `docs/sealed_recording_sync.md`. The ephemeral pre-roll
-/// buffer that lets a sealed clip include the safeword utterance itself.
+/// See `docs/sealed_recording_sync.md`. The ephemeral pre-roll buffer that
+/// lets a sealed clip include the safeword utterance itself.
 ///
 /// A session runs ONE continuous PCM capture. This buffer keeps only the most
 /// recent [window] (~10s) of it; everything older is dropped and nothing is
@@ -11,7 +11,7 @@ import 'dart:typed_data';
 /// detection lands a beat *after* the word is spoken, the word (and its lead-up)
 /// is already in this buffer; a post-trigger-only recording would miss it.
 ///
-/// Not yet wired to real audio hardware.
+/// Real capture: `StreamingRollingAudioBuffer` fed by `MicPcmSource`.
 abstract interface class RollingAudioBuffer {
   /// The pre-roll retained ahead of a trigger (~10s).
   Duration get window;

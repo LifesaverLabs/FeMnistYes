@@ -254,12 +254,15 @@ dropped the `sign_in_with_apple` pod while it's still in pubspec — next
 
 ## 10. Documentation hygiene (quick wins)
 
-- [ ] Strike the stale "Remaining wiring" sentence in
-      `saferyes-mobile/CLAUDE.md` (all three items are done and wired).
-- [ ] Root `CLAUDE.md` still says saferyes-mobile is "(coming soon)".
-- [ ] Five stale "Not yet wired" docstrings on recording files that ARE
-      wired (`rolling_audio_buffer.dart:14`, `recording_store.dart:11`,
-      `recording_replicator.dart:14`, `sealed_recording.dart:6`).
+- [x] Strike the stale "Remaining wiring" sentence in
+      `saferyes-mobile/CLAUDE.md` — done: replaced with the fully-wired
+      pipeline description (binder → drift store → live replicator,
+      assembled in `CoupleLink._attachRecording`; verified in code first).
+- [x] Root `CLAUDE.md` "(coming soon)" — done: saferyes-mobile row now
+      mirrors the safeword-mobile row and points at its CLAUDE.md.
+- [x] Stale "Design stub / Not yet wired" docstrings on recording files
+      that ARE wired — done: all four files now name their real
+      implementations; `grep "Not yet wired\|Design stub" lib` is clean.
 
 ## Closed in the third pass (2026-07-08)
 

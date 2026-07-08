@@ -4,11 +4,11 @@ import 'dart:typed_data';
 
 import 'package:saferyes/features/recordings/models/sealed_recording.dart';
 
-/// Design stub — see `docs/sealed_recording_sync.md`. Persistence seam for
-/// sealed recordings: metadata plus the encrypted audio blob. The real
-/// implementation stores metadata in the SQLCipher database and the blob under
-/// [SealedRecording.cipherRef] (never a loose file), so raw disk access yields
-/// only ciphertext. Not yet wired.
+/// See `docs/sealed_recording_sync.md`. Persistence seam for sealed
+/// recordings: metadata plus the encrypted audio blob. The real
+/// implementation (`DriftRecordingStore`) stores metadata in the SQLCipher
+/// database and the blob under [SealedRecording.cipherRef] (never a loose
+/// file), so raw disk access yields only ciphertext.
 abstract interface class RecordingStore {
   /// Upserts a recording's metadata.
   Future<void> putMetadata(final SealedRecording recording);

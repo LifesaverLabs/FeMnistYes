@@ -8,7 +8,7 @@ Corporation mobile applications.
 | Folder | Contents |
 |--------|----------|
 | `safeword-mobile/` | The Safeword Flutter app (iOS + Android). **All app-specific guidance lives in `safeword-mobile/CLAUDE.md` — read it before working on the app.** |
-| `saferyes-mobile/` | *(coming soon)* A second Flutter app built from a new design |
+| `saferyes-mobile/` | The Safer Yes Flutter app (iOS + Android) — consent management and personal safety for couples. **All app-specific guidance lives in `saferyes-mobile/CLAUDE.md` — read it before working on the app.** |
 | `.github/` | Shared GitHub Actions workflows (they run inside `safeword-mobile/` via `working-directory`) and issue/PR templates |
 
 Root-level documents (`README.md`, `LICENSE.md`, `INTELLECTUAL_PROPERTY.md`,

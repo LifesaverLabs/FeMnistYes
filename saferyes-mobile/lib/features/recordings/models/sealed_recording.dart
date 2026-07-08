@@ -1,9 +1,8 @@
 // Copyright © 2026 Lifesaver Labs Public Benefit Corporation. All rights reserved.
 
-/// Design stub — see `docs/sealed_recording_sync.md`. This models a sealed
-/// conflict recording's METADATA; the audio bytes live encrypted in the blob
-/// store keyed by `cipherRef`, never on this object and never as a loose file.
-/// Not yet wired to real capture or replication.
+/// See `docs/sealed_recording_sync.md`. This models a sealed conflict
+/// recording's METADATA; the audio bytes live encrypted in the blob store
+/// keyed by `cipherRef`, never on this object and never as a loose file.
 library;
 
 import 'package:equatable/equatable.dart';

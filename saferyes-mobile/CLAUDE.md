@@ -74,8 +74,11 @@ mise run android  # run on Android
   built and signed off: `StreamingRollingAudioBuffer` (gapless pre-roll splice),
   `ClipCipher`, `SessionRecordingService` (gate → seal → encrypt → store → ledger
   → replicate), and `MicPcmSource`; consent is captured when the T&C is accepted
-  at onboarding. Remaining wiring: hook `SessionCubit` start/end/safeword to the
-  service, a persistent (drift) `RecordingStore`, and the live-BLE replicator.
+  at onboarding. The pipeline is fully wired: `SessionRecordingBinder` drives
+  the service from `SessionCubit` state, `DriftRecordingStore` persists
+  metadata + ciphertext in the SQLCipher DB, and
+  `CoupleSyncRecordingReplicator` mirrors clips over the live couple link
+  (all assembled in `CoupleLink._attachRecording`).
 
 ## Layout
 
