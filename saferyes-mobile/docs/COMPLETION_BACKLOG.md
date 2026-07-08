@@ -89,8 +89,14 @@ edges, deliveries, and demo residue — but some of the edges are sharp.
 - [x] STI `appointmentTellPartner()` — CORRECTION: already real. The
       state-watching `StiAppointmentSyncHandler` broadcasts once `told`
       flips (booked + told gates the snapshot); nothing to wire.
-- [ ] Journal "your partner has been notified" is copy with no delivery
-      (`journal_copy.dart:141`).
+- [x] Journal "your partner has been notified" — CORRECTION: the delivery
+      was already real (`ClipCubit.playStart` emits a `replayed` event at
+      `clip_cubit.dart:267`; `ClipSyncHandler` carries it over the link,
+      wired at `live_couple_sync.dart:78`). What WAS fake: the hardcoded
+      'logged Jul 3' date in the footer line — now the real persisted
+      last-opened date (`ClipState.lastPlayedAt`, stamped on each real play,
+      rehydrated on load; demo path keeps the fixture). Test in
+      `clip_cubit_real_test.dart`.
 - [x] Feedback `feedbackSend()` goes nowhere (`profile_cubit.dart:167-172`) —
       needs a support channel (email composer at minimum).
 - [x] Morning-after: nothing persists (no store), `submit()` discards the

@@ -21,6 +21,7 @@ class ClipState extends Equatable {
     this.recordedAt,
     this.durationMs = 0,
     this.trigger,
+    this.lastPlayedAt,
     this.partnerDeleteRequested = false,
   });
 
@@ -55,6 +56,10 @@ class ClipState extends Equatable {
   final int durationMs;
   final String? trigger;
 
+  /// When THIS phone last opened the clip (persisted per clip). Null until a
+  /// real play — the demo path keeps the prototype's 'Jul 3' fixture.
+  final DateTime? lastPlayedAt;
+
   /// The PARTNER asked this phone to delete its copy — the delete sheet is
   /// showing with that framing.
   final bool partnerDeleteRequested;
@@ -72,6 +77,7 @@ class ClipState extends Equatable {
     final Object? recordedAt = _unset,
     final int? durationMs,
     final Object? trigger = _unset,
+    final Object? lastPlayedAt = _unset,
     final bool? partnerDeleteRequested,
   }) => ClipState(
     stage: stage ?? this.stage,
@@ -88,6 +94,9 @@ class ClipState extends Equatable {
         : recordedAt as DateTime?,
     durationMs: durationMs ?? this.durationMs,
     trigger: identical(trigger, _unset) ? this.trigger : trigger as String?,
+    lastPlayedAt: identical(lastPlayedAt, _unset)
+        ? this.lastPlayedAt
+        : lastPlayedAt as DateTime?,
     partnerDeleteRequested:
         partnerDeleteRequested ?? this.partnerDeleteRequested,
   );
@@ -112,9 +121,15 @@ class ClipState extends Equatable {
   String get playLine =>
       plays == 0 ? clipPlayLineFresh : clipPlayLineOpened(plays);
 
-  /// `clipLoggedLine` — `'Opened {n}× · logged Jul 3 · your partner has been
-  /// notified.'`
-  String get loggedLine => clipLoggedLineFor(plays);
+  /// `clipLoggedLine` — `'Opened {n}× · logged {date} · your partner has
+  /// been notified.'` The REAL last-opened date once a real clip has been
+  /// played; the prototype's 'Jul 3' fixture on the demo path.
+  String get loggedLine {
+    final DateTime? at = lastPlayedAt;
+    return at == null
+        ? clipLoggedLineFor(plays)
+        : clipLoggedLineFor(plays, clipMonthDay(at));
+  }
 
   /// `clipElapsed` — `'0:11'` playing / `'0:00'` paused.
   String get elapsed => playing ? clipElapsedPlaying : clipElapsedPaused;
@@ -136,6 +151,7 @@ class ClipState extends Equatable {
     recordedAt,
     durationMs,
     trigger,
+    lastPlayedAt,
     partnerDeleteRequested,
   ];
 }

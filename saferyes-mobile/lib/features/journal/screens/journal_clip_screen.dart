@@ -944,7 +944,7 @@ class _Player extends StatelessWidget {
               _PlayerFooterRow(
                 icon: Symbols.visibility,
                 iconColor: _waveGold,
-                text: clipLoggedLineFor(state.plays),
+                text: state.loggedLine,
               ),
             ],
           ),

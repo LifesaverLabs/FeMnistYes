@@ -3,8 +3,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:saferyes/core/util/clock.dart';
+import 'package:saferyes/data/db/app_database.dart';
+import 'package:saferyes/data/repositories/settings_store.dart';
 import 'package:saferyes/features/journal/cubit/clip_cubit.dart';
 import 'package:saferyes/features/recordings/capture/clip_cipher.dart';
 import 'package:saferyes/features/recordings/models/sealed_recording.dart';
@@ -115,6 +119,47 @@ void main() {
     await _settle();
     expect(c.state.playing, isFalse);
     await c.close();
+  });
+
+  test('each open stamps the REAL logged date, persisted across cubits',
+      () async {
+    await seed('clip-1');
+    final db = AppDatabase(NativeDatabase.memory());
+    final settings = SettingsStore(db);
+    final c = ClipCubit(
+      store: store,
+      cipher: cipher,
+      player: player,
+      settings: settings,
+      clock: FixedClock(DateTime(2026, 7, 8, 22, 15)),
+    );
+    await _settle();
+    c
+      ..playOpen()
+      ..covenantToggle();
+    await c.playStart();
+    expect(
+      c.state.loggedLine,
+      'Opened 1× · logged Jul 8 · your partner has been notified.',
+    );
+    await c.close();
+
+    // A fresh cubit (fresh install of the same phone DB) rehydrates both the
+    // play count and the real logged date — no 'Jul 3' fixture.
+    final c2 = ClipCubit(
+      store: store,
+      cipher: cipher,
+      player: _FakePlayer(),
+      settings: settings,
+    );
+    await c2.load();
+    expect(c2.state.plays, 1);
+    expect(
+      c2.state.loggedLine,
+      'Opened 1× · logged Jul 8 · your partner has been notified.',
+    );
+    await c2.close();
+    await db.close();
   });
 
   test('without covenant agreement nothing decrypts or plays', () async {

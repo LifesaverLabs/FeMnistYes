@@ -137,8 +137,8 @@ const String clipMemoryNote =
 const String clipPlayLineFresh = 'For your eyes — or a trusted professional’s';
 String clipPlayLineOpened(final int n) =>
     'Opened $n× · your partner notified each time';
-String clipLoggedLineFor(final int n) =>
-    'Opened $n× · logged Jul 3 · your partner has been notified.';
+String clipLoggedLineFor(final int n, [final String logged = 'Jul 3']) =>
+    'Opened $n× · logged $logged · your partner has been notified.';
 
 // ── Shared-record reconciliation (spec 03 §11) ──────────────────────────────
 const String journalSyncTitlePaired = 'In sync with your partner';

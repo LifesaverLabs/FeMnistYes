@@ -98,6 +98,9 @@ class ClipCubit extends Cubit<ClipState> {
     final SealedRecording newest = all.first;
     final int plays =
         await _settings?.getInt('clip.plays.${newest.id}') ?? state.plays;
+    final String? playedIso = await _settings?.getString(
+      'clip.lastPlayedAt.${newest.id}',
+    );
     if (isClosed) {
       return;
     }
@@ -109,6 +112,7 @@ class ClipCubit extends Cubit<ClipState> {
         durationMs: newest.durationMs,
         trigger: newest.trigger.name,
         plays: plays,
+        lastPlayedAt: playedIso == null ? null : DateTime.tryParse(playedIso),
         stage: state.stage == ClipStage.gone ? ClipStage.idle : state.stage,
       ),
     );
@@ -247,7 +251,15 @@ class ClipCubit extends Cubit<ClipState> {
     if (store == null || cipher == null || player == null || id == null) {
       return; // Demo: the fake waveform "plays".
     }
+    final DateTime playedAt = _clock.now();
     unawaited(_settings?.setInt('clip.plays.$id', plays));
+    unawaited(
+      _settings?.setString(
+        'clip.lastPlayedAt.$id',
+        playedAt.toIso8601String(),
+      ),
+    );
+    emit(state.copyWith(lastPlayedAt: playedAt));
     await _ledger?.record(
       AuditEventType.clipAccessCovenantAgreed,
       <String, Object?>{'id': id},
@@ -282,14 +294,10 @@ class ClipCubit extends Cubit<ClipState> {
     if (at == null) {
       return clipPlayerTitle;
     }
-    const months = <String>[
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
     final int hour12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
     final String minute = at.minute.toString().padLeft(2, '0');
     final String ampm = at.hour < 12 ? 'AM' : 'PM';
-    return '$hour12:$minute $ampm · ${months[at.month - 1]} ${at.day}';
+    return '$hour12:$minute $ampm · ${clipMonthDay(at)}';
   }
 
   /// Player header sub — the REAL trigger + length ('“Red” safeword · 32
@@ -319,6 +327,15 @@ class ClipCubit extends Cubit<ClipState> {
     unawaited(_player?.stop() ?? Future<void>.value());
     emit(state.copyWith(playerOn: false, playing: false));
   }
+}
+
+/// 'Jul 7'-style month·day for the clip card's real timestamps.
+String clipMonthDay(final DateTime at) {
+  const months = <String>[
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  return '${months[at.month - 1]} ${at.day}';
 }
 
 /// What a clip event means for the partner's phone.
