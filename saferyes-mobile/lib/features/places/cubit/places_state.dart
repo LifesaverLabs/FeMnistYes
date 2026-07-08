@@ -8,6 +8,7 @@ class PlacesState extends Equatable {
     this.activePlaceId = 'p1',
     this.placeEdit,
     this.draft,
+    this.locationReduced = false,
   });
 
   final List<Place> places;
@@ -21,6 +22,11 @@ class PlacesState extends Equatable {
   /// Draft copy of the place being edited.
   final Place? draft;
 
+  /// The last on-site capture came back at reduced (approximate) precision —
+  /// the OS is limited to coarse location. Transient; the UI shows a
+  /// "turn on Precise location" hint instead of a falsely-sharpened pin.
+  final bool locationReduced;
+
   static const Object _unset = Object();
 
   PlacesState copyWith({
@@ -28,6 +34,7 @@ class PlacesState extends Equatable {
     final Object? activePlaceId = _unset,
     final Object? placeEdit = _unset,
     final Object? draft = _unset,
+    final bool? locationReduced,
   }) => PlacesState(
     places: places ?? this.places,
     activePlaceId: identical(activePlaceId, _unset)
@@ -37,6 +44,7 @@ class PlacesState extends Equatable {
         ? this.placeEdit
         : placeEdit as String?,
     draft: identical(draft, _unset) ? this.draft : draft as Place?,
+    locationReduced: locationReduced ?? this.locationReduced,
   );
 
   // ── Rows (spec 04 §2.1) ────────────────────────────────────────────────
@@ -162,5 +170,5 @@ class PlacesState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [places, activePlaceId, placeEdit, draft];
+  List<Object?> get props => [places, activePlaceId, placeEdit, draft, locationReduced,];
 }

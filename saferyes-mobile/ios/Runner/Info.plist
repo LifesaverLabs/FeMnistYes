@@ -38,6 +38,11 @@
 	<string>Safer Yes can read your STI/STD test results from Health so you can share that you're tested — HIV, chlamydia, gonorrhea, syphilis, and more. Results are read on this phone and never uploaded.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Safer Yes captures the precise location of your safe places so 911 responders can find you — floor, unit, and entry details included. Locations stay on your phone.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>PreciseSafePlace</key>
+		<string>A safe place needs your exact spot so 911 responders reach your door, not your block. Turning on Precise location pins it accurately.</string>
+	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Safer Yes listens for your safewords during a session so either of you can pause or stop everything hands-free. Audio is processed on this phone and never uploaded.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

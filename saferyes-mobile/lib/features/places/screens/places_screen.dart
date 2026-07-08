@@ -769,6 +769,44 @@ class _OwnEditor extends StatelessWidget {
                   _CaptureChip(status),
                 ],
               ),
+              if (cubit.state.locationReduced) ...[
+                const SizedBox(height: 11),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4EAD4),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(top: 1),
+                        child: Icon(
+                          Symbols.location_searching,
+                          size: 16,
+                          color: Color(0xFF8A6A2C),
+                        ),
+                      ),
+                      SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          'Your phone is only sharing an approximate location '
+                          '— that pins to a whole neighborhood, not your door. '
+                          'Turn on Precise location for Safer Yes in Settings, '
+                          'then capture again.',
+                          style: TextStyle(
+                            fontFamily: SyType.sans,
+                            fontSize: 12.5,
+                            height: 1.5,
+                            color: Color(0xFF8A6A2C),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 11),
               GestureDetector(
                 onTap: cubit.captureHere,

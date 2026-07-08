@@ -15,6 +15,7 @@ class GpsFix {
     required this.latitude,
     required this.longitude,
     this.accuracyMeters,
+    this.reduced = false,
   });
 
   final double latitude;
@@ -23,9 +24,17 @@ class GpsFix {
   /// Reported horizontal accuracy in metres, when the platform supplies it.
   final double? accuracyMeters;
 
+  /// The OS was limited to approximate/coarse location (the Android
+  /// "Approximate" toggle or iOS reduced accuracy), or the reading was too
+  /// wide to trust for a safe place — so this fix is a wide circle, not a
+  /// building-level pin. The UI surfaces a "turn on Precise location" hint
+  /// rather than pretending the pin sharpened.
+  final bool reduced;
+
   @override
   String toString() =>
-      'GpsFix($latitude, $longitude, ±${accuracyMeters?.round()}m)';
+      'GpsFix($latitude, $longitude, ±${accuracyMeters?.round()}m'
+      '${reduced ? ', reduced' : ''})';
 }
 
 /// The device-location seam for SOS dispatch (spec 06 §2.1).

@@ -99,6 +99,13 @@ class PlacesCubit extends Cubit<PlacesState> {
       if (fix == null) {
         return; // No fix — never fabricate progress.
       }
+      // A reduced (approximate) fix is a ~2 km circle, not a building-level
+      // pin — surface the precise-location hint and do NOT overwrite a good
+      // stored fix with it or count it as a sample.
+      if (fix.reduced) {
+        emit(state.copyWith(locationReduced: true));
+        return;
+      }
       final int accuracy = (fix.accuracyMeters ?? 50).round();
       final bool better =
           d.gpsAccuracyMeters == null || accuracy <= d.gpsAccuracyMeters!;
@@ -110,6 +117,7 @@ class PlacesCubit extends Cubit<PlacesState> {
         floorFingerprintConfirmed:
             d.floorFingerprintConfirmed || d.floor.isNotEmpty,
       );
+      emit(state.copyWith(locationReduced: false));
       _applyDraftToList(real);
       return;
     }
