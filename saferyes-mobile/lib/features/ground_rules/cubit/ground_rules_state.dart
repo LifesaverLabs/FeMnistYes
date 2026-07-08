@@ -34,6 +34,7 @@ class GroundRulesState extends Equatable {
     this.newRuleInput = '',
     this.hasUnsentChanges = false,
     this.awaitingPartner = false,
+    this.incomingProposal,
     this.mySex = Sex.female,
     this.partnerSex = Sex.male,
   });
@@ -45,6 +46,13 @@ class GroundRulesState extends Equatable {
   final String newRuleInput;
   final bool hasUnsentChanges;
   final bool awaitingPartner;
+
+  /// A rule set the partner sent from their phone that is waiting for THIS
+  /// user to confirm (spec 07 §4.19 — a change only takes effect once the
+  /// partner confirms). Null when nothing is pending. Transient: never
+  /// persisted and never re-broadcast (excluded from the sync snapshot).
+  final List<String>? incomingProposal;
+
   final Sex mySex;
   final Sex partnerSex;
 
@@ -90,6 +98,8 @@ class GroundRulesState extends Equatable {
     final String? newRuleInput,
     final bool? hasUnsentChanges,
     final bool? awaitingPartner,
+    final List<String>? incomingProposal,
+    final bool clearIncomingProposal = false,
     final Sex? mySex,
     final Sex? partnerSex,
   }) => GroundRulesState(
@@ -100,6 +110,9 @@ class GroundRulesState extends Equatable {
     newRuleInput: newRuleInput ?? this.newRuleInput,
     hasUnsentChanges: hasUnsentChanges ?? this.hasUnsentChanges,
     awaitingPartner: awaitingPartner ?? this.awaitingPartner,
+    incomingProposal: clearIncomingProposal
+        ? null
+        : (incomingProposal ?? this.incomingProposal),
     mySex: mySex ?? this.mySex,
     partnerSex: partnerSex ?? this.partnerSex,
   );
@@ -113,6 +126,7 @@ class GroundRulesState extends Equatable {
     newRuleInput,
     hasUnsentChanges,
     awaitingPartner,
+    incomingProposal,
     mySex,
     partnerSex,
   ];

@@ -72,10 +72,12 @@ void main() {
       await session.close();
     });
 
-    // Outbound: a local ground-rules change is sealed onto the transport.
+    // Outbound: a SENT local ground-rules change is sealed onto the
+    // transport (a draft alone stays local until the user sends it).
     groundRules
       ..newRuleChanged('No phones in the room')
-      ..addRule();
+      ..addRule()
+      ..send();
     await pump();
     expect(transport.sent, isNotEmpty);
 
@@ -120,7 +122,8 @@ void main() {
     // A local change broadcasts outbound but must NOT trigger a partner wake.
     groundRules
       ..newRuleChanged('No phones in the room')
-      ..addRule();
+      ..addRule()
+      ..send();
     await pump();
     expect(partnerFrames, 0, reason: 'own changes never wake this phone');
 

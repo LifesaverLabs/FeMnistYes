@@ -70,6 +70,59 @@ void main() {
     expect(find.text('open'), findsOneWidget); // popped back
   });
 
+  testWidgets(
+    'a partner proposal surfaces a confirm card; confirming adopts it',
+    (final tester) async {
+      final h = _Harness();
+      await tester.pumpWidget(h.build());
+      h.cubit.applyRemoteProposal([
+        ...h.cubit.state.rules,
+        'No phones in the room',
+      ]);
+      await h.open(tester);
+
+      expect(
+        find.text('Your partner proposed updated ground rules'),
+        findsOneWidget,
+      );
+      expect(find.text('No phones in the room'), findsOneWidget);
+      // Only surfaced — not adopted until this user confirms.
+      expect(h.cubit.state.rules, isNot(contains('No phones in the room')));
+
+      await tester.ensureVisible(find.text('Confirm'));
+      await tester.tap(find.text('Confirm'));
+      await tester.pumpAndSettle();
+      expect(h.cubit.state.rules, contains('No phones in the room'));
+      expect(h.cubit.state.incomingProposal, isNull);
+      expect(
+        find.text('Your partner proposed updated ground rules'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets('"Not now" dismisses the proposal card without adopting it', (
+    final tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.build());
+    h.cubit.applyRemoteProposal([
+      ...h.cubit.state.rules,
+      'No phones in the room',
+    ]);
+    await h.open(tester);
+
+    await tester.ensureVisible(find.text('Not now'));
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+    expect(h.cubit.state.incomingProposal, isNull);
+    expect(h.cubit.state.rules, isNot(contains('No phones in the room')));
+    expect(
+      find.text('Your partner proposed updated ground rules'),
+      findsNothing,
+    );
+  });
+
   testWidgets('the choking suggestion opens the info view and adds the rule', (
     final tester,
   ) async {

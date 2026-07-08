@@ -109,10 +109,12 @@ void main() {
     expect(mgr.isConnected, isTrue);
     expect(liveService, isNotNull);
 
-    // The live service is wired to the handlers — a rule change is sealed out.
+    // The live service is wired to the handlers — a SENT rule change is
+    // sealed out (drafts stay local until the user sends them).
     groundRules
       ..newRuleChanged('No phones')
-      ..addRule();
+      ..addRule()
+      ..send();
     await pump();
     expect(transport.sent, isNotEmpty);
 

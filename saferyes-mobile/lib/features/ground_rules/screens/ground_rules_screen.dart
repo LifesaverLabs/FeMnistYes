@@ -158,6 +158,14 @@ class _EditState extends State<_Edit> {
           l10n.groundRulesSubtitle,
           style: SyType.body.copyWith(height: 1.5),
         ),
+        if (state.incomingProposal != null) ...[
+          const SizedBox(height: 18),
+          _ProposalCard(
+            proposal: state.incomingProposal!,
+            onConfirm: cubit.confirmIncomingProposal,
+            onNotNow: cubit.declineIncomingProposal,
+          ),
+        ],
         const SizedBox(height: 18),
         for (int i = 0; i < state.rules.length; i++)
           Padding(
@@ -248,6 +256,92 @@ class _EditState extends State<_Edit> {
           child: Text(l10n.groundRulesSendCta),
         ),
       ],
+    );
+  }
+}
+
+/// The partner's pending proposal (spec 07 §4.19): the rules they sent from
+/// their phone, surfaced for THIS user to confirm — the agreed document is
+/// untouched until they do.
+class _ProposalCard extends StatelessWidget {
+  const _ProposalCard({
+    required this.proposal,
+    required this.onConfirm,
+    required this.onNotNow,
+  });
+
+  final List<String> proposal;
+  final VoidCallback onConfirm;
+  final VoidCallback onNotNow;
+
+  @override
+  Widget build(final BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        color: SyColors.sageTint,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [SyColors.cardShadow],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.groundRulesProposalTitle,
+            style: const TextStyle(
+              fontFamily: SyType.sans,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: SyColors.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.groundRulesProposalBody,
+            style: SyType.body.copyWith(fontSize: 13, height: 1.45),
+          ),
+          const SizedBox(height: 12),
+          for (final rule in proposal)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: SyColors.card,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  rule,
+                  style: SyType.body.copyWith(
+                    fontSize: 14,
+                    color: SyColors.ink,
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: onConfirm,
+            child: Text(l10n.groundRulesProposalConfirmCta),
+          ),
+          TextButton(
+            onPressed: onNotNow,
+            child: Text(
+              l10n.groundRulesProposalLaterCta,
+              style: const TextStyle(
+                fontFamily: SyType.sans,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: SyColors.muted,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

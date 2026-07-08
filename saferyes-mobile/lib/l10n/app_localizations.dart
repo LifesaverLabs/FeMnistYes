@@ -598,6 +598,36 @@ abstract class AppLocalizations {
   /// **'A sentence, or nothing at all'**
   String get closenessNotePlaceholder;
 
+  /// No description provided for @closenessPartnerCardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From your partner'**
+  String get closenessPartnerCardLabel;
+
+  /// No description provided for @closenessPartnerDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Green evenings: {days}'**
+  String closenessPartnerDays(String days);
+
+  /// No description provided for @closenessPartnerTitleLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner would like a little less, for now — no reasons needed'**
+  String get closenessPartnerTitleLess;
+
+  /// No description provided for @closenessPartnerTitleMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner would love more closeness'**
+  String get closenessPartnerTitleMore;
+
+  /// No description provided for @closenessPartnerTitleSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner is happy just as things are'**
+  String get closenessPartnerTitleSame;
+
   /// No description provided for @closenessSendCta.
   ///
   /// In en, this message translates to:
@@ -927,6 +957,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Why choking is always a no'**
   String get groundRulesInfoChokingTitle;
+
+  /// No description provided for @groundRulesProposalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changes until you say so — the rules below are what they\'d like the two of you to agree on.'**
+  String get groundRulesProposalBody;
+
+  /// No description provided for @groundRulesProposalConfirmCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get groundRulesProposalConfirmCta;
+
+  /// No description provided for @groundRulesProposalLaterCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get groundRulesProposalLaterCta;
+
+  /// No description provided for @groundRulesProposalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner proposed updated ground rules'**
+  String get groundRulesProposalTitle;
 
   /// No description provided for @groundRulesSendCta.
   ///

@@ -295,6 +295,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closenessNotePlaceholder => 'A sentence, or nothing at all';
 
   @override
+  String get closenessPartnerCardLabel => 'From your partner';
+
+  @override
+  String closenessPartnerDays(String days) {
+    return 'Green evenings: $days';
+  }
+
+  @override
+  String get closenessPartnerTitleLess =>
+      'Your partner would like a little less, for now — no reasons needed';
+
+  @override
+  String get closenessPartnerTitleMore =>
+      'Your partner would love more closeness';
+
+  @override
+  String get closenessPartnerTitleSame =>
+      'Your partner is happy just as things are';
+
+  @override
   String get closenessSendCta => 'Send to your partner';
 
   @override
@@ -483,6 +503,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groundRulesInfoChokingTitle => 'Why choking is always a no';
+
+  @override
+  String get groundRulesProposalBody =>
+      'Nothing changes until you say so — the rules below are what they\'d like the two of you to agree on.';
+
+  @override
+  String get groundRulesProposalConfirmCta => 'Confirm';
+
+  @override
+  String get groundRulesProposalLaterCta => 'Not now';
+
+  @override
+  String get groundRulesProposalTitle =>
+      'Your partner proposed updated ground rules';
 
   @override
   String get groundRulesSendCta => 'Send changes to your partner';

@@ -70,6 +70,14 @@ abstract class StateSyncHandler<S> implements FeatureSyncHandler {
     // already-synced and not echoed straight back to the partner.
     _lastSynced = payload;
     apply(payload);
+    // Reconcile: [apply] may deliberately NOT adopt the payload (e.g. an
+    // inbound request/proposal that is only SURFACED for the local user to
+    // act on). The guard must reflect what this phone's snapshot actually is
+    // now, so the state emit that surfacing triggered is not broadcast as if
+    // it were a genuine local change. Cubit emits are synchronous, so the
+    // current state already includes everything [apply] did; the stream
+    // listener only runs on a later microtask and will compare against this.
+    _lastSynced = snapshot(_readCurrentState()) ?? _lastSynced;
   }
 
   @override

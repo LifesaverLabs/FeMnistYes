@@ -145,14 +145,24 @@ class GroundRulesCubit extends Cubit<GroundRulesState> {
   void addAnal() => tapSuggestion(groundRulesSuggestAnal);
 
   /// Guarded on unsent changes existing.
+  ///
+  /// Marks the change as awaiting the partner: the sync handler broadcasts
+  /// the edited rules with `awaiting: true`, which the partner's phone
+  /// surfaces as an [GroundRulesState.incomingProposal] — the current rules
+  /// stay in force on both phones until they confirm (spec 07 §4.19).
   void send() {
     if (!state.hasUnsentChanges) {
       return;
     }
-    emit(state.copyWith(view: GroundRulesView.sent));
+    emit(state.copyWith(view: GroundRulesView.sent, awaitingPartner: true));
   }
 
-  /// Demo: the partner confirms the change on their phone.
+  /// Demo affordance ONLY: plays the counterparty locally, as the prototype
+  /// did. The REAL ceremony is the partner calling [confirmIncomingProposal]
+  /// on THEIR phone, whose confirmed snapshot then clears this side's
+  /// awaiting flag over couple-sync. Kept because its state effect (land the
+  /// change, stamp, clear awaiting) is the contract existing widget tests
+  /// exercise.
   void partnerConfirm() {
     emit(
       state.copyWith(
@@ -171,9 +181,13 @@ class GroundRulesCubit extends Cubit<GroundRulesState> {
   void setSexes({required final Sex mySex, required final Sex partnerSex}) =>
       emit(state.copyWith(mySex: mySex, partnerSex: partnerSex));
 
-  /// Applies the partner's synced rule set over the pairing channel (couple
-  /// sync). Replaces the local rules (and confirm stamp when supplied)
-  /// without re-opening the editor or flagging unsent local changes.
+  /// Applies the partner's CONFIRMED rule set over the pairing channel
+  /// (couple sync). Replaces the local rules (and confirm stamp when
+  /// supplied) without re-opening the editor or flagging unsent local
+  /// changes. When this side was itself awaiting the partner, this is the
+  /// moment the requester learns the partner confirmed: the awaiting flag
+  /// clears and the partner's confirm stamp is adopted. A confirmed steady
+  /// state also supersedes any pending incoming proposal.
   void applyRemoteRules(final List<String> rules, {final String? stamp}) {
     emit(
       state.copyWith(
@@ -181,9 +195,66 @@ class GroundRulesCubit extends Cubit<GroundRulesState> {
         confirmStamp: stamp ?? state.confirmStamp,
         hasUnsentChanges: false,
         awaitingPartner: false,
+        clearIncomingProposal: true,
       ),
     );
     _persistRules();
     _persistStamp();
+  }
+
+  /// Inbound half of the confirm ceremony: the partner edited the rules and
+  /// tapped send on THEIR phone. The proposal is only SURFACED — the local
+  /// rules stay untouched until this user chooses [confirmIncomingProposal]
+  /// (or dismisses it via [declineIncomingProposal]).
+  void applyRemoteProposal(final List<String> rules) {
+    if (_sameRules(rules, state.rules)) {
+      // Nothing actually changes — don't bother the user with a confirm.
+      return;
+    }
+    emit(state.copyWith(incomingProposal: List<String>.unmodifiable(rules)));
+  }
+
+  /// This user confirms the partner's proposed rules: they become the agreed
+  /// document, stamped with the real confirm date. The resulting state
+  /// change broadcasts `awaiting: false` over couple-sync, which clears the
+  /// original sender's [GroundRulesState.awaitingPartner].
+  void confirmIncomingProposal() {
+    final List<String>? proposal = state.incomingProposal;
+    if (proposal == null) {
+      return;
+    }
+    emit(
+      state.copyWith(
+        rules: proposal,
+        confirmStamp: _stampNow,
+        hasUnsentChanges: false,
+        awaitingPartner: false,
+        clearIncomingProposal: true,
+      ),
+    );
+    _persistRules();
+    _persistStamp();
+  }
+
+  /// "Not now": clears the pending proposal locally without adopting it and
+  /// without broadcasting anything — the partner simply keeps waiting, and
+  /// their next send (or a reconnect snapshot) can surface it again.
+  void declineIncomingProposal() {
+    if (state.incomingProposal == null) {
+      return;
+    }
+    emit(state.copyWith(clearIncomingProposal: true));
+  }
+
+  static bool _sameRules(final List<String> a, final List<String> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
   }
 }
