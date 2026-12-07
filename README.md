@@ -1,4 +1,4 @@
-# Safeword™
+# FeMnist Y⁵es™ / Safeword™
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-blue.svg)](https://flutter.dev/)
 [![License](https://img.shields.io/badge/License-Kohlberg%20Kommons-green.svg)](LICENSE.md)
